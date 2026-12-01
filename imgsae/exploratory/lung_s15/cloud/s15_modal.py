@@ -402,10 +402,12 @@ def score(backbone_rev: str, tag: str = "pilot"):
 
 
 HOOK_WRAPPER = r'''
-"""Runs the authors' scripts/train.py UNCHANGED (their parse_args + train(args)), with passive forward hooks added after their
-build_model and a recorder around their Classifier.step. Nothing in the forward pass is modified. Per test scan it stores:
-the 1152-d 'hidden' vector of their pooling layer (input of the survival head), the backbone 'pooled' vector, the shapes of every
-hooked output, and the full backbone 'activ' map for the first HOOK_NMAP scans only (fp16), to measure its size."""
+"""Runs the authors' scripts/train.py UNCHANGED (their parse_args + train(args)), with passive capture added after their build_model
+and a recorder around their Classifier.step. Nothing in the forward pass is modified. Per test scan it stores: the 1152-d 'hidden'
+vector of their pooling layer (input of the survival head), the backbone 'pooled' vector, the shapes of every captured output (once),
+and the full backbone 'activ' map for the first HOOK_NMAP scans only (fp16), to measure its size.
+Review round (AI Studio, 1 Dec): MultiStage.forward calls backbone_model.forward() directly, so a forward hook would never fire: the
+backbone's forward is wrapped instead; Atlas stages give shapes only (no GPU tensors kept); results are saved in `finally`."""
 import json, os, sys
 import numpy as np
 import torch
@@ -413,7 +415,7 @@ sys.path.insert(0, "/opt/pf"); sys.path.insert(0, "/opt/pf/scripts")
 import train as T                                   # the authors' script; importing it does not run main()
 from pillar.engines.classifier import Classifier
 OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); os.makedirs(OUT, exist_ok=True)
-CUR, REC = {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
+CUR, SHAPES, REC = {}, {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
 
 def _desc(o):
     if torch.is_tensor(o): return dict(shape=list(o.shape), dtype=str(o.dtype))
@@ -424,35 +426,57 @@ def _desc(o):
 _build_model = T.build_model
 def build_model(args):
     m = _build_model(args)
-    def hk(name):
-        def f(mod, inp, out): CUR[name] = out
-        return f
-    m.backbone_model.register_forward_hook(hk("backbone"))
-    m.pool.register_forward_hook(hk("pool"))
-    vis = m.backbone_model.visual
-    for i, a in enumerate(vis.atlas_models): a.register_forward_hook(hk(f"atlas{i}"))
+    _bb_fwd = m.backbone_model.forward                  # called directly by MultiStage.forward: wrap it (a hook would not fire)
+    def bb_fwd(*a, **kw):
+        out = _bb_fwd(*a, **kw); CUR["backbone"] = out; return out
+    m.backbone_model.forward = bb_fwd
+    def pool_hk(mod, inp, out): CUR["pool"] = out       # pool is called through __call__: a forward hook fires
+    m.pool.register_forward_hook(pool_hk)
+    for i, a in enumerate(m.backbone_model.visual.atlas_models):
+        def st_hk(mod, inp, out, i=i):
+            if f"atlas{i}" not in SHAPES: SHAPES[f"atlas{i}"] = _desc(out)   # shapes only, once; no tensor kept
+        a.register_forward_hook(st_hk)
     return m
 T.build_model = build_model
 
+_build_engine = T.build_engine
+def build_engine(*a, **kw):
+    e = _build_engine(*a, **kw)
+    assert type(e).step is step, f"engine {type(e).__name__} does not use the patched Classifier.step"
+    return e
+T.build_engine = build_engine
+
 _step = Classifier.step
 def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"):
-    CUR.clear(); r = _step(self, model, batch, batch_idx, epoch=epoch, split=split, device=device)
-    if split == "test":
-        acc = batch["accession"]; assert len(acc) == 1, "batch size must be 1"
-        pool, bb = CUR["pool"], CUR["backbone"]
-        REC["acc"].append(str(acc[0]))
-        REC["hidden"].append(pool["hidden"].detach().float().cpu().numpy()[0])
-        REC["bb_pooled"].append(bb["pooled"].detach().float().cpu().numpy()[0])
-        if REC["shapes"] is None: REC["shapes"] = {k: _desc(v) for k, v in CUR.items()}
-        if REC["n_maps"] < NMAP:
-            np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"].detach().to(torch.float16).cpu().numpy()[0]); REC["n_maps"] += 1
-    return r
+    CUR.clear()
+    try:
+        r = _step(self, model, batch, batch_idx, epoch=epoch, split=split, device=device)
+        if split == "test":
+            pool, bb = CUR["pool"], CUR["backbone"]
+            for i, a in enumerate(batch["accession"]):
+                REC["acc"].append(str(a.item() if torch.is_tensor(a) else a))
+                REC["hidden"].append(pool["hidden"][i].detach().float().cpu().numpy())
+                REC["bb_pooled"].append(bb["pooled"][i].detach().float().cpu().numpy())
+                if REC["n_maps"] < NMAP:
+                    np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"][i].detach().cpu().to(torch.float16).numpy()); REC["n_maps"] += 1
+            if REC["shapes"] is None: REC["shapes"] = dict(backbone=_desc(bb), pool=_desc(pool))
+        return r
+    finally:
+        CUR.clear()
 Classifier.step = step
 
+def _save():
+    if REC["acc"]:
+        np.savez(f"{OUT}/hooked.npz", acc=np.array(REC["acc"]), hidden=np.stack(REC["hidden"]), bb_pooled=np.stack(REC["bb_pooled"]))
+    with open(f"{OUT}/shapes.json", "w") as f:
+        json.dump(dict(shapes=REC["shapes"], atlas_stages=SHAPES, n=len(REC["acc"]), n_maps=REC["n_maps"]), f)
+
 if __name__ == "__main__":
-    args = T.parse_args(); T.train(args)
-    np.savez(f"{OUT}/hooked.npz", acc=np.array(REC["acc"]), hidden=np.stack(REC["hidden"]), bb_pooled=np.stack(REC["bb_pooled"]))
-    with open(f"{OUT}/shapes.json", "w") as f: json.dump(dict(shapes=REC["shapes"], n=len(REC["acc"]), n_maps=REC["n_maps"]), f)
+    args = T.parse_args()
+    try:
+        T.train(args)
+    finally:
+        _save()
 '''
 
 
@@ -475,27 +499,33 @@ def hooked(backbone_rev: str, tag: str = "pilot", n_maps: int = 2):
                    "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
                    "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", f"/tmp/{tag}_h.csv",
                    "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
+        shm = os.statvfs("/dev/shm")
+        if shm.f_frsize * shm.f_blocks / 2 ** 30 < 3: env_cmd += ["dataloader.num_workers", "0"]   # same guard as _score_seed
         r = _sh(env_cmd, cwd="/opt/pf", timeout=SEED_TIMEOUT_S)
         rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-2500:])
         src = f"{run_root}/{s}/checkpoints/3/test.csv"
+        if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
         try:
-            new, old = _read_survival(src), _read_survival(f"/vol/score/{tag}/{s}/test.csv")
+            new, old = _read_survival(f"{dst}/test.csv"), _read_survival(f"/vol/score/{tag}/{s}/test.csv")
             common = sorted(set(new) & set(old))
-            d = [max(abs(a - b) for a, b in zip(new[k], old[k])) for k in common]
-            rec.update(n_new=len(new), n_official=len(old), n_common=len(common), max_abs_diff=float(max(d)) if d else None,
-                       n_diff_gt_0=int(sum(x > 0 for x in d)))
-            shutil.copy2(src, f"{dst}/test.csv")
+            a_new = np.array([new[k] for k in common], dtype=float); a_old = np.array([old[k] for k in common], dtype=float)
+            finite = bool(np.isfinite(a_new).all() and np.isfinite(a_old).all())
+            d = np.abs(a_new - a_old).max(axis=1) if len(common) else np.array([])
+            rec.update(n_new=len(new), n_official=len(old), n_common=len(common), finite=finite,
+                       max_abs_diff=float(d.max()) if d.size and finite else None, n_diff_gt_0=int((d > 0).sum()) if d.size else None,
+                       same_rows=bool(len(new) == len(old) == len(common) == len(keys)))
         except Exception as e:
             rec["compare_error"] = repr(e)[-800:]
         if os.path.exists(f"{dst}/shapes.json"):
             with open(f"{dst}/shapes.json") as f: rec["shapes"] = json.load(f)
         if os.path.exists(f"{dst}/hooked.npz"):
             z = np.load(f"{dst}/hooked.npz"); rec["hooked_npz"] = {k: list(z[k].shape) for k in z.files}
-            rec["acc_match_csv_rows"] = bool(set(z["acc"].tolist()) == set(keys))
+            rec["acc_match_csv_rows"] = bool(len(z["acc"]) == len(keys) and set(z["acc"].tolist()) == set(keys))
+            rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
         maps = sorted(p for p in os.listdir(dst) if p.startswith("activ_"))
         rec["maps"] = {p: dict(bytes=os.path.getsize(f"{dst}/{p}"), shape=list(np.load(f"{dst}/{p}", mmap_mode="r").shape)) for p in maps}
         vol.commit(); out["seeds"][s] = rec
-        if r["rc"] != 0 and not os.path.exists(f"{dst}/hooked.npz"): break
+        if not (rec.get("acc_match_csv_rows") and os.path.exists(f"{dst}/test.csv")): break   # a broken seed would fail again
     out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
 
