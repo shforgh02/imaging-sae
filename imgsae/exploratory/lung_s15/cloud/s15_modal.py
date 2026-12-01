@@ -23,7 +23,12 @@ PF_COMMIT = "47506d5267cb448867fe415d416910ce6aad9422"
 RAVE_COMMIT = "20adeb873021c864e9410fae8898b0c8da309769"
 HF_REPO, HF_BACKBONE = "YalaLab/Pillar0-Sybil-1.5", "YalaLab/Pillar0-ChestCT"
 SEEDS = ("seed0", "seed1", "seed2")
-REF_EXAMPLE, REF_TOL = -1.546875, 0.02          # pillar-finetune README: seed0 on examples/rve_example -> survival [-1.546875] x 6
+SCORE_TIMEOUT_MIN, SEED_TIMEOUT_S = 55, 16 * 60     # 3 seeds x 16 min + model download/start < 55 min (the function's hard limit)
+# P1 reference: seed0 on examples/rve_example. The README's [-1.546875] x 6 (test loss 0.5797) is from an OLDER checkpoint (GitHub issue #3,
+# YalaLab/pillar-finetune, closed 18 Jun 2026: commit 9a21234 switched test_setup.sh to Pillar0-Sybil-1.5 without updating the numbers);
+# with the current Sybil-1.5 seed0 (md5 9de5c2c1146d17cae66117aed5a873bc in that issue) the example gives [-2.21875] x 6, test loss 0.6579.
+REF_EXAMPLE, REF_TOL, REF_README_OLD = -2.21875, 0.04, -1.546875   # 0.04 = about 2-3 bf16 steps at this size (GPU differences)
+REF_SEED0_MD5 = "9de5c2c1146d17cae66117aed5a873bc"
 FA_WHEEL = ("https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3/"
             "flash_attn-2.8.3+cu12torch2.8cxx11abi${ABI}-cp310-cp310-linux_x86_64.whl")
 LOCAL = modal.is_local()
@@ -88,22 +93,29 @@ def _s3_keys(url):
 
 def _download(url, d):
     import os
+    import shutil
+    import urllib.parse
     import urllib.request
     from concurrent.futures import ThreadPoolExecutor
-    keys = _s3_keys(url); os.makedirs(d, exist_ok=True)
+    keys = [(k, s) for k, s in _s3_keys(url) if not k.endswith("/") and s > 0]; os.makedirs(d, exist_ok=True)
     if not keys: raise RuntimeError(f"no files under {url}")
 
     def get(ks):
         k, size = ks; p = os.path.join(d, k.split("/")[-1])
         for attempt in range(3):
             try:
-                urllib.request.urlretrieve("https://idc-open-data.s3.amazonaws.com/" + k, p)
+                with urllib.request.urlopen("https://idc-open-data.s3.amazonaws.com/" + urllib.parse.quote(k), timeout=60) as r, open(p, "wb") as f:
+                    shutil.copyfileobj(r, f)
                 if os.path.getsize(p) == size: return p
             except Exception:
                 if attempt == 2: raise
             time.sleep(2)
         raise RuntimeError(f"size mismatch {k}")
     with ThreadPoolExecutor(16) as ex: return sorted(ex.map(get, keys))
+
+
+def _wjson(obj, path):
+    with open(path, "w") as f: json.dump(obj, f)
 
 
 def _geometry(paths):
@@ -145,12 +157,14 @@ def _rave(series_dir, key, out_root):
     r = _sh(["vision-engine", "process", "--config", "/opt/rave/configs/ct_chest.yaml", "--input-series-csv", lst, "--output", out_root,
              "--workers", "1", "--stop-on-error"], timeout=900)
     mp = os.path.join(out_root, "mapping.csv")
-    if r["rc"] != 0 or not os.path.exists(mp): raise RuntimeError(f"RAVE failed rc={r['rc']}: {r['err'][-800:]}")
+    tail = f"rc={r['rc']} stdout: {r['out'][-1200:]} stderr: {r['err'][-1200:]}"
+    if r["rc"] != 0 or not os.path.exists(mp) or os.path.getsize(mp) == 0: raise RuntimeError(f"RAVE failed {tail}")
     import pandas as pd
-    m = pd.read_csv(mp); assert len(m) == 1, m
+    m = pd.read_csv(mp)
+    if len(m) != 1 or "output_path" not in m.columns: raise RuntimeError(f"RAVE mapping has {len(m)} rows / columns {list(m.columns)}; {tail}")
     outp = str(m.iloc[0]["output_path"])
-    if not os.path.isdir(outp): raise RuntimeError(f"RAVE output is not a folder: {outp}")
-    meta = json.load(open(os.path.join(outp, "metadata.json")))
+    if not os.path.isdir(outp) or not os.path.exists(os.path.join(outp, "metadata.json")): raise RuntimeError(f"RAVE output is not a folder with metadata.json: {outp}; {tail}")
+    with open(os.path.join(outp, "metadata.json")) as f: meta = json.load(f)
     return outp, meta, r["sec"]
 
 
@@ -174,9 +188,10 @@ def _independent_check(series_dir, rve_dir):
     ref = np.clip(out, -1024, 3071)
     dec = rve.load_sample(rve_dir, use_hardware_acceleration=False).numpy().astype(np.float32)
     if dec.shape != ref.shape: return dict(shape_ref=list(ref.shape), shape_dec=list(dec.shape), equal_shape=False)
-    d = np.abs(dec - ref)
+    d = np.abs(dec - ref); dflip = np.abs(dec - ref[::-1])     # RAVE sorts by InstanceNumber, GDCM by position: report both z orders
     return dict(equal_shape=True, shape=list(ref.shape), mean_abs_hu=float(d.mean()), p99_abs_hu=float(np.percentile(d, 99)),
-                max_abs_hu=float(d.max()), dec_min=float(dec.min()), dec_max=float(dec.max()), sitk_spacing=list(sp))
+                max_abs_hu=float(d.max()), mean_abs_hu_zflipped=float(dflip.mean()), dec_min=float(dec.min()), dec_max=float(dec.max()),
+                sitk_spacing=list(sp))
 
 
 def _prep_one(row_group, keep_dicom_for_check=False):
@@ -185,9 +200,17 @@ def _prep_one(row_group, keep_dicom_for_check=False):
     import shutil
     uid = row_group.iloc[0].series_uid; url = row_group.iloc[0].url; base = f"/tmp/w/{uid}"
     if all(os.path.exists(f"/vol/rve/{uid}__{v}/prep.json") for v in row_group.variant): return [dict(key=f"{uid}__{v}", skipped=True) for v in row_group.variant]
-    shutil.rmtree(base, ignore_errors=True); t0 = time.time()
-    files = _download(url, f"{base}/dicom"); t_dl = time.time() - t0
-    geo = _geometry(files); fbp = geo.pop("files_by_position"); results = []
+    shutil.rmtree(base, ignore_errors=True); t0 = time.time(); results = []
+    try:
+        files = _download(url, f"{base}/dicom"); t_dl = time.time() - t0
+        geo = _geometry(files); fbp = geo.pop("files_by_position")
+    except Exception as e:                                   # a bad series must not stop the shard: every variant gets an error record
+        os.makedirs("/vol/errors", exist_ok=True)
+        for v in row_group.variant:
+            _wjson(dict(key=f"{uid}__{v}", stage="download_or_geometry", error=repr(e)[-2000:]), f"/vol/errors/{uid}__{v}.json")
+            results.append(dict(key=f"{uid}__{v}", error=repr(e)[-500:]))
+        vol.commit(); shutil.rmtree(base, ignore_errors=True)
+        return results
     for r in row_group.itertuples(index=False):
         key = f"{uid}__{r.variant}"
         if os.path.exists(f"/vol/rve/{key}/prep.json"): results.append(dict(key=key, skipped=True)); continue
@@ -205,24 +228,27 @@ def _prep_one(row_group, keep_dicom_for_check=False):
                        rave_original_spacing=pm.get("original_spacing"), rave_original_shape=pm.get("original_shape"),
                        rave_final_shape=pm.get("final_shape"), rave_export=meta.get("export_info"), independent_check=chk,
                        sec_download=round(t_dl, 2), sec_rave=sec_rave, out_dir=f"{dst}/out")
-            json.dump(rec, open(f"{dst}/prep.json", "w"))          # written last: its presence means the variant is done
+            _wjson(rec, f"{dst}/prep.json")                        # written last: its presence means the variant is done
+            if os.path.exists(f"/vol/errors/{key}.json"): os.remove(f"/vol/errors/{key}.json")   # an earlier failure is superseded
             vol.commit(); results.append(rec)
         except Exception as e:
             os.makedirs("/vol/errors", exist_ok=True)
-            json.dump(dict(key=key, error=repr(e)[-2000:]), open(f"/vol/errors/{key}.json", "w")); vol.commit()
+            _wjson(dict(key=key, stage="rave_or_copy", error=repr(e)[-2000:]), f"/vol/errors/{key}.json"); vol.commit()
             results.append(dict(key=key, error=repr(e)[-500:]))
     shutil.rmtree(base, ignore_errors=True)
     return results
 
 
 def _score_csv(keys, path):
-    """the authors' CSV format; y / time_at_event are dummies (alternating y so their metric code has two classes; never read)."""
+    """the authors' CSV format; y / time_at_event are DUMMIES (never read by us): alternating y, event at year 0 and censoring at year 5,
+    so the authors' metric code (run after the outputs are saved) sees two classes and a valid ordering. Eval mode: labels do not change outputs."""
     import pandas as pd
+    y = [i % 2 for i in range(len(keys))]
     pd.DataFrame(dict(accession=keys, image_paths=[json.dumps([f"/vol/rve/{k}/out"]) for k in keys], split="test",
-                      y=[i % 2 for i in range(len(keys))], time_at_event=5)).to_csv(path, index=False)
+                      y=y, time_at_event=[0 if v else 5 for v in y])).to_csv(path, index=False)
 
 
-def _score_seed(seed, csv_path, tag, backbone_rev):
+def _score_seed(seed, csv_path, tag, backbone_rev, timeout_s=900):
     """the authors' command (scripts/validate.sh), one seed; outputs copied to /vol/score/<tag>/<seed>/."""
     import os
     import shutil
@@ -231,13 +257,17 @@ def _score_seed(seed, csv_path, tag, backbone_rev):
            "--resume", f"/vol/hf/sybil15/{seed}/epoch=2.ckpt", "--evaluate", "--opts",
            "experiment.name", seed, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv_path,
            "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
-    r = _sh(cmd, cwd="/opt/pf", timeout=3000)
+    import subprocess
+    try:
+        r = _sh(cmd, cwd="/opt/pf", timeout=timeout_s)
+    except subprocess.TimeoutExpired as e:
+        r = dict(rc="timeout", sec=timeout_s, out=str(e.stdout or "")[-4000:], err=str(e.stderr or "")[-4000:])
     src = f"{run_root}/{seed}/checkpoints/3"; dst = f"/vol/score/{tag}/{seed}"; os.makedirs(dst, exist_ok=True)
     found = {f: os.path.exists(f"{src}/{f}") for f in ("test.csv", "test.pth")}
     for f, ok in found.items():
         if ok: shutil.copy2(f"{src}/{f}", f"{dst}/{f}")
     rec = dict(seed=seed, rc=r["rc"], sec=r["sec"], found=found, err_tail=r["err"][-3000:], out_tail=r["out"][-1500:], cmd=cmd)
-    json.dump(rec, open(f"{dst}/run.json", "w")); vol.commit()
+    _wjson(rec, f"{dst}/run.json"); vol.commit()
     return rec
 
 
@@ -268,16 +298,19 @@ def _hf_fetch():
     for repo in (HF_REPO, HF_BACKBONE): info[repo] = api.model_info(repo).sha
     snapshot_download(HF_REPO, revision=info[HF_REPO], local_dir="/vol/hf/sybil15")
     snapshot_download(HF_BACKBONE, revision=info[HF_BACKBONE])
-    sha = {}
+    sha, md5 = {}, {}
     for s in SEEDS:
-        h = hashlib.sha256(); f = open(f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "rb")
-        for b in iter(lambda: f.read(1 << 24), b""): h.update(b)
-        sha[s] = h.hexdigest()
+        h, m = hashlib.sha256(), hashlib.md5()
+        with open(f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "rb") as f:
+            for b in iter(lambda: f.read(1 << 24), b""): h.update(b); m.update(b)
+        sha[s], md5[s] = h.hexdigest(), m.hexdigest()
     ex = {}
     for p in ("/vol/hf/sybil15/rve-example/volume.mp4", "/opt/pf/examples/rve_example/volume.mp4"):
-        ex[p] = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
+        if os.path.exists(p):
+            with open(p, "rb") as f: ex[p] = hashlib.sha256(f.read()).hexdigest()
+        else: ex[p] = None
     vol.commit()
-    return dict(revisions=info, ckpt_sha256=sha, example_sha256=ex)
+    return dict(revisions=info, ckpt_sha256=sha, ckpt_md5=md5, seed0_md5_matches_issue3=(md5["seed0"] == REF_SEED0_MD5), example_sha256=ex)
 
 
 # ----------------------------------------------------------------------------------------------------------------- functions
@@ -291,10 +324,11 @@ def smoke():
     # P1: seed0 on the authors' example, their own CSV (examples/nlst.csv -> examples/rve_example)
     p1 = _score_seed("seed0", "examples/nlst.csv", "p1_example", rev)
     surv = _read_survival("/vol/score/p1_example/seed0/test.csv") if p1["found"]["test.csv"] else {}
-    v = surv.get("example")
-    out["P1"] = dict(run=p1, survival=v, pass_=bool(v is not None and len(v) == 6 and all(abs(x - REF_EXAMPLE) <= REF_TOL for x in v)))
+    v = surv.get("example")                                   # examples/nlst.csv: accession "example"
+    out["P1"] = dict(run=p1, survival=v, reference=REF_EXAMPLE, tolerance=REF_TOL, readme_value_old_checkpoint=REF_README_OLD,
+                     pass_=bool(v is not None and len(v) == 6 and all(abs(x - REF_EXAMPLE) <= REF_TOL for x in v)))
     if not out["P1"]["pass_"]:
-        out["STOPPED"] = "P1 failed"; json.dump(out, open("/vol/run_info/smoke.json", "w")); vol.commit(); return out
+        out["STOPPED"] = "P1 failed"; _wjson(out, "/vol/run_info/smoke.json"); vol.commit(); return out
     # chain: first 2 'full' rows of the pilot list
     R = _rows(); first = R[R.variant == "full"].series_uid.drop_duplicates().iloc[:2].tolist()
     chain = []
@@ -304,7 +338,7 @@ def smoke():
     surv = _read_survival("/vol/score/smoke_chain/seed0/test.csv") if s0["found"]["test.csv"] else {}
     import math
     out["chain"] = dict(prep=chain, score=s0, survival=surv, finite=bool(surv) and all(math.isfinite(x) for s in surv.values() for x in s))
-    os.makedirs("/vol/run_info", exist_ok=True); json.dump(out, open("/vol/run_info/smoke.json", "w")); vol.commit()
+    _wjson(out, "/vol/run_info/smoke.json"); vol.commit()
     return out
 
 
@@ -319,14 +353,18 @@ def prep(shard: int, nshard: int, limit_min: float):
     return dict(shard=shard, n_uids=len(mine), results=res, minutes=round((time.time() - t0) / 60, 2))
 
 
-@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def score(backbone_rev: str, tag: str = "pilot"):
     """the authors' evaluate command for seeds 0-2 on every prepared row (prep.json present)."""
     import os
     vol.reload()
     keys = sorted(k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json"))
-    _score_csv(keys, f"/tmp/{tag}.csv")
-    runs = [_score_seed(s, f"/tmp/{tag}.csv", tag, backbone_rev) for s in SEEDS]
+    _score_csv(keys, f"/tmp/{tag}.csv"); runs = []
+    for s in SEEDS:
+        done = f"/vol/score/{tag}/{s}/test.csv"
+        if os.path.exists(done) and set(_read_survival(done)) == set(keys): runs.append(dict(seed=s, skipped="complete for these keys")); continue
+        r = _score_seed(s, f"/tmp/{tag}.csv", tag, backbone_rev, timeout_s=SEED_TIMEOUT_S); runs.append(r)
+        if not r["found"]["test.csv"]: break                  # a failing seed would fail the same way for the next seeds: stop
     return dict(n_keys=len(keys), runs=[{k: v for k, v in r.items() if k != "cmd"} for r in runs], versions=_versions())
 
 
@@ -361,7 +399,7 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
         LN.launch_many(prep, [(s, nshard, limit_min) for s in range(nshard)], TASK, APP, "s15_prep", 45, None, 4, 16, result_name="s15_prep", profile=profile)
     elif step == "score":
         if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
-        LN.launch(score, TASK, APP, "s15_score", 45, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
+        LN.launch(score, TASK, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
     elif step == "count":
         LN.launch(count, TASK, APP, "s15_count", 10, None, 1, 2, result_name="s15_count", profile=profile)
     else:
