@@ -74,7 +74,9 @@ def main():
         if f.exists(): P.append(json.loads(f.read_text()))
     P = pd.DataFrame(P)
     P["rave_z"] = P.rave_original_spacing.map(lambda v: float(v[2]) if isinstance(v, list) and len(v) == 3 else np.nan)
-    P["expected_z"] = np.where(P.variant == "half", 2 * P.manifest_true_spacing, P.manifest_true_spacing)
+    # expected z = the spacing measured in the cloud from this series' own slice positions (full: as is; half: x2); the manifest value is a cross-check
+    P["expected_z"] = np.where(P.variant == "half", 2 * P.dicom_spacing_pos, P.dicom_spacing_pos)
+    P["manifest_spacing_nonpositive"] = P.manifest_true_spacing <= 0
     P["z_err"] = (P.rave_z - P.expected_z).abs()
     D = cloud[["key", "series_uid", "variant", "true_spacing", "thickness", "maker"]].merge(D, on="key", how="left", validate="one_to_one").merge(
         P[["key", "rave_z", "expected_z", "z_err", "dicom_spacing_pos", "instance_monotonic", "sec_download", "sec_rave"]], on="key", how="left", validate="one_to_one")
@@ -83,17 +85,21 @@ def main():
     errs = sorted(p.name for p in (vdir / "errors").glob("*.json")) if (vdir / "errors").exists() else []
     out.update(n_rows=len(cloud), n_prepared=int(len(P)), n_scored=len(keys), n_errors=len(errs), errors=errs[:20],
                error_share=float(len(errs) / len(cloud)))
+    assert out["error_share"] <= 0.05, f"STOP RULE: errors {len(errs)} of {len(cloud)} series runs (> 5%)"
     # P2 geometry
     full, half = P[P.variant == "full"], P[P.variant == "half"]
     out["P2"] = dict(full_n=int(len(full)), full_within_0p01=int((full.z_err <= 0.01).sum()), full_missing_rave_z=int(full.rave_z.isna().sum()),
                      half_n=int(len(half)), half_within_0p02=int((half.z_err <= 0.02).sum()), half_missing_rave_z=int(half.rave_z.isna().sum()),
                      max_err_full=float(full.z_err.max(skipna=True)) if full.z_err.notna().any() else None,
                      max_err_half=float(half.z_err.max(skipna=True)) if half.z_err.notna().any() else None,
-                     instance_not_monotonic_full=int((~full.instance_monotonic.astype(bool)).sum()))
+                     instance_not_monotonic_full=int((~full.instance_monotonic.astype(bool)).sum()),
+                     manifest_spacing_nonpositive=P.loc[P.manifest_spacing_nonpositive, ["key", "dicom_spacing_pos", "rave_z"]].to_dict("records"),
+                     manifest_vs_dicom_spacing_max_abs_full=float((full.manifest_true_spacing - full.dicom_spacing_pos).abs()[~full.manifest_spacing_nonpositive].max()))
     # Sybil v1 (existing dev files)
     v1m, v1z = v1_l1(adir / "arrays_dev_main.npz"), v1_l1(adir / "arrays_dev_zfix.npz")
-    F = D[D.variant == "full"].copy(); F["v1_l1"] = F.series_uid.map(v1m)
-    assert F.ens_y1.notna().all() and F.v1_l1.notna().all(), "missing Sybil-1.5 or Sybil v1 score on a full series"
+    F = D[D.variant == "full"].copy(); out["n_full_unscored"] = int(F.ens_y1.isna().sum())   # failed prep (within the 5% rule)
+    F = F[F.ens_y1.notna()].copy(); F["v1_l1"] = F.series_uid.map(v1m)
+    assert F.v1_l1.notna().all(), "missing Sybil v1 score on a full series"
     B, A, AB = F[F["set"] == "B"], F[F["set"] == "A"], F[F["set"].isin(["A", "B"])]
     sd15_B, sdv1_B = float(B.ens_y1.std(ddof=1)), float(B.v1_l1.std(ddof=1))
     # P5 sanity

@@ -71,7 +71,9 @@ def _sh(cmd, cwd=None, timeout=3600):
     try:
         out, err = p.communicate(timeout=timeout); rc = p.returncode
     except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL); out, err = p.communicate(); rc = "timeout"
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+        out, err = p.communicate(); rc = "timeout"
     return dict(rc=rc, sec=round(time.time() - t, 2), out=(out or "")[-4000:], err=(err or "")[-4000:])
 
 
@@ -162,7 +164,7 @@ def _rave(series_dir, key, out_root):
     with open(lst, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["series_path", "accession", "series_number"]); w.writerow([series_dir, key, 1])
     r = _sh(["vision-engine", "process", "--config", "/opt/rave/configs/ct_chest.yaml", "--input-series-csv", lst, "--output", out_root,
-             "--workers", "1", "--stop-on-error"], timeout=900)
+             "--workers", "1", "--stop-on-error"], cwd="/opt/rave", timeout=900)
     mp = os.path.join(out_root, "mapping.csv")
     tail = f"rc={r['rc']} stdout: {r['out'][-1200:]} stderr: {r['err'][-1200:]}"
     if r["rc"] != 0 or not os.path.exists(mp) or os.path.getsize(mp) == 0: raise RuntimeError(f"RAVE failed {tail}")
@@ -214,6 +216,7 @@ def _prep_one(row_group, keep_dicom_for_check=False):
     except Exception as e:                                   # a bad series must not stop the shard: every variant gets an error record
         os.makedirs("/vol/errors", exist_ok=True)
         for v in row_group.variant:
+            if os.path.exists(f"/vol/rve/{uid}__{v}/prep.json"): continue
             _wjson(dict(key=f"{uid}__{v}", stage="download_or_geometry", error=repr(e)[-2000:]), f"/vol/errors/{uid}__{v}.json")
             results.append(dict(key=f"{uid}__{v}", error=repr(e)[-500:]))
         vol.commit(); shutil.rmtree(base, ignore_errors=True)
@@ -259,10 +262,11 @@ def _score_seed(seed, csv_path, tag, backbone_rev, timeout_s=900):
     """the authors' command (scripts/validate.sh), one seed; outputs copied to /vol/score/<tag>/<seed>/."""
     import os
     import shutil
+    import math
     import pandas as pd
     run_root = f"/tmp/run_{tag}"; shutil.rmtree(f"{run_root}/{seed}", ignore_errors=True)
     dst = f"/vol/score/{tag}/{seed}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)   # no stale output can look like a success
-    n_expected = len(pd.read_csv(csv_path if csv_path.startswith("/") else f"/opt/pf/{csv_path}"))
+    _c = pd.read_csv(csv_path if csv_path.startswith("/") else f"/opt/pf/{csv_path}"); n_expected = int((_c["split"] == "test").sum())
     shm = os.statvfs("/dev/shm"); shm_gib = shm.f_frsize * shm.f_blocks / 2 ** 30
     cmd = ["torchrun", "--nproc_per_node=1", "--master_port=29531", "scripts/train.py", "configs/csv_dataset.yaml",
            "--resume", f"/vol/hf/sybil15/{seed}/epoch=2.ckpt", "--evaluate", "--opts",
@@ -275,7 +279,11 @@ def _score_seed(seed, csv_path, tag, backbone_rev, timeout_s=900):
     found = {f: os.path.exists(f"{src}/{f}") for f in ("test.csv", "test.pth")}
     for f, ok in found.items():
         if ok: shutil.copy2(f"{src}/{f}", f"{dst}/{f}")
-    n_rows = len(_read_survival(f"{dst}/test.csv")) if found["test.csv"] else 0
+    try:
+        _sv = _read_survival(f"{dst}/test.csv") if found["test.csv"] else {}
+    except Exception as e:
+        _sv = {}; r["err"] = (r["err"] + f" | parse error: {e!r}")[-4000:]
+    n_rows = len(_sv) if all(len(v) == 6 and all(math.isfinite(x) for x in v) for v in _sv.values()) else -1
     ok = bool(found["test.csv"] and n_rows == n_expected)       # rc is recorded: the authors' metric code runs after the outputs are saved
     rec = dict(seed=seed, ok=ok, rc=r["rc"], sec=r["sec"], found=found, n_rows=n_rows, n_expected=n_expected, shm_gib=round(shm_gib, 2),
                err_tail=r["err"][-3000:], out_tail=r["out"][-1500:], cmd=cmd)
@@ -295,7 +303,7 @@ def _versions():
     import torch
     import flash_attn
     enc = subprocess.run(["ffmpeg", "-hide_banner", "-h", "encoder=libx265"], capture_output=True, text=True).stdout
-    return dict(torch=torch.__version__, cuda=torch.version.cuda, cxx11abi=bool(torch._C._GLIBCXX_USE_CXX11_ABI), flash_attn=flash_attn.__version__,
+    return dict(torch=str(torch.__version__), cuda=str(torch.version.cuda), cxx11abi=bool(torch._C._GLIBCXX_USE_CXX11_ABI), flash_attn=str(flash_attn.__version__),
                 gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
                 ffmpeg=subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.splitlines()[0],
                 libx265_10bit=("yuv420p10le" in enc), pf_commit=PF_COMMIT, rave_commit=RAVE_COMMIT)
@@ -330,22 +338,23 @@ def _hf_fetch():
 def smoke():
     """P1 (the authors' own check) + the whole chain on the first 2 'full' rows (with the independent HU check)."""
     import os
-    os.makedirs("/vol/run_info", exist_ok=True)
+    t_start = time.time(); os.makedirs("/vol/run_info", exist_ok=True)
     out = dict(versions=_versions(), t0=time.strftime("%Y-%m-%dT%H:%M:%S"))
     out["hf"] = _hf_fetch(); rev = out["hf"]["revisions"][HF_BACKBONE]
     # P1: seed0 on the authors' example, their own CSV (examples/nlst.csv -> examples/rve_example)
     p1 = _score_seed("seed0", "examples/nlst.csv", "p1_example", rev)
     surv = _read_survival("/vol/score/p1_example/seed0/test.csv") if p1["found"]["test.csv"] else {}
-    v = surv.get("example")                                   # examples/nlst.csv: accession "example"
-    out["P1"] = dict(run=p1, survival=v, reference=REF_EXAMPLE, tolerance=REF_TOL, readme_value_old_checkpoint=REF_README_OLD,
+    v = surv.get("example") if "example" in surv else (next(iter(surv.values())) if len(surv) == 1 else None)   # examples/nlst.csv: "example"
+    out["P1"] = dict(run=p1, survival=v, accessions=list(surv), reference=REF_EXAMPLE, tolerance=REF_TOL, readme_value_old_checkpoint=REF_README_OLD,
                      pass_=bool(v is not None and len(v) == 6 and all(abs(x - REF_EXAMPLE) <= REF_TOL for x in v)))
     if not out["P1"]["pass_"]:
-        out["STOPPED"] = "P1 failed"; _wjson(out, "/vol/run_info/smoke.json"); vol.commit(); return out
+        out["STOPPED"] = "P1 failed"; out["container_min"] = round((time.time() - t_start) / 60, 4)
+        _wjson(out, "/vol/run_info/smoke.json"); vol.commit(); return out
     # chain: first 2 'full' rows of the pilot list
     R = _rows(); first = R[R.variant == "full"].series_uid.drop_duplicates().iloc[:2].tolist()
     chain = []
     for uid in first: chain += _prep_one(R[(R.series_uid == uid) & (R.variant == "full")], keep_dicom_for_check=True)
-    keys = [c["key"] for c in chain if "error" not in c and not c.get("skipped")]
+    keys = [c["key"] for c in chain if "error" not in c]
     import math
     if not keys:
         out["chain"] = dict(prep=chain, score=None, note="no series prepared; scoring skipped"); out["STOPPED"] = "chain prep failed"
@@ -353,6 +362,7 @@ def smoke():
         _score_csv(keys, "/tmp/smoke.csv"); s0 = _score_seed("seed0", "/tmp/smoke.csv", "smoke_chain", rev)
         surv = _read_survival("/vol/score/smoke_chain/seed0/test.csv") if s0["ok"] else {}
         out["chain"] = dict(prep=chain, score=s0, survival=surv, finite=bool(surv) and all(math.isfinite(x) for s in surv.values() for x in s))
+    out["container_min"] = round((time.time() - t_start) / 60, 4)
     _wjson(out, "/vol/run_info/smoke.json"); vol.commit()
     return out
 
@@ -360,21 +370,21 @@ def smoke():
 @app.function(cpu=4, memory=16 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol})
 def prep(shard: int, nshard: int, limit_min: float):
     """download + RAVE for the pilot rows of this shard (by series_uid); skips variants already done; soft stop at limit_min."""
-    t0 = time.time(); R = _rows(); uids = sorted(R.series_uid.unique()); mine = [u for i, u in enumerate(uids) if i % nshard == shard]
+    t0 = time.time(); vol.reload(); R = _rows(); uids = sorted(R.series_uid.unique()); mine = [u for i, u in enumerate(uids) if i % nshard == shard]
     res = []
     for u in mine:
         if (time.time() - t0) / 60 > limit_min: res.append(dict(stopped_at=u)); break
         res += _prep_one(R[R.series_uid == u])
-    return dict(shard=shard, n_uids=len(mine), results=res, minutes=round((time.time() - t0) / 60, 2))
+    return dict(shard=shard, n_uids=len(mine), results=res, container_min=round((time.time() - t0) / 60, 4))
 
 
 @app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def score(backbone_rev: str, tag: str = "pilot"):
     """the authors' evaluate command for seeds 0-2 on every prepared row (prep.json present)."""
     import os
-    vol.reload()
+    t0 = time.time(); vol.reload()
     keys = sorted(k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json")) if os.path.isdir("/vol/rve") else []
-    if not keys: return dict(n_keys=0, runs=[], note="nothing prepared; model not loaded")
+    if not keys: return dict(n_keys=0, runs=[], note="nothing prepared; model not loaded", container_min=round((time.time() - t0) / 60, 4))
     _score_csv(keys, f"/tmp/{tag}.csv"); runs = []
     for s in SEEDS:
         done = f"/vol/score/{tag}/{s}/run.json"
@@ -384,16 +394,17 @@ def score(backbone_rev: str, tag: str = "pilot"):
                 runs.append(dict(seed=s, skipped="complete for these keys")); continue
         r = _score_seed(s, f"/tmp/{tag}.csv", tag, backbone_rev, timeout_s=SEED_TIMEOUT_S); runs.append(r)
         if not r["ok"]: break                                 # a failing seed would fail the same way for the next seeds: stop
-    return dict(n_keys=len(keys), runs=[{k: v for k, v in r.items() if k != "cmd"} for r in runs], versions=_versions())
+    return dict(n_keys=len(keys), runs=[{k: v for k, v in r.items() if k != "cmd"} for r in runs], versions=_versions(),
+                container_min=round((time.time() - t0) / 60, 4))
 
 
 @app.function(cpu=1, memory=2048, timeout=10 * 60, retries=0, volumes={"/vol": vol})
 def count():
     import os
-    vol.reload()
+    t0 = time.time(); vol.reload()
     done = [k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json")] if os.path.isdir("/vol/rve") else []
     errs = os.listdir("/vol/errors") if os.path.isdir("/vol/errors") else []
-    return dict(n_done=len(done), n_errors=len(errs), errors=errs[:50])
+    return dict(n_done=len(done), n_errors=len(errs), errors=errs[:50], container_min=round((time.time() - t0) / 60, 4))
 
 
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
