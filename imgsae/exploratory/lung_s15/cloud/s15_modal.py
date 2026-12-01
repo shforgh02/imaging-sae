@@ -187,7 +187,7 @@ def _independent_check(series_dir, rve_dir):
     sp = img.GetSpacing(); sz = img.GetSize(); t = [1.25, 1.25, 1.25]
     rs = sitk.ResampleImageFilter(); rs.SetOutputSpacing(t); rs.SetSize([int(round(sz[i] * sp[i] / t[i])) for i in range(3)])
     rs.SetOutputDirection(img.GetDirection()); rs.SetOutputOrigin(img.GetOrigin()); rs.SetTransform(sitk.Transform()); rs.SetDefaultPixelValue(0)
-    rs.SetInterpolator(sitk.sitkLinear); v = sitk.GetArrayFromImage(rs.Execute()).astype(np.float32)
+    rs.SetInterpolator(sitk.sitkLinear); v = sitk.GetArrayFromImage(rs.Execute(img)).astype(np.float32)
     if v.shape[0] > 256: s0 = (v.shape[0] - 256) // 2; v = v[s0:s0 + 256]
     pad = float(v.min()); out = np.full((v.shape[0], 256, 256), pad, np.float32)
     def win(n):
@@ -228,7 +228,10 @@ def _prep_one(row_group, keep_dicom_for_check=False):
             sdir = f"{base}/dicom"; n_used = geo["n_files"]
             if r.variant == "half": sdir = f"{base}/half"; n_used = _half_dir(fbp, sdir)
             outp, meta, sec_rave = _rave(sdir, key, f"{base}/rve_{r.variant}")
-            chk = _independent_check(sdir, outp) if keep_dicom_for_check else None
+            chk = None
+            if keep_dicom_for_check:                               # informational only: a fault here must not fail the variant
+                try: chk = _independent_check(sdir, outp)
+                except Exception as e: chk = dict(check_error=repr(e)[-800:])
             dst = f"/vol/rve/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
             shutil.copytree(outp, f"{dst}/out")
             pm = meta.get("processing_metadata", {})

@@ -1,0 +1,104 @@
+{
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cxx11abi": true,
+  "flash_attn": "2.8.3",
+  "gpu": "NVIDIA L4",
+  "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "libx265_10bit": true,
+  "pf_commit": "47506d5267cb448867fe415d416910ce6aad9422",
+  "rave_commit": "20adeb873021c864e9410fae8898b0c8da309769"
+ },
+ "t0": "2026-12-01T16:13:14",
+ "hf": {
+  "revisions": {
+   "YalaLab/Pillar0-Sybil-1.5": "8822380c58ce4d111486bce319a9ff226fd80537",
+   "YalaLab/Pillar0-ChestCT": "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+  },
+  "ckpt_sha256": {
+   "seed0": "fe0b35a4f7a46d21ecc4b4f86163451fc5f8bec23b5f19ea2e2c9e93ac5aca0c",
+   "seed1": "0bcf06f3a181d487dc3891319065f657f99578dde33db55b556da534a182c26c",
+   "seed2": "f9f32fb517c0b00f36b25256f988a973dbb470e0a17dc3d2a620a08c0295af1e"
+  },
+  "ckpt_md5": {
+   "seed0": "9de5c2c1146d17cae66117aed5a873bc",
+   "seed1": "0969a9b7870ad8518b6134c39416e836",
+   "seed2": "1c65ba2d2f4ead32a151b4155ad07e3d"
+  },
+  "seed0_md5_matches_issue3": true,
+  "example_sha256": {
+   "/vol/hf/sybil15/rve-example/volume.mp4": "4b6287495ff393ced0a8153941176457bfcdab33c904dc63cfd4cf447b548d82",
+   "/opt/pf/examples/rve_example/volume.mp4": "4b6287495ff393ced0a8153941176457bfcdab33c904dc63cfd4cf447b548d82"
+  }
+ },
+ "P1": {
+  "run": {
+   "seed": "seed0",
+   "ok": true,
+   "rc": 0,
+   "sec": 33.21,
+   "found": {
+    "test.csv": true,
+    "test.pth": true
+   },
+   "n_rows": 1,
+   "n_expected": 1,
+   "shm_gib": 188.17,
+   "err_tail": "/usr/local/lib/python3.10/site-packages/wandb/apis/public.py:3080: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import parse_version\n/usr/local/lib/python3.10/site-packages/kornia/feature/lightglue.py:44: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.\n  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1201 16:14:27.421427317 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/1 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:02<00:00,  2.74s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:02<00:00,  2.78s/it]\n/usr/local/lib/python3.10/site-packages/torchmetrics/utilities/prints.py:36: UserWarning: No positive samples in targets, true positive value should be meaningless. Returning zero tensor in true positive score\n  warnings.warn(*args, **kwargs)\n/usr/local/lib/python3.10/site-packages/torchmetrics/utilities/prints.py:36: UserWarning: No negative samples in targets, false positive value should be meaningless. Returning zero tensor in false positive score\n  warnings.warn(*args, **kwargs)\n",
+   "out_tail": "==============\n2026-12-01 16:14:32,758 - Using default censoring for NLST distribution\n2026-12-01 16:14:34,082 - Saving test outputs to /tmp/run_p1_example/seed0/checkpoints/3/test.pth\n2026-12-01 16:14:34,134 - test_1_year_auc: 0.0000\n2026-12-01 16:14:34,134 - test_1_year_apscore: nan\n2026-12-01 16:14:34,134 - test_1_year_prauc: nan\n2026-12-01 16:14:34,134 - test_2_year_auc: 0.0000\n2026-12-01 16:14:34,134 - test_2_year_apscore: nan\n2026-12-01 16:14:34,134 - test_2_year_prauc: nan\n2026-12-01 16:14:34,134 - test_3_year_auc: 0.0000\n2026-12-01 16:14:34,134 - test_3_year_apscore: nan\n2026-12-01 16:14:34,134 - test_3_year_prauc: nan\n2026-12-01 16:14:34,134 - test_4_year_auc: 0.0000\n2026-12-01 16:14:34,134 - test_4_year_apscore: 1.0000\n2026-12-01 16:14:34,135 - test_4_year_prauc: 1.0000\n2026-12-01 16:14:34,135 - test_5_year_auc: 0.0000\n2026-12-01 16:14:34,135 - test_5_year_apscore: 1.0000\n2026-12-01 16:14:34,135 - test_5_year_prauc: 1.0000\n2026-12-01 16:14:34,135 - test_6_year_auc: 0.0000\n2026-12-01 16:14:34,135 - test_6_year_apscore: 1.0000\n2026-12-01 16:14:34,135 - test_6_year_prauc: 1.0000\n2026-12-01 16:14:34,135 - test_c_index: -1.0000\n2026-12-01 16:14:34,135 - test_loss: 0.6579\n2026-12-01 16:14:34,135 - Test time: 2.84s\n2026-12-01 16:14:34,135 - \n================================================================================\n2026-12-01 16:14:34,135 - Training completed!\n2026-12-01 16:14:34,135 - \n================================================================================\n",
+   "cmd": [
+    "torchrun",
+    "--nproc_per_node=1",
+    "--master_port=29531",
+    "scripts/train.py",
+    "configs/csv_dataset.yaml",
+    "--resume",
+    "/vol/hf/sybil15/seed0/epoch=2.ckpt",
+    "--evaluate",
+    "--opts",
+    "experiment.name",
+    "seed0",
+    "engine.max_epochs",
+    "3",
+    "dataset.shared_dataset_kwargs.csv_path",
+    "examples/nlst.csv",
+    "main.checkpoints_dir",
+    "/tmp/run_p1_example",
+    "model.kwargs.backbone_kwargs.model_revision",
+    "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+   ]
+  },
+  "survival": [
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875
+  ],
+  "accessions": [
+   "example"
+  ],
+  "reference": -2.21875,
+  "tolerance": 0.04,
+  "readme_value_old_checkpoint": -1.546875,
+  "pass_": true
+ },
+ "chain": {
+  "prep": [
+   {
+    "key": "1.2.840.113654.2.55.111723660196876700829646356660214718696__full",
+    "error": "TypeError(\"ResampleImageFilter.Execute() missing 1 required positional argument: 'image1'\")"
+   },
+   {
+    "key": "1.2.840.113654.2.55.120407379535233239981072061164602453675__full",
+    "error": "TypeError(\"ResampleImageFilter.Execute() missing 1 required positional argument: 'image1'\")"
+   }
+  ],
+  "score": null,
+  "note": "no series prepared; scoring skipped"
+ },
+ "STOPPED": "chain prep failed",
+ "container_min": 2.721
+}
