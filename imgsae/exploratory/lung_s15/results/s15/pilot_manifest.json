@@ -1,0 +1,27 @@
+{
+ "seed": 20261201,
+ "n_exams": 100,
+ "n_series_runs": 130,
+ "sets": {
+  "B": 40,
+  "A": 30,
+  "C": 30
+ },
+ "y1_by_set": {
+  "A": 30,
+  "B": 0,
+  "C": 0
+ },
+ "makers": {
+  "GE MEDICAL SYSTEMS": 66,
+  "SIEMENS": 30,
+  "TOSHIBA": 3,
+  "Philips": 1
+ },
+ "c_ratio": {
+  "min": 0.5,
+  "median": 0.5,
+  "max": 0.5
+ },
+ "cloud_csv_sha256": "fbe11d4ecec05989b23fda200250362087e63b09297835df4e79330c83d792af"
+}
