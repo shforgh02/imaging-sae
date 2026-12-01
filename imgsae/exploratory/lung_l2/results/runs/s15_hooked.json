@@ -1,0 +1,645 @@
+{
+ "n_keys": 136,
+ "seeds": {
+  "seed0": {
+   "rc": 0,
+   "sec": 84.02,
+   "err_tail": "44<00:12,  2.94it/s]\nEpoch 3 Testing:  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 101/136 [00:45<00:14,  2.49it/s]\nEpoch 3 Testing:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 102/136 [00:45<00:12,  2.68it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 103/136 [00:45<00:11,  2.83it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 104/136 [00:46<00:10,  2.95it/s]\nEpoch 3 Testing:  77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 105/136 [00:46<00:11,  2.62it/s]\nEpoch 3 Testing:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 106/136 [00:46<00:10,  2.78it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 107/136 [00:47<00:09,  2.91it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 108/136 [00:47<00:09,  2.98it/s]\nEpoch 3 Testing:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 109/136 [00:48<00:10,  2.47it/s]\nEpoch 3 Testing:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 110/136 [00:48<00:09,  2.66it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 111/136 [00:48<00:08,  2.80it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 112/136 [00:49<00:08,  2.84it/s]\nEpoch 3 Testing:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 113/136 [00:50<00:12,  1.79it/s]\nEpoch 3 Testing:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 114/136 [00:50<00:10,  2.08it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 115/136 [00:50<00:09,  2.32it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 116/136 [00:50<00:07,  2.51it/s]\nEpoch 3 Testing:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 117/136 [00:52<00:16,  1.18it/s]\nEpoch 3 Testing:  87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 118/136 [00:53<00:12,  1.45it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 119/136 [00:53<00:09,  1.74it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 120/136 [00:53<00:07,  2.01it/s]\nEpoch 3 Testing:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 121/136 [00:54<00:06,  2.25it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 122/136 [00:54<00:05,  2.48it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 123/136 [00:54<00:04,  2.67it/s]\nEpoch 3 Testing:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 124/136 [00:55<00:04,  2.82it/s]\nEpoch 3 Testing:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 125/136 [00:55<00:03,  2.82it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 126/136 [00:55<00:03,  2.95it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 127/136 [00:56<00:02,  3.03it/s]\nEpoch 3 Testing:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 128/136 [00:56<00:02,  3.10it/s]\nEpoch 3 Testing:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 129/136 [00:57<00:02,  2.35it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 130/136 [00:57<00:02,  2.57it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 131/136 [00:57<00:01,  2.73it/s]\nEpoch 3 Testing:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 132/136 [00:57<00:01,  2.87it/s]\nEpoch 3 Testing:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 133/136 [00:58<00:01,  2.31it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 134/136 [00:58<00:00,  2.53it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 135/136 [00:59<00:00,  2.71it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:59<00:00,  2.86it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:59<00:00,  2.28it/s]\n",
+   "n_new": 136,
+   "n_official": 136,
+   "n_common": 136,
+   "finite": true,
+   "max_abs_diff": 0.0,
+   "n_diff_gt_0": 0,
+   "same_rows": true,
+   "shapes": {
+    "shapes": {
+     "backbone": {
+      "activ": {
+       "shape": [
+        1,
+        1152,
+        32,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "pooled": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      }
+     },
+     "pool": {
+      "image_attention_1": {
+       "shape": [
+        1,
+        32,
+        2048
+       ],
+       "dtype": "torch.float32"
+      },
+      "image_attention_softmax_1": {
+       "shape": [
+        1,
+        32,
+        1,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_1": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_1": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_1": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_1": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_2": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_2": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_2": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_2": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "maxpool_hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     }
+    },
+    "atlas_stages": {
+     "atlas0": [
+      {
+       "shape": [
+        1024,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas1": [
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas2": [
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ]
+    },
+    "n": 136,
+    "n_maps": 2
+   },
+   "hooked_npz": {
+    "acc": [
+     136
+    ],
+    "hidden": [
+     136,
+     1152
+    ],
+    "bb_pooled": [
+     136,
+     1152
+    ]
+   },
+   "acc_match_csv_rows": true,
+   "hidden_finite": true,
+   "maps": {
+    "activ_0.npy": {
+     "bytes": 150995072,
+     "shape": [
+      1152,
+      32,
+      32,
+      64
+     ]
+    },
+    "activ_1.npy": {
+     "bytes": 150995072,
+     "shape": [
+      1152,
+      32,
+      32,
+      64
+     ]
+    }
+   }
+  },
+  "seed1": {
+   "rc": 0,
+   "sec": 68.61,
+   "err_tail": "33<00:11,  3.17it/s]\nEpoch 3 Testing:  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 101/136 [00:34<00:10,  3.19it/s]\nEpoch 3 Testing:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 102/136 [00:34<00:10,  3.17it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 103/136 [00:34<00:10,  3.17it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 104/136 [00:35<00:10,  3.19it/s]\nEpoch 3 Testing:  77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 105/136 [00:35<00:09,  3.18it/s]\nEpoch 3 Testing:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 106/136 [00:35<00:09,  3.20it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 107/136 [00:36<00:09,  3.21it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 108/136 [00:36<00:08,  3.21it/s]\nEpoch 3 Testing:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 109/136 [00:36<00:08,  3.22it/s]\nEpoch 3 Testing:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 110/136 [00:36<00:08,  3.22it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 111/136 [00:37<00:07,  3.22it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 112/136 [00:37<00:07,  3.23it/s]\nEpoch 3 Testing:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 113/136 [00:37<00:07,  3.20it/s]\nEpoch 3 Testing:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 114/136 [00:38<00:06,  3.21it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 115/136 [00:38<00:06,  3.21it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 116/136 [00:38<00:06,  3.22it/s]\nEpoch 3 Testing:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 117/136 [00:39<00:05,  3.22it/s]\nEpoch 3 Testing:  87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 118/136 [00:39<00:05,  3.14it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 119/136 [00:39<00:05,  3.16it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 120/136 [00:40<00:05,  3.17it/s]\nEpoch 3 Testing:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 121/136 [00:40<00:04,  3.19it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 122/136 [00:40<00:04,  3.20it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 123/136 [00:41<00:04,  3.21it/s]\nEpoch 3 Testing:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 124/136 [00:41<00:03,  3.19it/s]\nEpoch 3 Testing:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 125/136 [00:41<00:03,  3.20it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 126/136 [00:41<00:03,  3.22it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 127/136 [00:42<00:02,  3.23it/s]\nEpoch 3 Testing:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 128/136 [00:42<00:02,  3.23it/s]\nEpoch 3 Testing:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 129/136 [00:42<00:02,  3.21it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 130/136 [00:43<00:01,  3.21it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 131/136 [00:43<00:01,  3.21it/s]\nEpoch 3 Testing:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 132/136 [00:43<00:01,  3.21it/s]\nEpoch 3 Testing:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 133/136 [00:44<00:00,  3.21it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 134/136 [00:44<00:00,  3.20it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 135/136 [00:44<00:00,  3.20it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:45<00:00,  3.22it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:45<00:00,  3.01it/s]\n",
+   "n_new": 136,
+   "n_official": 136,
+   "n_common": 136,
+   "finite": true,
+   "max_abs_diff": 0.0,
+   "n_diff_gt_0": 0,
+   "same_rows": true,
+   "shapes": {
+    "shapes": {
+     "backbone": {
+      "activ": {
+       "shape": [
+        1,
+        1152,
+        32,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "pooled": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      }
+     },
+     "pool": {
+      "image_attention_1": {
+       "shape": [
+        1,
+        32,
+        2048
+       ],
+       "dtype": "torch.float32"
+      },
+      "image_attention_softmax_1": {
+       "shape": [
+        1,
+        32,
+        1,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_1": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_1": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_1": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_1": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_2": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_2": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_2": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_2": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "maxpool_hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     }
+    },
+    "atlas_stages": {
+     "atlas0": [
+      {
+       "shape": [
+        1024,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas1": [
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas2": [
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ]
+    },
+    "n": 136,
+    "n_maps": 0
+   },
+   "hooked_npz": {
+    "acc": [
+     136
+    ],
+    "hidden": [
+     136,
+     1152
+    ],
+    "bb_pooled": [
+     136,
+     1152
+    ]
+   },
+   "acc_match_csv_rows": true,
+   "hidden_finite": true,
+   "maps": {}
+  },
+  "seed2": {
+   "rc": 0,
+   "sec": 65.56,
+   "err_tail": "33<00:11,  3.24it/s]\nEpoch 3 Testing:  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 101/136 [00:33<00:10,  3.23it/s]\nEpoch 3 Testing:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 102/136 [00:34<00:10,  3.22it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 103/136 [00:34<00:10,  3.23it/s]\nEpoch 3 Testing:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 104/136 [00:34<00:09,  3.23it/s]\nEpoch 3 Testing:  77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 105/136 [00:35<00:09,  3.23it/s]\nEpoch 3 Testing:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 106/136 [00:35<00:09,  3.24it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 107/136 [00:35<00:09,  3.22it/s]\nEpoch 3 Testing:  79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 108/136 [00:36<00:08,  3.23it/s]\nEpoch 3 Testing:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 109/136 [00:36<00:08,  3.23it/s]\nEpoch 3 Testing:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 110/136 [00:36<00:08,  3.23it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 111/136 [00:37<00:07,  3.23it/s]\nEpoch 3 Testing:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 112/136 [00:37<00:07,  3.23it/s]\nEpoch 3 Testing:  83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 113/136 [00:37<00:07,  3.23it/s]\nEpoch 3 Testing:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 114/136 [00:38<00:06,  3.23it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 115/136 [00:38<00:06,  3.20it/s]\nEpoch 3 Testing:  85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 116/136 [00:38<00:06,  3.21it/s]\nEpoch 3 Testing:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 117/136 [00:38<00:05,  3.18it/s]\nEpoch 3 Testing:  87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 118/136 [00:39<00:05,  3.17it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 119/136 [00:39<00:05,  3.19it/s]\nEpoch 3 Testing:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 120/136 [00:39<00:05,  3.16it/s]\nEpoch 3 Testing:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 121/136 [00:40<00:04,  3.19it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 122/136 [00:40<00:04,  3.20it/s]\nEpoch 3 Testing:  90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 123/136 [00:40<00:04,  3.20it/s]\nEpoch 3 Testing:  91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 124/136 [00:41<00:03,  3.22it/s]\nEpoch 3 Testing:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 125/136 [00:41<00:03,  3.23it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 126/136 [00:41<00:03,  3.23it/s]\nEpoch 3 Testing:  93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 127/136 [00:42<00:02,  3.24it/s]\nEpoch 3 Testing:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 128/136 [00:42<00:02,  3.21it/s]\nEpoch 3 Testing:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 129/136 [00:42<00:02,  3.21it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 130/136 [00:43<00:01,  3.23it/s]\nEpoch 3 Testing:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 131/136 [00:43<00:01,  3.24it/s]\nEpoch 3 Testing:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 132/136 [00:43<00:01,  3.25it/s]\nEpoch 3 Testing:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 133/136 [00:43<00:00,  3.24it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 134/136 [00:44<00:00,  3.25it/s]\nEpoch 3 Testing:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 135/136 [00:44<00:00,  3.26it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:44<00:00,  3.25it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 136/136 [00:44<00:00,  3.03it/s]\n",
+   "n_new": 136,
+   "n_official": 136,
+   "n_common": 136,
+   "finite": true,
+   "max_abs_diff": 0.0,
+   "n_diff_gt_0": 0,
+   "same_rows": true,
+   "shapes": {
+    "shapes": {
+     "backbone": {
+      "activ": {
+       "shape": [
+        1,
+        1152,
+        32,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "pooled": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      }
+     },
+     "pool": {
+      "image_attention_1": {
+       "shape": [
+        1,
+        32,
+        2048
+       ],
+       "dtype": "torch.float32"
+      },
+      "image_attention_softmax_1": {
+       "shape": [
+        1,
+        32,
+        1,
+        32,
+        64
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_1": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_1": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_1": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_1": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "multi_image_hidden_2": {
+       "shape": [
+        1,
+        1152,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_2": {
+       "shape": [
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "volume_attention_softmax_2": {
+       "shape": [
+        1,
+        1,
+        32
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden_2": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "maxpool_hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.float32"
+      },
+      "hidden": {
+       "shape": [
+        1,
+        1152
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     }
+    },
+    "atlas_stages": {
+     "atlas0": [
+      {
+       "shape": [
+        1024,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas1": [
+      {
+       "shape": [
+        16,
+        64,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      },
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ],
+     "atlas2": [
+      {
+       "shape": [
+        1,
+        16,
+        384
+       ],
+       "dtype": "torch.bfloat16"
+      }
+     ]
+    },
+    "n": 136,
+    "n_maps": 0
+   },
+   "hooked_npz": {
+    "acc": [
+     136
+    ],
+    "hidden": [
+     136,
+     1152
+    ],
+    "bb_pooled": [
+     136,
+     1152
+    ]
+   },
+   "acc_match_csv_rows": true,
+   "hidden_finite": true,
+   "maps": {}
+  }
+ },
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cxx11abi": true,
+  "flash_attn": "2.8.3",
+  "gpu": "NVIDIA L4",
+  "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "libx265_10bit": true,
+  "pf_commit": "47506d5267cb448867fe415d416910ce6aad9422",
+  "rave_commit": "20adeb873021c864e9410fae8898b0c8da309769"
+ },
+ "container_min": 3.9122
+}
