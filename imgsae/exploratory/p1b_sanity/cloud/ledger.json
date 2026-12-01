@@ -28,7 +28,8 @@
   "lung_l1_sybil": 15.0,
   "lung_l2_audit": 45.0,
   "o2_unseen": 0.0,
-  "sybil15_pilot": 3.0
+  "sybil15_pilot": 3.0,
+  "sybil15_test": 30.0
  },
  "budget_notes": {
   "stageC_encode, stageC_fit, stageD_dinov3": "Phase 1b Stage C/D superseded by plan v2 and Stage 1a (2026-11-09); never used; set to 0",
@@ -42,7 +43,8 @@
   "forghanishayan_project_limit_usd": "Account forghanishayan added on 2026-11-17 with the lead's OK (same words), cap 29.50 (the lead's figure), project limit $20.00 (leaves room for the lead's idle deployed app on that account; never touch that app). Month used on 2026-11-17: $5.02 (metered minus free storage). The project cap ($72) and the task budgets still bind. Raised to $32.00 on 2026-11-20 (lead: 'do all'; room for the December study O2); the lead's idle app stays untouched and the monthly cap 29.50 binds.",
   "accounts_2026_11_17": "forghanishayan added (cap 29.50). Plan: the S6 test run may start in November, split across armanfo and forghanishayan, after the new freeze, the re-check and the lead's OK.",
   "o2_unseen": "December study O2a + O2b on the NLST participants Sybil never used (z-fix replication H1, H2, H6, alarm changes, H7 on changed pairs; plan docs/O2_PLAN.md, frozen before any scan is scored). $24.00 approved by the lead on 2026-11-20 ('do all'; expected $18.90 to $23.10 billed). Runs only after the plan freeze; accounts armanfo, forghanishayan (and shforghani2002 if needed), December credits. PARKED on 2026-12-01 before any O2 scan was scored (lead approved the plan round 2): budget set to 0; nothing was launched or spent under this task.",
-  "sybil15_pilot": "Plan round 2 step 1 (docs/DECEMBER_PLAN_R2_2026-12-01.md): Sybil-1.5 pilot on about 100 NLST dev scans, L4, expected $1-3; approved by the lead on 2026-12-01 ('other step approve'). Plan and code committed and reviewed before launch."
+  "sybil15_pilot": "Plan round 2 step 1 (docs/DECEMBER_PLAN_R2_2026-12-01.md): Sybil-1.5 pilot on about 100 NLST dev scans, L4, expected $1-3; approved by the lead on 2026-12-01 ('other step approve'). Plan and code committed and reviewed before launch.",
+  "sybil15_test": "Plan round 2 step 2 (imgsae/exploratory/lung_s15/TEST_PLAN.md): Sybil-1.5 on the NLST test split (6,715 exams; halves A on armanfo, B on forghanishayan), expected $20-25; approved by the lead on 2026-12-01 ('do. approve.'). Plan and code committed before any test score."
  },
  "runs": [
   {
@@ -1346,6 +1348,135 @@
    "note": "collected; 1 call(s), container 3.2 min",
    "billed_usd": 0.1948,
    "billed_note": "from modal billing report (hourly, app imgsae-lung-l2, account forghanishayan), 2026-11-20T09:07"
+  },
+  {
+   "id": "sybil15_pilot-057",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T16:12:56",
+   "worst_usd": 0.9924,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_smoke"
+    ],
+    "timeout_min": 40,
+    "gpu": "L4",
+    "cpu": 4,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T16:16:01",
+   "measured_usd": 0.2187,
+   "note": "collected; 1 call(s), container 2.7 min"
+  },
+  {
+   "id": "sybil15_pilot-058",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T16:16:56",
+   "worst_usd": 0.9924,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_smoke"
+    ],
+    "timeout_min": 40,
+    "gpu": "L4",
+    "cpu": 4,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T16:20:24",
+   "measured_usd": 0.2248,
+   "note": "collected; 1 call(s), container 3.0 min"
+  },
+  {
+   "id": "sybil15_pilot-059",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T16:22:33",
+   "worst_usd": 0.1476,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_diag"
+    ],
+    "timeout_min": 15,
+    "gpu": null,
+    "cpu": 2,
+    "mem_gib": 8,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T16:23:20",
+   "measured_usd": 0.109,
+   "note": "collected; 1 call(s), container 0.4 min"
+  },
+  {
+   "id": "sybil15_pilot-060",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T16:24:12",
+   "worst_usd": 1.115,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep(0, 4, 40.0)",
+     "s15_prep(1, 4, 40.0)",
+     "s15_prep(2, 4, 40.0)",
+     "s15_prep(3, 4, 40.0)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T16:35:40",
+   "measured_usd": 0.3898,
+   "note": "collected; 4 call(s), container 42.8 min"
+  },
+  {
+   "id": "sybil15_pilot-061",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T16:36:02",
+   "worst_usd": 1.4866,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_score"
+    ],
+    "timeout_min": 55,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T16:50:18",
+   "measured_usd": 0.3916,
+   "note": "collected; 1 call(s), container 9.2 min"
+  },
+  {
+   "id": "sybil15_pilot-062",
+   "task": "sybil15_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-01T19:14:13",
+   "worst_usd": 1.3671,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_hooked"
+    ],
+    "timeout_min": 50,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T19:22:53",
+   "measured_usd": 0.2652,
+   "note": "collected; 1 call(s), container 3.9 min"
   }
  ],
  "checks": [
@@ -1948,6 +2079,54 @@
    "open_worst_usd": 0,
    "lag_usd": 0,
    "project_committed_usd": 67.8096
+  },
+  {
+   "time": "2026-12-01T16:12:56",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.0118,
+   "open_worst_usd": 0,
+   "lag_usd": 0,
+   "project_committed_usd": 67.8096
+  },
+  {
+   "time": "2026-12-01T16:16:56",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.1318,
+   "open_worst_usd": 0,
+   "lag_usd": 0.2187,
+   "project_committed_usd": 68.0283
+  },
+  {
+   "time": "2026-12-01T16:22:33",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.2118,
+   "open_worst_usd": 0,
+   "lag_usd": 0.4435,
+   "project_committed_usd": 68.2531
+  },
+  {
+   "time": "2026-12-01T16:24:12",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.2318,
+   "open_worst_usd": 0,
+   "lag_usd": 0.5525,
+   "project_committed_usd": 68.3621
+  },
+  {
+   "time": "2026-12-01T16:36:02",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.5749,
+   "open_worst_usd": 0,
+   "lag_usd": 0.9423,
+   "project_committed_usd": 68.7519
+  },
+  {
+   "time": "2026-12-01T19:14:13",
+   "profile": "shforghani2002",
+   "month_used_usd": 0.7745,
+   "open_worst_usd": 0,
+   "lag_usd": 0,
+   "project_committed_usd": 69.1435
   }
  ]
 }

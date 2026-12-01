@@ -1,0 +1,17 @@
+{
+ "n": 6715,
+ "n_le_2p5": 6330,
+ "participants": 2347,
+ "A": {
+  "n": 3325,
+  "n_le_2p5": 3147,
+  "participants": 1160,
+  "sha256": "359e79a1d6a7a2ce63a2ffd1163f5a39a8dbb04634af65f354e95ffedd958f7a"
+ },
+ "B": {
+  "n": 3390,
+  "n_le_2p5": 3183,
+  "participants": 1187,
+  "sha256": "ddc8ce1b3055d5912168c3cbd0975469f233a93e0816eef60b66916fe315528d"
+ }
+}

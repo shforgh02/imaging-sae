@@ -19,11 +19,16 @@ import modal
 
 TASK, APP, VOL = "sybil15_pilot", "imgsae-s15", "imgsae-s15"
 PROFILE_ONLY = "shforghani2002"
+# lists (TEST_PLAN.md section 5): each list runs on one account and is booked to one task
+LISTS = {"pilot": ("pilot_cloud.csv.gz", "shforghani2002", "sybil15_pilot"), "test_A": ("test_A_cloud.csv.gz", "armanfo", "sybil15_test"),
+         "test_B": ("test_B_cloud.csv.gz", "forghanishayan", "sybil15_test")}
+PROFILE_TASK = {v[1]: v[2] for v in LISTS.values()}
 PF_COMMIT = "47506d5267cb448867fe415d416910ce6aad9422"
 RAVE_COMMIT = "20adeb873021c864e9410fae8898b0c8da309769"
 HF_REPO, HF_BACKBONE = "YalaLab/Pillar0-Sybil-1.5", "YalaLab/Pillar0-ChestCT"
 SEEDS = ("seed0", "seed1", "seed2")
 SCORE_TIMEOUT_MIN, SEED_TIMEOUT_S = 55, 16 * 60     # 3 seeds x 16 min + model download/start < 55 min (the function's hard limit)
+TEST_SEED_TIMEOUT_S = 17 * 60                        # test chunks: 3 x 17 min < 55 min
 # P1 reference: seed0 on examples/rve_example. The README's [-1.546875] x 6 (test loss 0.5797) is from an OLDER checkpoint (GitHub issue #3,
 # YalaLab/pillar-finetune, closed 18 Jun 2026: commit 9a21234 switched test_setup.sh to Pillar0-Sybil-1.5 without updating the numbers);
 # with the current Sybil-1.5 seed0 (md5 9de5c2c1146d17cae66117aed5a873bc in that issue) the example gives [-2.21875] x 6, test loss 0.6579.
@@ -54,7 +59,9 @@ image = (modal.Image.debian_slim(python_version="3.10")
              "python -c 'import torch, flash_attn; print(torch.__version__, flash_attn.__version__)'",
          )
          .env({"HF_HOME": "/vol/hf/home", "TOKENIZERS_PARALLELISM": "false", "WANDB_MODE": "disabled", "PYTHONPATH": "/opt/pf"})
-         .add_local_file(str(LIST_LOCAL), f"/root/s15/{LIST_GZ}"))
+         .add_local_file(str(LIST_LOCAL), f"/root/s15/{LIST_GZ}")
+         .add_local_file(str(LIST_LOCAL.with_name("test_A_cloud.csv.gz")), "/root/s15/test_A_cloud.csv.gz")
+         .add_local_file(str(LIST_LOCAL.with_name("test_B_cloud.csv.gz")), "/root/s15/test_B_cloud.csv.gz"))
 
 app = modal.App(APP, image=image)
 vol = modal.Volume.from_name(VOL, create_if_missing=True)
@@ -77,9 +84,17 @@ def _sh(cmd, cwd=None, timeout=3600):
     return dict(rc=rc, sec=round(time.time() - t, 2), out=(out or "")[-4000:], err=(err or "")[-4000:])
 
 
-def _rows():
+def _rows(list_name="pilot"):
     import pandas as pd
-    return pd.read_csv(f"/root/s15/{LIST_GZ}")
+    return pd.read_csv(f"/root/s15/{LISTS[list_name][0]}")
+
+
+import threading
+_COMMIT_LOCK = threading.Lock()
+
+
+def _commit():
+    with _COMMIT_LOCK: vol.commit()
 
 
 def _s3_keys(url):
@@ -219,7 +234,7 @@ def _prep_one(row_group, keep_dicom_for_check=False):
             if os.path.exists(f"/vol/rve/{uid}__{v}/prep.json"): continue
             _wjson(dict(key=f"{uid}__{v}", stage="download_or_geometry", error=repr(e)[-2000:]), f"/vol/errors/{uid}__{v}.json")
             results.append(dict(key=f"{uid}__{v}", error=repr(e)[-500:]))
-        vol.commit(); shutil.rmtree(base, ignore_errors=True)
+        _commit(); shutil.rmtree(base, ignore_errors=True)
         return results
     for r in row_group.itertuples(index=False):
         key = f"{uid}__{r.variant}"
@@ -243,10 +258,10 @@ def _prep_one(row_group, keep_dicom_for_check=False):
                        sec_download=round(t_dl, 2), sec_rave=sec_rave, out_dir=f"{dst}/out")
             _wjson(rec, f"{dst}/prep.json")                        # written last: its presence means the variant is done
             if os.path.exists(f"/vol/errors/{key}.json"): os.remove(f"/vol/errors/{key}.json")   # an earlier failure is superseded
-            vol.commit(); results.append(rec)
+            _commit(); results.append(rec)
         except Exception as e:
             os.makedirs("/vol/errors", exist_ok=True)
-            _wjson(dict(key=key, stage="rave_or_copy", error=repr(e)[-2000:]), f"/vol/errors/{key}.json"); vol.commit()
+            _wjson(dict(key=key, stage="rave_or_copy", error=repr(e)[-2000:]), f"/vol/errors/{key}.json"); _commit()
             results.append(dict(key=key, error=repr(e)[-500:]))
     shutil.rmtree(base, ignore_errors=True)
     return results
@@ -371,15 +386,71 @@ def smoke():
 
 
 @app.function(cpu=4, memory=16 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol})
-def prep(shard: int, nshard: int, limit_min: float):
-    """download + RAVE for the pilot rows of this shard (by series_uid); skips variants already done; soft stop at limit_min."""
-    t0 = time.time(); vol.reload(); R = _rows(); uids = sorted(R.series_uid.unique()); mine = [u for i, u in enumerate(uids) if i % nshard == shard]
-    res = []
-    for u in mine:
-        if (time.time() - t0) / 60 > limit_min: res.append(dict(stopped_at=u)); break
-        res += _prep_one(R[R.series_uid == u])
-    return dict(shard=shard, n_uids=len(mine), results=res, container_min=round((time.time() - t0) / 60, 4))
+def prep(shard: int, nshard: int, limit_min: float, list_name: str = "pilot", threads: int = 1):
+    """download + RAVE for the rows of this shard of `list_name` (by series_uid); skips variants already done; soft stop at limit_min
+    (no new series is started after it). threads > 1: that many series at once (download overlaps RAVE); commits are serialised."""
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time(); vol.reload(); R = _rows(list_name); uids = sorted(R.series_uid.unique())
+    mine = [u for i, u in enumerate(uids) if i % nshard == shard]; res, stopped = [], []
 
+    def one(u):
+        if (time.time() - t0) / 60 > limit_min: stopped.append(u); return []
+        return _prep_one(R[R.series_uid == u])
+    if threads <= 1:
+        for u in mine: res += one(u)
+    else:
+        with ThreadPoolExecutor(threads) as ex:
+            for r in ex.map(one, mine): res += r
+    return dict(shard=shard, list=list_name, n_uids=len(mine), n_not_started=len(stopped), results=res,
+                container_min=round((time.time() - t0) / 60, 4))
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
+    """TEST_PLAN.md: hooked scoring (logits identical to the authors' command, pilot run 062) of chunk `chunk` of the prepared rows of
+    `list_name`; seeds 0-2; 'hidden' for every seed; tokens (seed 0) to /vol/tokens/<key>.npz; test.csv per seed and chunk."""
+    import os
+    import shutil
+    import numpy as np
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    R = _rows(list_name); want = sorted(set(R.series_uid + "__" + R.variant))
+    keys = [k for k in want if os.path.exists(f"/vol/rve/{k}/prep.json")][chunk::nchunk]
+    out = dict(list=list_name, chunk=chunk, nchunk=nchunk, n_keys=len(keys), seeds={})
+    if not keys: out["container_min"] = round((time.time() - t0) / 60, 4); return out
+    csv = f"/tmp/{list_name}_c{chunk}.csv"; _score_csv(keys, csv); os.makedirs("/vol/tokens", exist_ok=True)
+    precs = []
+    for k in keys:
+        with open(f"/vol/rve/{k}/prep.json") as f: precs.append(json.load(f))
+    os.makedirs(f"/vol/hooked/{list_name}", exist_ok=True); _wjson(precs, f"/vol/hooked/{list_name}/prep_c{chunk}.json")
+    for s in SEEDS:
+        dst = f"/vol/hooked/{list_name}/{s}/c{chunk}"
+        if os.path.exists(f"{dst}/done.json"): out["seeds"][s] = dict(skipped="done"); continue
+        shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); run_root = f"/tmp/trun_{chunk}"; shutil.rmtree(f"{run_root}/{s}", ignore_errors=True)
+        cmd = ["env", f"HOOK_OUT={dst}", "HOOK_NMAP=0", f"HOOK_TOKENS={'/vol/tokens' if s == 'seed0' else ''}",
+               "torchrun", "--nproc_per_node=1", f"--master_port={29600 + chunk}", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
+               "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
+               "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv,
+               "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
+        shm = os.statvfs("/dev/shm")
+        if shm.f_frsize * shm.f_blocks / 2 ** 30 < 3: cmd += ["dataloader.num_workers", "0"]
+        r = _sh(cmd, cwd="/opt/pf", timeout=TEST_SEED_TIMEOUT_S)
+        src = f"{run_root}/{s}/checkpoints/3/test.csv"; rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:])
+        if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
+        try:
+            sv = _read_survival(f"{dst}/test.csv")
+            arr = np.array([sv[k] for k in keys if k in sv], dtype=float)
+            rec.update(n_rows=len(sv), all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()))
+        except Exception as e:
+            rec["parse_error"] = repr(e)[-500:]
+        if os.path.exists(f"{dst}/hooked.npz"):
+            z = np.load(f"{dst}/hooked.npz"); rec["hidden_rows"] = int(len(z["acc"])); rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
+        rec["ok"] = bool(rec.get("all_keys") and rec.get("finite") and rec.get("hidden_rows") == len(keys))
+        if rec["ok"]: _wjson(dict(n=len(keys), sec=r["sec"]), f"{dst}/done.json")
+        vol.commit(); out["seeds"][s] = rec
+        if not rec["ok"]: break
+    out["n_token_files"] = len(os.listdir("/vol/tokens")); out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
 
 @app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def score(backbone_rev: str, tag: str = "pilot"):
@@ -414,7 +485,19 @@ import torch
 sys.path.insert(0, "/opt/pf"); sys.path.insert(0, "/opt/pf/scripts")
 import train as T                                   # the authors' script; importing it does not run main()
 from pillar.engines.classifier import Classifier
-OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); os.makedirs(OUT, exist_ok=True)
+OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); TOK = os.environ.get("HOOK_TOKENS", ""); os.makedirs(OUT, exist_ok=True)
+import hashlib
+def _tokens(activ, key):
+    """TEST_PLAN.md section 4: activ = (1152, 32, 32, 64) = 3 Atlas scales x 384 on one grid (finest first; coarser scales are nearest-
+    upsampled copies). 512 finest tokens at positions seeded by the series UID (no outcome), all 1,024 middle and 16 coarsest tokens."""
+    g = activ.shape[1:]; n = g[0] * g[1] * g[2]
+    rng = np.random.default_rng(int(hashlib.md5(key.encode()).hexdigest()[:8], 16))
+    idx = np.sort(rng.choice(n, 512, replace=False))
+    fine = activ[:384].reshape(384, -1)[:, torch.as_tensor(idx, device=activ.device)].T
+    mid = activ[384:768, ::4, ::4, ::4].reshape(384, -1).T
+    coarse = activ[768:1152, ::16, ::16, ::16].reshape(384, -1).T
+    np.savez(f"{TOK}/{key}.npz", fine=fine.detach().cpu().to(torch.float16).numpy(), fine_pos=np.stack(np.unravel_index(idx, g), 1).astype(np.int16),
+             mid=mid.detach().cpu().to(torch.float16).numpy(), coarse=coarse.detach().cpu().to(torch.float16).numpy(), grid=np.array(g, np.int16))
 CUR, SHAPES, REC = {}, {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
 
 def _desc(o):
@@ -457,6 +540,7 @@ def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"
                 acc_i = str(a.item() if torch.is_tensor(a) else a)                 # compute all three first: the record stays atomic
                 hid_i = pool["hidden"][i].detach().float().cpu().numpy(); bbp_i = bb["pooled"][i].detach().float().cpu().numpy()
                 REC["acc"].append(acc_i); REC["hidden"].append(hid_i); REC["bb_pooled"].append(bbp_i)
+                if TOK: _tokens(bb["activ"][i].detach(), acc_i)
                 if REC["n_maps"] < NMAP:
                     np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"][i].detach().cpu().to(torch.float16).numpy()); REC["n_maps"] += 1
             if REC["shapes"] is None: REC["shapes"] = dict(backbone=_desc(bb), pool=_desc(pool))
@@ -602,34 +686,44 @@ def count():
 
 
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
-def _check_gz():
+def _check_gz(list_name):
     import gzip
     import hashlib
-    csv = (HERE.parent / "results" / "s15" / "pilot_cloud.csv").read_bytes().replace(b"\r\n", b"\n")
-    if gzip.decompress(LIST_LOCAL.read_bytes()) != csv: raise SystemExit("REFUSED: pilot_cloud.csv.gz does not hold the bytes of pilot_cloud.csv")
+    gz = LISTS[list_name][0]; csv = (HERE.parent / "results" / "s15" / gz[:-3]).read_bytes().replace(b"\r\n", b"\n")
+    if gzip.decompress((HERE.parent / "results" / "s15" / gz).read_bytes()) != csv: raise SystemExit(f"REFUSED: {gz} does not hold the bytes of {gz[:-3]}")
     return hashlib.sha256(csv).hexdigest()
 
 
 @app.local_entrypoint()
-def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone_rev: str = ""):
+def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone_rev: str = "", list_name: str = "pilot",
+         threads: int = 1, nchunk: int = 4):
+    """pilot steps (smoke, prep, score, hooked, diag, count) as before; test lists (TEST_PLAN.md): --list-name test_A on armanfo,
+    test_B on forghanishayan, booked to task sybil15_test: smoke, prep (--nshard <= 8 --threads 3), score_test (--nchunk <= 4)."""
     sys.path.insert(0, str(L2_CLOUD)); import launch as LN
     profile = LN.client_profile()
-    if profile != PROFILE_ONLY: raise SystemExit(f"REFUSED: the pilot runs on {PROFILE_ONLY} only (got {profile})")
-    print("pilot list sha256 (LF bytes):", _check_gz())
+    if list_name not in LISTS: raise SystemExit(f"REFUSED: unknown list {list_name}")
+    if profile != LISTS[list_name][1]: raise SystemExit(f"REFUSED: list {list_name} runs on {LISTS[list_name][1]} only (got {profile})")
+    task = LISTS[list_name][2]
+    for ln in LISTS: print(f"{ln} list sha256 (LF bytes):", _check_gz(ln))
+    def need_rev():
+        if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
     if step == "smoke":
-        LN.launch(smoke, TASK, APP, "s15_smoke", 40, "L4", 4, 32, result_name="s15_smoke", profile=profile)
+        LN.launch(smoke, task, APP, f"s15_smoke_{list_name}", 40, "L4", 4, 32, result_name=f"s15_smoke_{list_name}", profile=profile)
     elif step == "prep":
-        assert 1 <= nshard <= 4 and limit_min <= 40
-        LN.launch_many(prep, [(s, nshard, limit_min) for s in range(nshard)], TASK, APP, "s15_prep", 45, None, 4, 16, result_name="s15_prep", profile=profile)
+        assert 1 <= nshard <= 8 and limit_min <= 40 and 1 <= threads <= 3
+        LN.launch_many(prep, [(s, nshard, limit_min, list_name, threads) for s in range(nshard)], task, APP, f"s15_prep_{list_name}", 45, None, 4, 16,
+                       result_name=f"s15_prep_{list_name}", profile=profile)
+    elif step == "score_test":
+        need_rev(); assert list_name != "pilot" and 1 <= nchunk <= 4
+        LN.launch_many(score_test, [(backbone_rev, list_name, c, nchunk) for c in range(nchunk)], task, APP, f"s15_score_{list_name}",
+                       SCORE_TIMEOUT_MIN, "L4", 8, 32, result_name=f"s15_score_{list_name}", profile=profile)
     elif step == "score":
-        if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
-        LN.launch(score, TASK, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
+        need_rev(); LN.launch(score, task, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
     elif step == "hooked":
-        if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
-        LN.launch(hooked, TASK, APP, "s15_hooked", 50, "L4", 8, 32, args=(backbone_rev,), result_name="s15_hooked", profile=profile)
+        need_rev(); LN.launch(hooked, task, APP, "s15_hooked", 50, "L4", 8, 32, args=(backbone_rev,), result_name="s15_hooked", profile=profile)
     elif step == "diag":
-        LN.launch(diag, TASK, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
+        LN.launch(diag, task, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
     elif step == "count":
-        LN.launch(count, TASK, APP, "s15_count", 10, None, 1, 2, result_name="s15_count", profile=profile)
+        LN.launch(count, task, APP, f"s15_count_{list_name}", 10, None, 1, 2, result_name=f"s15_count_{list_name}", profile=profile)
     else:
         raise SystemExit(f"unknown step {step}")
