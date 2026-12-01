@@ -2,6 +2,8 @@
 
 **Updated:** 2026-11-23 · **Phase:** Lung L2 **test done** (N4 to N6), exploratory X1, X3, X4, X5, X7, X8, X9, X10 done; **O2 plan frozen** (`docs/O2_PLAN.md`), runs from 1 December. First freeze: `c593005`. S3 is complete: all 7,336 dev exams + 998 z-fix + 500 kernel-pair series, 0 failures, S3 gate passed. · **Machine:** ASUS Vivobook Pro 16X (M7600QE), RTX 3050 Ti 4 GB (CUDA; held at 210 MHz by a faulty board power sensor, constant 752.67 W reading, diagnosed 7 Nov; not fixable in software. **Correction, 22 Nov:** this line said "a power setting")
 
+**1 Dec 2026 (later): plan round 2 APPROVED by the lead; O2 PARKED (`docs/O2_PLAN.md` section 11; task budget $0); project cap $125; task `sybil15_pilot` $3; Modal secret `hf-read` on all three accounts. Working rule: brief before each step, Neon Extra High check of code and findings (agy for files), report after each step. Now: step 0 (free).**
+
 **1 Dec 2026: DO NOT LAUNCH O2. The plan is being revised.** The lead questioned O2 (5,109 scans, 29 cancers, re-tests spacing only), asked to check Sybil-1.5 first (access granted), and wants the form as the core plus a look one layer deeper. Proposed new order (Neon A + B agree): park O2; free step 0; Sybil-1.5 dev pilot; Sybil-1.5 vs frozen form on the test split (plan first); LIDC layer3/layer4 probes; NLST dev zone ablation; NLST501 4-reader comparison. Read `docs/DECEMBER_PLAN_R2_2026-12-01.md`, then `docs/DECEMBER_BRIEFING_2026-12-01.md`. Waiting for the lead's decisions (section 5 of the plan file).
 
 **December: start here (a new chat).** (Superseded on 1 Dec by the block above.) Work paused on 23 Nov; everything is committed and pushed (last result commit `5f9f0cb`).

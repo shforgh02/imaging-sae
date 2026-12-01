@@ -121,3 +121,8 @@
 | `imgsae/exploratory/lung_l2/results/o2/o2_analysis_dry_dev_A1.json` | `f5c80b44bf1ab6e4794d37f6df0102ad22291cfb6b6543e7e67efe6f39195b95` |
 | `imgsae/exploratory/lung_l2/results/o2/o2_form_dry_dev_A1.json` | `ac7bc854edfa048b375b4ce29bba8b6608d748da40815e6273b708f518733e85` |
 | Frozen NLST files (`results/s5/`, heads, calibrator) | as in `HYPOTHESES_L2.md` (checked by `s6_frozen_analysis.load_frozen` at run time; the form parameters and the X9 cut file are checked by `o2_analysis.py`) |
+
+## 11. Decision D1 (1 Dec 2026): O2 parked, before any O2 scan was scored
+- **What:** O2 (O2a, O2b, O2c) is not run in December. Nothing of O2 was launched, scored or read; the task budget `o2_unseen` is set to $0 in the ledger. The plan and its frozen files stay unchanged here, so O2 can be run later exactly as frozen (for example if a reviewer asks).
+- **Why:** the lead's challenge (1 Dec): O2 scores 5,109 scans with 29 one-year cancers mainly to re-test the spacing effect, which is already confirmed on the test split; checking Sybil-1.5 and the form comes first. Two independent Gemini 4 Neon reviews (Extra High) gave the same advice. Record: `docs/DECEMBER_PLAN_R2_2026-12-01.md`; log 1 Dec.
+- **Lead's approval:** "other step approve start step by step" (1 Dec 2026).
