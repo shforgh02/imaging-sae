@@ -186,7 +186,8 @@ def _rave(series_dir, key, out_root):
     tail = f"rc={r['rc']} stdout: {r['out'][-1200:]} stderr: {r['err'][-1200:]}"
     if r["rc"] != 0 or not os.path.exists(mp) or os.path.getsize(mp) == 0: raise RuntimeError(f"RAVE failed {tail}")
     import pandas as pd
-    m = pd.read_csv(mp)
+    try: m = pd.read_csv(mp)
+    except pd.errors.EmptyDataError: m = pd.DataFrame()        # RAVE caught a per-series error itself (rc 0, empty mapping): keep its log
     if len(m) != 1 or "output_path" not in m.columns: raise RuntimeError(f"RAVE mapping has {len(m)} rows / columns {list(m.columns)}; {tail}")
     outp = str(m.iloc[0]["output_path"])
     if not os.path.isdir(outp) or not os.path.exists(os.path.join(outp, "metadata.json")): raise RuntimeError(f"RAVE output is not a folder with metadata.json: {outp}; {tail}")
