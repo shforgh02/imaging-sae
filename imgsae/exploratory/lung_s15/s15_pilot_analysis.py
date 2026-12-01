@@ -87,13 +87,15 @@ def main():
                error_share=float(len(errs) / len(cloud)))
     assert out["error_share"] <= 0.05, f"STOP RULE: errors {len(errs)} of {len(cloud)} series runs (> 5%)"
     # P2 geometry
+    P_all = P; P = P[P.expected_z > 0]          # series with duplicate slice positions (expected 0) are reported separately below
     full, half = P[P.variant == "full"], P[P.variant == "half"]
     out["P2"] = dict(full_n=int(len(full)), full_within_0p01=int((full.z_err <= 0.01).sum()), full_missing_rave_z=int(full.rave_z.isna().sum()),
                      half_n=int(len(half)), half_within_0p02=int((half.z_err <= 0.02).sum()), half_missing_rave_z=int(half.rave_z.isna().sum()),
                      max_err_full=float(full.z_err.max(skipna=True)) if full.z_err.notna().any() else None,
                      max_err_half=float(half.z_err.max(skipna=True)) if half.z_err.notna().any() else None,
                      instance_not_monotonic_full=int((~full.instance_monotonic.astype(bool)).sum()),
-                     manifest_spacing_nonpositive=P.loc[P.manifest_spacing_nonpositive, ["key", "dicom_spacing_pos", "rave_z"]].to_dict("records"),
+                     excluded_expected_nonpositive=P_all.loc[P_all.expected_z <= 0, ["key", "dicom_spacing_pos", "rave_z"]].to_dict("records"),
+                     manifest_spacing_nonpositive=P_all.loc[P_all.manifest_spacing_nonpositive, ["key", "dicom_spacing_pos", "rave_z"]].to_dict("records"),
                      manifest_vs_dicom_spacing_max_abs_full=float((full.manifest_true_spacing - full.dicom_spacing_pos).abs()[~full.manifest_spacing_nonpositive].max()))
     # Sybil v1 (existing dev files)
     v1m, v1z = v1_l1(adir / "arrays_dev_main.npz"), v1_l1(adir / "arrays_dev_zfix.npz")

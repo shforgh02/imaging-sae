@@ -343,7 +343,7 @@ def smoke():
     out["hf"] = _hf_fetch(); rev = out["hf"]["revisions"][HF_BACKBONE]
     # P1: seed0 on the authors' example, their own CSV (examples/nlst.csv -> examples/rve_example)
     p1 = _score_seed("seed0", "examples/nlst.csv", "p1_example", rev)
-    surv = _read_survival("/vol/score/p1_example/seed0/test.csv") if p1["found"]["test.csv"] else {}
+    surv = _read_survival("/vol/score/p1_example/seed0/test.csv") if p1["ok"] else {}
     v = surv.get("example") if "example" in surv else (next(iter(surv.values())) if len(surv) == 1 else None)   # examples/nlst.csv: "example"
     out["P1"] = dict(run=p1, survival=v, accessions=list(surv), reference=REF_EXAMPLE, tolerance=REF_TOL, readme_value_old_checkpoint=REF_README_OLD,
                      pass_=bool(v is not None and len(v) == 6 and all(abs(x - REF_EXAMPLE) <= REF_TOL for x in v)))
