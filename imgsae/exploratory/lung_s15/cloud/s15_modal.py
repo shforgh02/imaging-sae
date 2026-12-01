@@ -401,6 +401,105 @@ def score(backbone_rev: str, tag: str = "pilot"):
                 container_min=round((time.time() - t0) / 60, 4))
 
 
+HOOK_WRAPPER = r'''
+"""Runs the authors' scripts/train.py UNCHANGED (their parse_args + train(args)), with passive forward hooks added after their
+build_model and a recorder around their Classifier.step. Nothing in the forward pass is modified. Per test scan it stores:
+the 1152-d 'hidden' vector of their pooling layer (input of the survival head), the backbone 'pooled' vector, the shapes of every
+hooked output, and the full backbone 'activ' map for the first HOOK_NMAP scans only (fp16), to measure its size."""
+import json, os, sys
+import numpy as np
+import torch
+sys.path.insert(0, "/opt/pf"); sys.path.insert(0, "/opt/pf/scripts")
+import train as T                                   # the authors' script; importing it does not run main()
+from pillar.engines.classifier import Classifier
+OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); os.makedirs(OUT, exist_ok=True)
+CUR, REC = {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
+
+def _desc(o):
+    if torch.is_tensor(o): return dict(shape=list(o.shape), dtype=str(o.dtype))
+    if isinstance(o, dict): return {k: _desc(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [_desc(v) for v in o]
+    return str(type(o).__name__)
+
+_build_model = T.build_model
+def build_model(args):
+    m = _build_model(args)
+    def hk(name):
+        def f(mod, inp, out): CUR[name] = out
+        return f
+    m.backbone_model.register_forward_hook(hk("backbone"))
+    m.pool.register_forward_hook(hk("pool"))
+    vis = m.backbone_model.visual
+    for i, a in enumerate(vis.atlas_models): a.register_forward_hook(hk(f"atlas{i}"))
+    return m
+T.build_model = build_model
+
+_step = Classifier.step
+def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"):
+    CUR.clear(); r = _step(self, model, batch, batch_idx, epoch=epoch, split=split, device=device)
+    if split == "test":
+        acc = batch["accession"]; assert len(acc) == 1, "batch size must be 1"
+        pool, bb = CUR["pool"], CUR["backbone"]
+        REC["acc"].append(str(acc[0]))
+        REC["hidden"].append(pool["hidden"].detach().float().cpu().numpy()[0])
+        REC["bb_pooled"].append(bb["pooled"].detach().float().cpu().numpy()[0])
+        if REC["shapes"] is None: REC["shapes"] = {k: _desc(v) for k, v in CUR.items()}
+        if REC["n_maps"] < NMAP:
+            np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"].detach().to(torch.float16).cpu().numpy()[0]); REC["n_maps"] += 1
+    return r
+Classifier.step = step
+
+if __name__ == "__main__":
+    args = T.parse_args(); T.train(args)
+    np.savez(f"{OUT}/hooked.npz", acc=np.array(REC["acc"]), hidden=np.stack(REC["hidden"]), bb_pooled=np.stack(REC["bb_pooled"]))
+    with open(f"{OUT}/shapes.json", "w") as f: json.dump(dict(shapes=REC["shapes"], n=len(REC["acc"]), n_maps=REC["n_maps"]), f)
+'''
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=50 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def hooked(backbone_rev: str, tag: str = "pilot", n_maps: int = 2):
+    """the authors' evaluate command through HOOK_WRAPPER on the same CSV as `score` (tag), seeds 0-2; fidelity = max |logit difference|
+    against the official run's test.csv per seed; inner-layer shapes and sizes recorded; outputs in /vol/hooked/<tag>/<seed>/."""
+    import os
+    import shutil
+    import numpy as np
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    keys = sorted(k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json"))
+    _score_csv(keys, f"/tmp/{tag}_h.csv"); out = dict(n_keys=len(keys), seeds={}, versions=_versions())
+    for s in SEEDS:
+        dst = f"/vol/hooked/{tag}/{s}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
+        run_root = f"/tmp/hrun_{tag}"; shutil.rmtree(f"{run_root}/{s}", ignore_errors=True)
+        env_cmd = ["env", f"HOOK_OUT={dst}", f"HOOK_NMAP={n_maps if s == 'seed0' else 0}",
+                   "torchrun", "--nproc_per_node=1", "--master_port=29532", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
+                   "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
+                   "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", f"/tmp/{tag}_h.csv",
+                   "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
+        r = _sh(env_cmd, cwd="/opt/pf", timeout=SEED_TIMEOUT_S)
+        rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-2500:])
+        src = f"{run_root}/{s}/checkpoints/3/test.csv"
+        try:
+            new, old = _read_survival(src), _read_survival(f"/vol/score/{tag}/{s}/test.csv")
+            common = sorted(set(new) & set(old))
+            d = [max(abs(a - b) for a, b in zip(new[k], old[k])) for k in common]
+            rec.update(n_new=len(new), n_official=len(old), n_common=len(common), max_abs_diff=float(max(d)) if d else None,
+                       n_diff_gt_0=int(sum(x > 0 for x in d)))
+            shutil.copy2(src, f"{dst}/test.csv")
+        except Exception as e:
+            rec["compare_error"] = repr(e)[-800:]
+        if os.path.exists(f"{dst}/shapes.json"):
+            with open(f"{dst}/shapes.json") as f: rec["shapes"] = json.load(f)
+        if os.path.exists(f"{dst}/hooked.npz"):
+            z = np.load(f"{dst}/hooked.npz"); rec["hooked_npz"] = {k: list(z[k].shape) for k in z.files}
+            rec["acc_match_csv_rows"] = bool(set(z["acc"].tolist()) == set(keys))
+        maps = sorted(p for p in os.listdir(dst) if p.startswith("activ_"))
+        rec["maps"] = {p: dict(bytes=os.path.getsize(f"{dst}/{p}"), shape=list(np.load(f"{dst}/{p}", mmap_mode="r").shape)) for p in maps}
+        vol.commit(); out["seeds"][s] = rec
+        if r["rc"] != 0 and not os.path.exists(f"{dst}/hooked.npz"): break
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
 @app.function(cpu=2, memory=8 * 1024, timeout=15 * 60, retries=0, volumes={"/vol": vol})
 def diag():
     """HU round-trip check (smoke 058: decoded air about -843 HU, mean |decoded - independent rebuild| about 390 HU).
@@ -492,6 +591,9 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
     elif step == "score":
         if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
         LN.launch(score, TASK, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
+    elif step == "hooked":
+        if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
+        LN.launch(hooked, TASK, APP, "s15_hooked", 50, "L4", 8, 32, args=(backbone_rev,), result_name="s15_hooked", profile=profile)
     elif step == "diag":
         LN.launch(diag, TASK, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
     elif step == "count":
