@@ -401,6 +401,65 @@ def score(backbone_rev: str, tag: str = "pilot"):
                 container_min=round((time.time() - t0) / 60, 4))
 
 
+@app.function(cpu=2, memory=8 * 1024, timeout=15 * 60, retries=0, volumes={"/vol": vol})
+def diag():
+    """HU round-trip check (smoke 058: decoded air about -843 HU, mean |decoded - independent rebuild| about 390 HU).
+    (1) decode the AUTHORS' example volume (encoded in their environment) with their loader: is air near -1024 (full range kept)?
+    (2) a synthetic NIfTI ramp (-1024..3071 HU in 1-HU steps along x) through their exact CLI (vision-engine process) in OUR image,
+        decoded with their loader: the mapping decoded = f(true) in our ffmpeg; (3) the raw 10-bit codes of both videos via ffmpeg.
+    Nothing here changes any pilot file; it only measures."""
+    import os
+    import subprocess
+    import numpy as np
+    import nibabel as nib
+    import rve
+    t0 = time.time(); vol.reload(); out = dict(versions=_versions())
+    def q(a):
+        a = np.asarray(a, np.float32).ravel(); return {f"p{p}": float(np.percentile(a, p)) for p in (0, 0.1, 1, 5, 50, 95, 99, 99.9, 100)}
+    def raw10(video):
+        """raw 10-bit Y-plane codes of the first frame, read as yuv420p10le (no pixel-format conversion), plus the stream tags."""
+        pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                        "stream=width,height,pix_fmt,color_range,color_space", "-of", "json", video], capture_output=True, text=True).stdout)
+        s = pr["streams"][0]; w, h = int(s["width"]), int(s["height"])
+        p = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "yuv420p10le", "-"], capture_output=True)
+        y = np.frombuffer(p.stdout, dtype="<u2")[: w * h]
+        return dict(stream=s, y_min=int(y.min()) if y.size else None, y_max=int(y.max()) if y.size else None,
+                    y_p1=float(np.percentile(y, 1)) if y.size else None, y_p99=float(np.percentile(y, 99)) if y.size else None)
+    ex = "/opt/pf/examples/rve_example"
+    v_ex = rve.load_sample(ex, use_hardware_acceleration=False).numpy()
+    out["authors_example"] = dict(shape=list(v_ex.shape), hu=q(v_ex), raw10=raw10(f"{ex}/volume.mp4"))
+    # synthetic ramp through the authors' CLI in our image
+    d = "/tmp/ramp"; os.makedirs(d, exist_ok=True)
+    x = np.arange(-1024, 3072, dtype=np.float32)                          # 4096 values
+    ramp = np.tile(x[:256 * 16].reshape(16, 256), (1, 1))                 # 16 rows x 256 cols covering -1024..3071
+    vol3 = np.zeros((256, 256, 24), np.int16)                              # (X, Y, Z) for NIfTI
+    for zi in range(24):
+        vol3[:, :, zi] = np.repeat(ramp, 16, axis=0)[:256, :256].T.astype(np.int16)
+    img = nib.Nifti1Image(vol3, affine=np.diag([1.25, 1.25, 1.25, 1.0])); nib.save(img, f"{d}/ramp.nii.gz")
+    outp, meta, sec = _rave(f"{d}/ramp.nii.gz", "ramp", f"{d}/out")
+    dec = rve.load_sample(outp, use_hardware_acceleration=False).numpy().astype(np.float32)
+    true_v = np.transpose(vol3, (2, 1, 0)).astype(np.float32)             # NIfTI (X,Y,Z) -> SimpleITK array (Z,Y,X)
+    if dec.shape == true_v.shape:
+        err = dec - true_v
+        lo, mid, hi = true_v <= -900, (true_v > -900) & (true_v < 1000), true_v >= 2500
+        fit = np.polyfit(true_v.ravel()[::97], dec.ravel()[::97], 1)
+        sd, st = np.sort(dec.ravel()), np.sort(true_v.ravel()); sfit = np.polyfit(st[::97], sd[::97], 1)   # alignment-free
+        out["ramp_sorted"] = dict(slope=float(sfit[0]), intercept=float(sfit[1]), q_dec=q(dec), q_true=q(true_v))
+        out["ramp"] = dict(shape=list(dec.shape), mean_err=float(err.mean()), mean_abs_err=float(np.abs(err).mean()),
+                           err_air=float(err[lo].mean()), err_soft=float(err[mid].mean()), err_bone=float(err[hi].mean()),
+                           dec_min=float(dec.min()), dec_max=float(dec.max()), linear_fit_slope=float(fit[0]), linear_fit_intercept=float(fit[1]),
+                           raw10=raw10(f"{outp}/volume.mp4"))
+    else:
+        out["ramp"] = dict(shape_true=list(true_v.shape), shape_dec=list(dec.shape), dec_q=q(dec))
+    # one pilot series already on the volume (smoke chain), decoded quantiles and raw codes
+    ks = sorted(k for k in os.listdir("/vol/rve")) if os.path.isdir("/vol/rve") else []
+    if ks:
+        o = f"/vol/rve/{ks[0]}/out"; v1 = rve.load_sample(o, use_hardware_acceleration=False).numpy()
+        out["pilot_series"] = dict(key=ks[0], hu=q(v1), raw10=raw10(f"{o}/volume.mp4"))
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
 @app.function(cpu=1, memory=2048, timeout=10 * 60, retries=0, volumes={"/vol": vol})
 def count():
     import os
@@ -433,6 +492,8 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
     elif step == "score":
         if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
         LN.launch(score, TASK, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
+    elif step == "diag":
+        LN.launch(diag, TASK, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
     elif step == "count":
         LN.launch(count, TASK, APP, "s15_count", 10, None, 1, 2, result_name="s15_count", profile=profile)
     else:
