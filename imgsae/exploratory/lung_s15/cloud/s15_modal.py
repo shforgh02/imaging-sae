@@ -30,7 +30,7 @@ SCORE_TIMEOUT_MIN, SEED_TIMEOUT_S = 55, 16 * 60     # 3 seeds x 16 min + model d
 REF_EXAMPLE, REF_TOL, REF_README_OLD = -2.21875, 0.04, -1.546875   # 0.04 = about 2-3 bf16 steps at this size (GPU differences)
 REF_SEED0_MD5 = "9de5c2c1146d17cae66117aed5a873bc"
 FA_WHEEL = ("https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3/"
-            "flash_attn-2.8.3+cu12torch2.8cxx11abi${ABI}-cp310-cp310-linux_x86_64.whl")
+            "flash_attn-2.8.3%2Bcu12torch2.8cxx11abi${ABI}-cp310-cp310-linux_x86_64.whl")   # '+' percent-encoded (review round 2)
 LOCAL = modal.is_local()
 HERE = Path(__file__).resolve().parent if LOCAL else Path("/root/s15")
 LIST_GZ = "pilot_cloud.csv.gz"
@@ -63,9 +63,16 @@ hf_secret = modal.Secret.from_name("hf-read")
 
 # ----------------------------------------------------------------------------------------------------------------- helpers (remote)
 def _sh(cmd, cwd=None, timeout=3600):
+    """run in its own process group; on timeout the whole group (torchrun and its workers) is killed; rc='timeout'."""
+    import os
+    import signal
     import subprocess
-    t = time.time(); p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-    return dict(rc=p.returncode, sec=round(time.time() - t, 2), out=p.stdout[-4000:], err=p.stderr[-4000:])
+    t = time.time(); p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout); rc = p.returncode
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL); out, err = p.communicate(); rc = "timeout"
+    return dict(rc=rc, sec=round(time.time() - t, 2), out=(out or "")[-4000:], err=(err or "")[-4000:])
 
 
 def _rows():
@@ -222,7 +229,7 @@ def _prep_one(row_group, keep_dicom_for_check=False):
             dst = f"/vol/rve/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
             shutil.copytree(outp, f"{dst}/out")
             pm = meta.get("processing_metadata", {})
-            rec = dict(key=key, series_uid=uid, variant=r.variant, set=r.set, n_files_series=geo["n_files"], n_files_used=n_used,
+            rec = dict(key=key, series_uid=uid, variant=r.variant, n_files_series=geo["n_files"], n_files_used=n_used,
                        dicom_spacing_pos=geo["spacing_pos"], dicom_spacing_min=geo["spacing_min"], dicom_spacing_max=geo["spacing_max"],
                        dicom_thickness=geo["thickness"], instance_monotonic=geo["instance_monotonic"], manifest_true_spacing=r.true_spacing,
                        rave_original_spacing=pm.get("original_spacing"), rave_original_shape=pm.get("original_shape"),
@@ -252,21 +259,26 @@ def _score_seed(seed, csv_path, tag, backbone_rev, timeout_s=900):
     """the authors' command (scripts/validate.sh), one seed; outputs copied to /vol/score/<tag>/<seed>/."""
     import os
     import shutil
+    import pandas as pd
     run_root = f"/tmp/run_{tag}"; shutil.rmtree(f"{run_root}/{seed}", ignore_errors=True)
+    dst = f"/vol/score/{tag}/{seed}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)   # no stale output can look like a success
+    n_expected = len(pd.read_csv(csv_path if csv_path.startswith("/") else f"/opt/pf/{csv_path}"))
+    shm = os.statvfs("/dev/shm"); shm_gib = shm.f_frsize * shm.f_blocks / 2 ** 30
     cmd = ["torchrun", "--nproc_per_node=1", "--master_port=29531", "scripts/train.py", "configs/csv_dataset.yaml",
            "--resume", f"/vol/hf/sybil15/{seed}/epoch=2.ckpt", "--evaluate", "--opts",
            "experiment.name", seed, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv_path,
            "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
-    import subprocess
-    try:
-        r = _sh(cmd, cwd="/opt/pf", timeout=timeout_s)
-    except subprocess.TimeoutExpired as e:
-        r = dict(rc="timeout", sec=timeout_s, out=str(e.stdout or "")[-4000:], err=str(e.stderr or "")[-4000:])
-    src = f"{run_root}/{seed}/checkpoints/3"; dst = f"/vol/score/{tag}/{seed}"; os.makedirs(dst, exist_ok=True)
+    if shm_gib < 3:   # 4 loader workers x prefetch of ~0.15 GB samples need ~1.3 GB of /dev/shm; the outputs do not depend on the worker count
+        cmd += ["dataloader.num_workers", "0"]
+    r = _sh(cmd, cwd="/opt/pf", timeout=timeout_s)
+    src = f"{run_root}/{seed}/checkpoints/3"
     found = {f: os.path.exists(f"{src}/{f}") for f in ("test.csv", "test.pth")}
     for f, ok in found.items():
         if ok: shutil.copy2(f"{src}/{f}", f"{dst}/{f}")
-    rec = dict(seed=seed, rc=r["rc"], sec=r["sec"], found=found, err_tail=r["err"][-3000:], out_tail=r["out"][-1500:], cmd=cmd)
+    n_rows = len(_read_survival(f"{dst}/test.csv")) if found["test.csv"] else 0
+    ok = bool(found["test.csv"] and n_rows == n_expected)       # rc is recorded: the authors' metric code runs after the outputs are saved
+    rec = dict(seed=seed, ok=ok, rc=r["rc"], sec=r["sec"], found=found, n_rows=n_rows, n_expected=n_expected, shm_gib=round(shm_gib, 2),
+               err_tail=r["err"][-3000:], out_tail=r["out"][-1500:], cmd=cmd)
     _wjson(rec, f"{dst}/run.json"); vol.commit()
     return rec
 
@@ -333,11 +345,14 @@ def smoke():
     R = _rows(); first = R[R.variant == "full"].series_uid.drop_duplicates().iloc[:2].tolist()
     chain = []
     for uid in first: chain += _prep_one(R[(R.series_uid == uid) & (R.variant == "full")], keep_dicom_for_check=True)
-    keys = [c["key"] for c in chain if "error" not in c]
-    _score_csv(keys, "/tmp/smoke.csv"); s0 = _score_seed("seed0", "/tmp/smoke.csv", "smoke_chain", rev)
-    surv = _read_survival("/vol/score/smoke_chain/seed0/test.csv") if s0["found"]["test.csv"] else {}
+    keys = [c["key"] for c in chain if "error" not in c and not c.get("skipped")]
     import math
-    out["chain"] = dict(prep=chain, score=s0, survival=surv, finite=bool(surv) and all(math.isfinite(x) for s in surv.values() for x in s))
+    if not keys:
+        out["chain"] = dict(prep=chain, score=None, note="no series prepared; scoring skipped"); out["STOPPED"] = "chain prep failed"
+    else:
+        _score_csv(keys, "/tmp/smoke.csv"); s0 = _score_seed("seed0", "/tmp/smoke.csv", "smoke_chain", rev)
+        surv = _read_survival("/vol/score/smoke_chain/seed0/test.csv") if s0["ok"] else {}
+        out["chain"] = dict(prep=chain, score=s0, survival=surv, finite=bool(surv) and all(math.isfinite(x) for s in surv.values() for x in s))
     _wjson(out, "/vol/run_info/smoke.json"); vol.commit()
     return out
 
@@ -358,13 +373,17 @@ def score(backbone_rev: str, tag: str = "pilot"):
     """the authors' evaluate command for seeds 0-2 on every prepared row (prep.json present)."""
     import os
     vol.reload()
-    keys = sorted(k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json"))
+    keys = sorted(k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json")) if os.path.isdir("/vol/rve") else []
+    if not keys: return dict(n_keys=0, runs=[], note="nothing prepared; model not loaded")
     _score_csv(keys, f"/tmp/{tag}.csv"); runs = []
     for s in SEEDS:
-        done = f"/vol/score/{tag}/{s}/test.csv"
-        if os.path.exists(done) and set(_read_survival(done)) == set(keys): runs.append(dict(seed=s, skipped="complete for these keys")); continue
+        done = f"/vol/score/{tag}/{s}/run.json"
+        if os.path.exists(done):
+            with open(done) as f: prev = json.load(f)
+            if prev.get("ok") and set(_read_survival(f"/vol/score/{tag}/{s}/test.csv")) == set(keys):
+                runs.append(dict(seed=s, skipped="complete for these keys")); continue
         r = _score_seed(s, f"/tmp/{tag}.csv", tag, backbone_rev, timeout_s=SEED_TIMEOUT_S); runs.append(r)
-        if not r["found"]["test.csv"]: break                  # a failing seed would fail the same way for the next seeds: stop
+        if not r["ok"]: break                                 # a failing seed would fail the same way for the next seeds: stop
     return dict(n_keys=len(keys), runs=[{k: v for k, v in r.items() if k != "cmd"} for r in runs], versions=_versions())
 
 
