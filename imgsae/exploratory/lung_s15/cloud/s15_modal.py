@@ -454,9 +454,9 @@ def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"
         if split == "test":
             pool, bb = CUR["pool"], CUR["backbone"]
             for i, a in enumerate(batch["accession"]):
-                REC["acc"].append(str(a.item() if torch.is_tensor(a) else a))
-                REC["hidden"].append(pool["hidden"][i].detach().float().cpu().numpy())
-                REC["bb_pooled"].append(bb["pooled"][i].detach().float().cpu().numpy())
+                acc_i = str(a.item() if torch.is_tensor(a) else a)                 # compute all three first: the record stays atomic
+                hid_i = pool["hidden"][i].detach().float().cpu().numpy(); bbp_i = bb["pooled"][i].detach().float().cpu().numpy()
+                REC["acc"].append(acc_i); REC["hidden"].append(hid_i); REC["bb_pooled"].append(bbp_i)
                 if REC["n_maps"] < NMAP:
                     np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"][i].detach().cpu().to(torch.float16).numpy()); REC["n_maps"] += 1
             if REC["shapes"] is None: REC["shapes"] = dict(backbone=_desc(bb), pool=_desc(pool))
@@ -512,7 +512,7 @@ def hooked(backbone_rev: str, tag: str = "pilot", n_maps: int = 2):
             finite = bool(np.isfinite(a_new).all() and np.isfinite(a_old).all())
             d = np.abs(a_new - a_old).max(axis=1) if len(common) else np.array([])
             rec.update(n_new=len(new), n_official=len(old), n_common=len(common), finite=finite,
-                       max_abs_diff=float(d.max()) if d.size and finite else None, n_diff_gt_0=int((d > 0).sum()) if d.size else None,
+                       max_abs_diff=float(d.max()) if d.size and finite else None, n_diff_gt_0=int((d > 0).sum()) if d.size and finite else None,
                        same_rows=bool(len(new) == len(old) == len(common) == len(keys)))
         except Exception as e:
             rec["compare_error"] = repr(e)[-800:]
@@ -523,7 +523,10 @@ def hooked(backbone_rev: str, tag: str = "pilot", n_maps: int = 2):
             rec["acc_match_csv_rows"] = bool(len(z["acc"]) == len(keys) and set(z["acc"].tolist()) == set(keys))
             rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
         maps = sorted(p for p in os.listdir(dst) if p.startswith("activ_"))
-        rec["maps"] = {p: dict(bytes=os.path.getsize(f"{dst}/{p}"), shape=list(np.load(f"{dst}/{p}", mmap_mode="r").shape)) for p in maps}
+        rec["maps"] = {}
+        for mp in maps:
+            try: rec["maps"][mp] = dict(bytes=os.path.getsize(f"{dst}/{mp}"), shape=list(np.load(f"{dst}/{mp}", mmap_mode="r").shape))
+            except Exception as e: rec["maps"][mp] = dict(error=repr(e)[-300:])
         vol.commit(); out["seeds"][s] = rec
         if not (rec.get("acc_match_csv_rows") and os.path.exists(f"{dst}/test.csv")): break   # a broken seed would fail again
     out["container_min"] = round((time.time() - t0) / 60, 4)
