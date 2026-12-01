@@ -36,3 +36,12 @@
 
 ## 6. Outputs
 `results/s15/test/`: per-exam scores (seeds, ensemble, flags), `test_summary.json` (sections 2-3), report. Committed before interpretation.
+
+## 7. Amendment A1 (1 Dec 2026, before any Sybil-1.5 test score exists; AI Studio reviews, Extra High: statistics chat and cloud-code chat)
+- **Primary:** E1 (baseline screens, single scan, y1) is the **sole primary**; its reading uses its 95% interval. E2 and E3 become **key secondaries** with the same reading words; E2's words name the asymmetry ("the form (prior scans on years 1-2) ..."). E3 is a **complete-case** binary AUROC (baseline screens with y6 defined). 10,000 participant-bootstrap draws for E1-E3; two-sided bootstrap p with the +1 correction; no Holm (one primary).
+- **Added value:** participant folds stratified by the participant's outcome; the interval of AUROC(combination) - AUROC(form) is stated as conditional on the fixed out-of-fold scores, without a p-value; the test of Sybil-1.5 given the form is a participant-clustered (sandwich) Wald test on all screens and the 1-df likelihood-ratio test on baseline screens (one exam per participant); a baseline y1 version is added.
+- **Sybil v1:** reported both as mean member logit and as Sybil's calibrated s1/s6.
+- **H7 analogue:** <= 2.5 mm exams; stretched = 0 < spacing/thickness <= 0.65 for both models on the same pairs; pairs with a missing ratio or (for the non-GE set) a missing maker are left out; b also in units of each model's SD.
+- **Coverage and flags:** the >= 98% scored rule is checked per half (A, B); unscored exams and their cancers are reported; geometry flags are merged before unscored exams are dropped; the form's AUROC on all vs scored exams is reported.
+- **Thick audit:** totals and baseline y6 AUROC added. **Six-year output:** ensemble and per-seed maxima of |year 6 - year 1|.
+- **Cloud run:** both Hugging Face revisions pinned (Sybil-1.5 8822380c, backbone b9dfd833; refused otherwise); scoring offline with a private module cache per container; tokens written locally and copied after seed 0; token positions seeded by the series UID; shape and finiteness checks; one lock across all volume writes and commits in parallel preparation, atomic `prep.json`; chunks fixed by the list (not by what is prepared), a seed is skipped only if done for exactly the same keys; per-seed time capped by the time left in a 70-minute function.

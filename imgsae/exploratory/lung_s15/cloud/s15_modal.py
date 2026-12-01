@@ -26,9 +26,11 @@ PROFILE_TASK = {v[1]: v[2] for v in LISTS.values()}
 PF_COMMIT = "47506d5267cb448867fe415d416910ce6aad9422"
 RAVE_COMMIT = "20adeb873021c864e9410fae8898b0c8da309769"
 HF_REPO, HF_BACKBONE = "YalaLab/Pillar0-Sybil-1.5", "YalaLab/Pillar0-ChestCT"
+HF_PINNED = {HF_REPO: "8822380c58ce4d111486bce319a9ff226fd80537", HF_BACKBONE: "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"}   # recorded by smoke 058
 SEEDS = ("seed0", "seed1", "seed2")
-SCORE_TIMEOUT_MIN, SEED_TIMEOUT_S = 55, 16 * 60     # 3 seeds x 16 min + model download/start < 55 min (the function's hard limit)
-TEST_SEED_TIMEOUT_S = 17 * 60                        # test chunks: 3 x 17 min < 55 min
+SCORE_TIMEOUT_MIN, SEED_TIMEOUT_S = 55, 16 * 60   # pilot/hooked functions     # 3 seeds x 16 min + model download/start < 55 min (the function's hard limit)
+TEST_SEED_TIMEOUT_S = 17 * 60                        # test chunks: per seed, capped by the time left (review B)
+TEST_TIMEOUT_MIN = 70
 # P1 reference: seed0 on examples/rve_example. The README's [-1.546875] x 6 (test loss 0.5797) is from an OLDER checkpoint (GitHub issue #3,
 # YalaLab/pillar-finetune, closed 18 Jun 2026: commit 9a21234 switched test_setup.sh to Pillar0-Sybil-1.5 without updating the numbers);
 # with the current Sybil-1.5 seed0 (md5 9de5c2c1146d17cae66117aed5a873bc in that issue) the example gives [-2.21875] x 6, test loss 0.6579.
@@ -90,7 +92,7 @@ def _rows(list_name="pilot"):
 
 
 import threading
-_COMMIT_LOCK = threading.Lock()
+_COMMIT_LOCK = threading.RLock()     # review B (1 Dec): held across every /vol write AND the commit (prep threads)
 
 
 def _commit():
@@ -229,12 +231,15 @@ def _prep_one(row_group, keep_dicom_for_check=False):
         files = _download(url, f"{base}/dicom"); t_dl = time.time() - t0
         geo = _geometry(files); fbp = geo.pop("files_by_position")
     except Exception as e:                                   # a bad series must not stop the shard: every variant gets an error record
-        os.makedirs("/vol/errors", exist_ok=True)
-        for v in row_group.variant:
-            if os.path.exists(f"/vol/rve/{uid}__{v}/prep.json"): continue
-            _wjson(dict(key=f"{uid}__{v}", stage="download_or_geometry", error=repr(e)[-2000:]), f"/vol/errors/{uid}__{v}.json")
-            results.append(dict(key=f"{uid}__{v}", error=repr(e)[-500:]))
-        _commit(); shutil.rmtree(base, ignore_errors=True)
+        with _COMMIT_LOCK:
+            os.makedirs("/vol/errors", exist_ok=True)
+            for v in row_group.variant:
+                if os.path.exists(f"/vol/rve/{uid}__{v}/prep.json"): continue
+                _wjson(dict(key=f"{uid}__{v}", stage="download_or_geometry", error=repr(e)[-2000:]), f"/vol/errors/{uid}__{v}.json")
+                results.append(dict(key=f"{uid}__{v}", error=repr(e)[-500:]))
+            try: vol.commit()
+            except Exception: pass
+        shutil.rmtree(base, ignore_errors=True)
         return results
     for r in row_group.itertuples(index=False):
         key = f"{uid}__{r.variant}"
@@ -247,21 +252,26 @@ def _prep_one(row_group, keep_dicom_for_check=False):
             if keep_dicom_for_check:                               # informational only: a fault here must not fail the variant
                 try: chk = _independent_check(sdir, outp)
                 except Exception as e: chk = dict(check_error=repr(e)[-800:])
-            dst = f"/vol/rve/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
-            shutil.copytree(outp, f"{dst}/out")
-            pm = meta.get("processing_metadata", {})
+            dst = f"/vol/rve/{key}"; pm = meta.get("processing_metadata", {})
             rec = dict(key=key, series_uid=uid, variant=r.variant, n_files_series=geo["n_files"], n_files_used=n_used,
                        dicom_spacing_pos=geo["spacing_pos"], dicom_spacing_min=geo["spacing_min"], dicom_spacing_max=geo["spacing_max"],
                        dicom_thickness=geo["thickness"], instance_monotonic=geo["instance_monotonic"], manifest_true_spacing=r.true_spacing,
                        rave_original_spacing=pm.get("original_spacing"), rave_original_shape=pm.get("original_shape"),
                        rave_final_shape=pm.get("final_shape"), rave_export=meta.get("export_info"), independent_check=chk,
                        sec_download=round(t_dl, 2), sec_rave=sec_rave, out_dir=f"{dst}/out")
-            _wjson(rec, f"{dst}/prep.json")                        # written last: its presence means the variant is done
-            if os.path.exists(f"/vol/errors/{key}.json"): os.remove(f"/vol/errors/{key}.json")   # an earlier failure is superseded
-            _commit(); results.append(rec)
+            with _COMMIT_LOCK:                                    # all /vol writes + commit under one lock (threads)
+                shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); shutil.copytree(outp, f"{dst}/out")
+                _wjson(rec, f"{dst}/prep.json.tmp"); os.replace(f"{dst}/prep.json.tmp", f"{dst}/prep.json")   # atomic; written last = done
+                if os.path.exists(f"/vol/errors/{key}.json"): os.remove(f"/vol/errors/{key}.json")   # an earlier failure is superseded
+                vol.commit()
+            results.append(rec)
         except Exception as e:
-            os.makedirs("/vol/errors", exist_ok=True)
-            _wjson(dict(key=key, stage="rave_or_copy", error=repr(e)[-2000:]), f"/vol/errors/{key}.json"); _commit()
+            with _COMMIT_LOCK:
+                if os.path.exists(f"/vol/rve/{key}") and not os.path.exists(f"/vol/rve/{key}/prep.json"): shutil.rmtree(f"/vol/rve/{key}", ignore_errors=True)
+                os.makedirs("/vol/errors", exist_ok=True)
+                _wjson(dict(key=key, stage="rave_or_copy", error=repr(e)[-2000:]), f"/vol/errors/{key}.json")
+                try: vol.commit()
+                except Exception: pass
             results.append(dict(key=key, error=repr(e)[-500:]))
     shutil.rmtree(base, ignore_errors=True)
     return results
@@ -333,7 +343,9 @@ def _hf_fetch():
     import os
     from huggingface_hub import HfApi, snapshot_download
     api = HfApi(); info = {}
-    for repo in (HF_REPO, HF_BACKBONE): info[repo] = api.model_info(repo).sha
+    for repo in (HF_REPO, HF_BACKBONE):
+        info[repo] = api.model_info(repo, revision=HF_PINNED[repo]).sha
+        if info[repo] != HF_PINNED[repo]: raise RuntimeError(f"{repo}: revision {info[repo]} differs from the pinned {HF_PINNED[repo]}")
     snapshot_download(HF_REPO, revision=info[HF_REPO], local_dir="/vol/hf/sybil15")
     snapshot_download(HF_BACKBONE, revision=info[HF_BACKBONE])
     sha, md5 = {}, {}
@@ -405,7 +417,7 @@ def prep(shard: int, nshard: int, limit_min: float, list_name: str = "pilot", th
                 container_min=round((time.time() - t0) / 60, 4))
 
 
-@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=TEST_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     """TEST_PLAN.md: hooked scoring (logits identical to the authors' command, pilot run 062) of chunk `chunk` of the prepared rows of
     `list_name`; seeds 0-2; 'hidden' for every seed; tokens (seed 0) to /vol/tokens/<key>.npz; test.csv per seed and chunk."""
@@ -415,26 +427,32 @@ def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     t0 = time.time(); vol.reload()
     with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
     R = _rows(list_name); want = sorted(set(R.series_uid + "__" + R.variant))
-    keys = [k for k in want if os.path.exists(f"/vol/rve/{k}/prep.json")][chunk::nchunk]
-    out = dict(list=list_name, chunk=chunk, nchunk=nchunk, n_keys=len(keys), seeds={})
+    chunk_all = want[chunk::nchunk]                       # review B: the chunk is fixed by the list, not by what is prepared
+    keys = [k for k in chunk_all if os.path.exists(f"/vol/rve/{k}/prep.json")]
+    out = dict(list=list_name, chunk=chunk, nchunk=nchunk, n_keys=len(keys), n_missing_prep=len(chunk_all) - len(keys), seeds={})
     if not keys: out["container_min"] = round((time.time() - t0) / 60, 4); return out
-    csv = f"/tmp/{list_name}_c{chunk}.csv"; _score_csv(keys, csv); os.makedirs("/vol/tokens", exist_ok=True)
+    csv = f"/tmp/{list_name}_c{chunk}.csv"; _score_csv(keys, csv); os.makedirs("/vol/tokens", exist_ok=True); os.makedirs("/tmp/tokens", exist_ok=True)
     precs = []
     for k in keys:
         with open(f"/vol/rve/{k}/prep.json") as f: precs.append(json.load(f))
     os.makedirs(f"/vol/hooked/{list_name}", exist_ok=True); _wjson(precs, f"/vol/hooked/{list_name}/prep_c{chunk}.json")
-    for s in SEEDS:
+    for i_s, s in enumerate(SEEDS):
+        left = TEST_TIMEOUT_MIN * 60 - (time.time() - t0) - 240
+        if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
         dst = f"/vol/hooked/{list_name}/{s}/c{chunk}"
-        if os.path.exists(f"{dst}/done.json"): out["seeds"][s] = dict(skipped="done"); continue
+        if os.path.exists(f"{dst}/done.json"):
+            with open(f"{dst}/done.json") as f: dj = json.load(f)
+            if dj.get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
         shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); run_root = f"/tmp/trun_{chunk}"; shutil.rmtree(f"{run_root}/{s}", ignore_errors=True)
-        cmd = ["env", f"HOOK_OUT={dst}", "HOOK_NMAP=0", f"HOOK_TOKENS={'/vol/tokens' if s == 'seed0' else ''}",
-               "torchrun", "--nproc_per_node=1", f"--master_port={29600 + chunk}", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
+        cmd = ["env", f"HOOK_OUT={dst}", "HOOK_NMAP=0", f"HOOK_TOKENS={'/tmp/tokens' if s == 'seed0' else ''}",
+               "HF_HUB_OFFLINE=1", f"HF_MODULES_CACHE=/tmp/hf_modules_{chunk}",   # review B: no shared-cache writes from parallel containers
+               "torchrun", "--nproc_per_node=1", f"--master_port={29600 + chunk * 10 + i_s}", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
                "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
                "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv,
                "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
         shm = os.statvfs("/dev/shm")
         if shm.f_frsize * shm.f_blocks / 2 ** 30 < 3: cmd += ["dataloader.num_workers", "0"]
-        r = _sh(cmd, cwd="/opt/pf", timeout=TEST_SEED_TIMEOUT_S)
+        r = _sh(cmd, cwd="/opt/pf", timeout=int(min(TEST_SEED_TIMEOUT_S, left)))
         src = f"{run_root}/{s}/checkpoints/3/test.csv"; rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:])
         if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
         try:
@@ -444,9 +462,12 @@ def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
         except Exception as e:
             rec["parse_error"] = repr(e)[-500:]
         if os.path.exists(f"{dst}/hooked.npz"):
-            z = np.load(f"{dst}/hooked.npz"); rec["hidden_rows"] = int(len(z["acc"])); rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
-        rec["ok"] = bool(rec.get("all_keys") and rec.get("finite") and rec.get("hidden_rows") == len(keys))
-        if rec["ok"]: _wjson(dict(n=len(keys), sec=r["sec"]), f"{dst}/done.json")
+            with np.load(f"{dst}/hooked.npz") as z: rec["hidden_rows"] = int(len(z["acc"])); rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
+        rec["ok"] = bool(rec.get("all_keys") and rec.get("finite") and rec.get("hidden_rows") == len(keys) and rec.get("hidden_finite"))
+        if s == "seed0" and rec["ok"]:                     # tokens were written to /tmp; copy the finished files to the volume
+            for fn in os.listdir("/tmp/tokens"): shutil.copy2(f"/tmp/tokens/{fn}", f"/vol/tokens/{fn}")
+            rec["tokens_copied"] = len(os.listdir("/tmp/tokens"))
+        if rec["ok"]: _wjson(dict(n=len(keys), sec=r["sec"], keys=keys), f"{dst}/done.json")
         vol.commit(); out["seeds"][s] = rec
         if not rec["ok"]: break
     out["n_token_files"] = len(os.listdir("/vol/tokens")); out["container_min"] = round((time.time() - t0) / 60, 4)
@@ -490,14 +511,18 @@ import hashlib
 def _tokens(activ, key):
     """TEST_PLAN.md section 4: activ = (1152, 32, 32, 64) = 3 Atlas scales x 384 on one grid (finest first; coarser scales are nearest-
     upsampled copies). 512 finest tokens at positions seeded by the series UID (no outcome), all 1,024 middle and 16 coarsest tokens."""
-    g = activ.shape[1:]; n = g[0] * g[1] * g[2]
-    rng = np.random.default_rng(int(hashlib.md5(key.encode()).hexdigest()[:8], 16))
+    assert tuple(activ.shape) == (1152, 32, 32, 64), f"unexpected activ shape {tuple(activ.shape)}"   # as measured in run 062
+    g = activ.shape[1:]; n = g[0] * g[1] * g[2]; uid = key.split("__", 1)[0]
+    rng = np.random.default_rng(int(hashlib.md5(uid.encode()).hexdigest()[:8], 16))           # seeded by the series UID (plan)
     idx = np.sort(rng.choice(n, 512, replace=False))
     fine = activ[:384].reshape(384, -1)[:, torch.as_tensor(idx, device=activ.device)].T
     mid = activ[384:768, ::4, ::4, ::4].reshape(384, -1).T
     coarse = activ[768:1152, ::16, ::16, ::16].reshape(384, -1).T
-    np.savez(f"{TOK}/{key}.npz", fine=fine.detach().cpu().to(torch.float16).numpy(), fine_pos=np.stack(np.unravel_index(idx, g), 1).astype(np.int16),
-             mid=mid.detach().cpu().to(torch.float16).numpy(), coarse=coarse.detach().cpu().to(torch.float16).numpy(), grid=np.array(g, np.int16))
+    def h(x):                                              # fp16 unless a value would overflow (then fp32)
+        x = x.detach().float().cpu(); y = x.to(torch.float16)
+        return (y if torch.isfinite(y).all() else x).numpy()
+    np.savez(f"{TOK}/{key}.npz", fine=h(fine), fine_pos=np.stack(np.unravel_index(idx, g), 1).astype(np.int16),
+             mid=h(mid), coarse=h(coarse), grid=np.array(g, np.int16))
 CUR, SHAPES, REC = {}, {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
 
 def _desc(o):
@@ -716,7 +741,7 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
     elif step == "score_test":
         need_rev(); assert list_name != "pilot" and 1 <= nchunk <= 4
         LN.launch_many(score_test, [(backbone_rev, list_name, c, nchunk) for c in range(nchunk)], task, APP, f"s15_score_{list_name}",
-                       SCORE_TIMEOUT_MIN, "L4", 8, 32, result_name=f"s15_score_{list_name}", profile=profile)
+                       TEST_TIMEOUT_MIN, "L4", 8, 32, result_name=f"s15_score_{list_name}", profile=profile)
     elif step == "score":
         need_rev(); LN.launch(score, task, APP, "s15_score", SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev,), result_name="s15_score", profile=profile)
     elif step == "hooked":
