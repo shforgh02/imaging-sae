@@ -1,0 +1,6875 @@
+{
+ "calls": [
+  {
+   "shard": 0,
+   "n_uids": 25,
+   "results": [
+    {
+     "key": "1.2.840.113654.2.55.111723660196876700829646356660214718696__full",
+     "skipped": true
+    },
+    {
+     "key": "1.2.840.113654.2.55.141289375698388345347658383161204326480__full",
+     "series_uid": "1.2.840.113654.2.55.141289375698388345347658383161204326480",
+     "variant": "full",
+     "n_files_series": 199,
+     "n_files_used": 199,
+     "dicom_spacing_pos": 1.8000000000000043,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000045,
+     "rave_original_spacing": [
+      0.6640625,
+      0.6640625,
+      1.7999999999999998
+     ],
+     "rave_original_shape": [
+      199,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.85,
+     "sec_rave": 9.79,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.141289375698388345347658383161204326480__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.164257014806190350063917622764177902945__full",
+     "series_uid": "1.2.840.113654.2.55.164257014806190350063917622764177902945",
+     "variant": "full",
+     "n_files_series": 183,
+     "n_files_used": 183,
+     "dicom_spacing_pos": 1.8000000000000114,
+     "dicom_spacing_min": 0.0,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": false,
+     "manifest_true_spacing": 1.8000000000000114,
+     "rave_original_spacing": [
+      0.6054688,
+      0.6054688,
+      1.7703296703296703
+     ],
+     "rave_original_shape": [
+      183,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.9,
+     "sec_rave": 7.04,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.164257014806190350063917622764177902945__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.178602287674470566287097360795471547768__full",
+     "series_uid": "1.2.840.113654.2.55.178602287674470566287097360795471547768",
+     "variant": "full",
+     "n_files_series": 282,
+     "n_files_used": 282,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.716797,
+      0.716797,
+      1.2499999608540926
+     ],
+     "rave_original_shape": [
+      282,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.92,
+     "sec_rave": 8.11,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.178602287674470566287097360795471547768__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.178602287674470566287097360795471547768__half",
+     "series_uid": "1.2.840.113654.2.55.178602287674470566287097360795471547768",
+     "variant": "half",
+     "n_files_series": 282,
+     "n_files_used": 141,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.716797,
+      0.716797,
+      2.4999999214285715
+     ],
+     "rave_original_shape": [
+      141,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.92,
+     "sec_rave": 7.29,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.178602287674470566287097360795471547768__half/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.20424176642362765705692260452925665363__full",
+     "series_uid": "1.2.840.113654.2.55.20424176642362765705692260452925665363",
+     "variant": "full",
+     "n_files_series": 212,
+     "n_files_used": 212,
+     "dicom_spacing_pos": 0.0,
+     "dicom_spacing_min": 0.0,
+     "dicom_spacing_max": 2.500000000000014,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": false,
+     "manifest_true_spacing": 0.0,
+     "rave_original_spacing": [
+      0.546875,
+      0.546875,
+      1.2440758104265404
+     ],
+     "rave_original_shape": [
+      212,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      211,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.38,
+     "sec_rave": 7.06,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.20424176642362765705692260452925665363__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.214483182570512319377495527619089952642__full",
+     "series_uid": "1.2.840.113654.2.55.214483182570512319377495527619089952642",
+     "variant": "full",
+     "n_files_series": 143,
+     "n_files_used": 143,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.54,
+      0.54,
+      2.0
+     ],
+     "rave_original_shape": [
+      143,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      229,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.3,
+     "sec_rave": 7.16,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.214483182570512319377495527619089952642__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.253105800044059992886357773383334835490__full",
+     "series_uid": "1.2.840.113654.2.55.253105800044059992886357773383334835490",
+     "variant": "full",
+     "n_files_series": 160,
+     "n_files_used": 160,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.0
+     ],
+     "rave_original_shape": [
+      160,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.33,
+     "sec_rave": 7.34,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.253105800044059992886357773383334835490__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.286913700234473517036396186852081760865__full",
+     "series_uid": "1.2.840.113654.2.55.286913700234473517036396186852081760865",
+     "variant": "full",
+     "n_files_series": 116,
+     "n_files_used": 116,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499997999999998,
+     "dicom_spacing_max": 2.5000080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.5000000521739127
+     ],
+     "rave_original_shape": [
+      116,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      232,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 5.45,
+     "sec_rave": 5.92,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.286913700234473517036396186852081760865__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.309726986962735893718826240183212177293__full",
+     "series_uid": "1.2.840.113654.2.55.309726986962735893718826240183212177293",
+     "variant": "full",
+     "n_files_series": 122,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.5,
+     "dicom_spacing_max": 2.5,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.642578,
+      0.642578,
+      2.5
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 5.31,
+     "sec_rave": 6.29,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.309726986962735893718826240183212177293__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.43096070981538919625201089419965773120__full",
+     "series_uid": "1.2.840.113654.2.55.43096070981538919625201089419965773120",
+     "variant": "full",
+     "n_files_series": 150,
+     "n_files_used": 150,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.000015000000019,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.000000100671141
+     ],
+     "rave_original_shape": [
+      150,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      240,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.33,
+     "sec_rave": 5.51,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.43096070981538919625201089419965773120__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.70353898759092008774091120399688499220__full",
+     "series_uid": "1.2.840.113654.2.55.70353898759092008774091120399688499220",
+     "variant": "full",
+     "n_files_series": 154,
+     "n_files_used": 154,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.7304688,
+      0.7304688,
+      2.0
+     ],
+     "rave_original_shape": [
+      154,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      246,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.93,
+     "sec_rave": 6.76,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.70353898759092008774091120399688499220__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.88903022125541497769262126457711052713__full",
+     "series_uid": "1.2.840.113654.2.55.88903022125541497769262126457711052713",
+     "variant": "full",
+     "n_files_series": 152,
+     "n_files_used": 152,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.62109375,
+      0.62109375,
+      2.0
+     ],
+     "rave_original_shape": [
+      152,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      243,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.86,
+     "sec_rave": 6.61,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.88903022125541497769262126457711052713__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597",
+     "variant": "full",
+     "n_files_series": 265,
+     "n_files_used": 265,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      1.2500000227272727
+     ],
+     "rave_original_shape": [
+      265,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.3,
+     "sec_rave": 6.74,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597",
+     "variant": "half",
+     "n_files_series": 265,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.5000000454545455
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.3,
+     "sec_rave": 6.25,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.102255567607195313928718501597__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.125562205597308244002458391679__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.125562205597308244002458391679",
+     "variant": "full",
+     "n_files_series": 161,
+     "n_files_used": 161,
+     "dicom_spacing_pos": 1.800040000000081,
+     "dicom_spacing_min": 1.7999299999999039,
+     "dicom_spacing_max": 1.8000500000000557,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.800040000000081,
+     "rave_original_spacing": [
+      0.697265625,
+      0.697265625,
+      1.8
+     ],
+     "rave_original_shape": [
+      161,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      232,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.88,
+     "sec_rave": 6.08,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.125562205597308244002458391679__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289",
+     "variant": "full",
+     "n_files_series": 250,
+     "n_files_used": 250,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.546875,
+      0.546875,
+      1.250000016064257
+     ],
+     "rave_original_shape": [
+      250,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.11,
+     "sec_rave": 6.22,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289",
+     "variant": "half",
+     "n_files_series": 250,
+     "n_files_used": 125,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.546875,
+      0.546875,
+      2.500000032258064
+     ],
+     "rave_original_shape": [
+      125,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.11,
+     "sec_rave": 5.87,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.160725823666237692710740781289__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861",
+     "variant": "full",
+     "n_files_series": 234,
+     "n_files_used": 234,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      1.2500000257510728
+     ],
+     "rave_original_shape": [
+      234,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      234,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.04,
+     "sec_rave": 6.49,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861",
+     "variant": "half",
+     "n_files_series": 234,
+     "n_files_used": 117,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249996000000003,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      2.500000051724138
+     ],
+     "rave_original_shape": [
+      117,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      234,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.04,
+     "sec_rave": 5.64,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.189660735617925353156676515861__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.209321343858921740087000617569__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.209321343858921740087000617569",
+     "variant": "full",
+     "n_files_series": 168,
+     "n_files_used": 168,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999930000000035,
+     "dicom_spacing_max": 2.000015000000019,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.00000005988024
+     ],
+     "rave_original_shape": [
+      168,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.46,
+     "sec_rave": 6.47,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.209321343858921740087000617569__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670",
+     "variant": "full",
+     "n_files_series": 253,
+     "n_files_used": 253,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.585938,
+      0.585938,
+      1.2499999563492064
+     ],
+     "rave_original_shape": [
+      253,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      253,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.17,
+     "sec_rave": 6.36,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670",
+     "variant": "half",
+     "n_files_series": 253,
+     "n_files_used": 127,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.585938,
+      0.585938,
+      2.4999999126984127
+     ],
+     "rave_original_shape": [
+      127,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      254,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.17,
+     "sec_rave": 5.76,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.226226436857459218329907444670__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.267237482814767882107913639148__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.267237482814767882107913639148",
+     "variant": "full",
+     "n_files_series": 152,
+     "n_files_used": 152,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.000002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.000000013245033
+     ],
+     "rave_original_shape": [
+      152,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      243,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.87,
+     "sec_rave": 6.2,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.267237482814767882107913639148__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.280645634420542648203290402777__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.280645634420542648203290402777",
+     "variant": "full",
+     "n_files_series": 117,
+     "n_files_used": 117,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999984999999981,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.634766,
+      0.634766,
+      1.999999870689655
+     ],
+     "rave_original_shape": [
+      117,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      187,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.02,
+     "sec_rave": 5.65,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.280645634420542648203290402777__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260",
+     "variant": "full",
+     "n_files_series": 265,
+     "n_files_used": 265,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499839999999836,
+     "dicom_spacing_max": 1.250001000000001,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.249999943181818
+     ],
+     "rave_original_shape": [
+      265,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.77,
+     "sec_rave": 6.83,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260",
+     "variant": "half",
+     "n_files_series": 265,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499839999999836,
+     "dicom_spacing_max": 1.250001000000001,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.499999886363636
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.77,
+     "sec_rave": 6.0,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.300190040774833183218124580260__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368",
+     "variant": "full",
+     "n_files_series": 343,
+     "n_files_used": 343,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.67382813,
+      0.67382813,
+      1.0
+     ],
+     "rave_original_shape": [
+      343,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.62,
+     "sec_rave": 6.95,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368",
+     "variant": "half",
+     "n_files_series": 343,
+     "n_files_used": 172,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.67382813,
+      0.67382813,
+      2.0
+     ],
+     "rave_original_shape": [
+      172,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.62,
+     "sec_rave": 6.37,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.308214399611921394623386117368__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461",
+     "variant": "full",
+     "n_files_series": 249,
+     "n_files_used": 249,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.250000016129032
+     ],
+     "rave_original_shape": [
+      249,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      249,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.8,
+     "sec_rave": 6.47,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461",
+     "variant": "half",
+     "n_files_series": 249,
+     "n_files_used": 125,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.500000032258064
+     ],
+     "rave_original_shape": [
+      125,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.8,
+     "sec_rave": 5.87,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.326435711324550335994636762461__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.409919020611450475904497061658__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.409919020611450475904497061658",
+     "variant": "full",
+     "n_files_series": 183,
+     "n_files_used": 183,
+     "dicom_spacing_pos": 1.8000000000000078,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000078,
+     "rave_original_spacing": [
+      0.5546875,
+      0.5546875,
+      1.8
+     ],
+     "rave_original_shape": [
+      183,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.06,
+     "sec_rave": 6.07,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.409919020611450475904497061658__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699",
+     "variant": "full",
+     "n_files_series": 250,
+     "n_files_used": 250,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.61328125,
+      0.61328125,
+      1.0
+     ],
+     "rave_original_shape": [
+      250,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      200,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.51,
+     "sec_rave": 6.23,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699",
+     "variant": "half",
+     "n_files_series": 250,
+     "n_files_used": 125,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.61328125,
+      0.61328125,
+      2.0
+     ],
+     "rave_original_shape": [
+      125,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      200,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.51,
+     "sec_rave": 5.66,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.606325350837797629047661049699__half/out"
+    }
+   ],
+   "container_min": 10.181
+  },
+  {
+   "shard": 1,
+   "n_uids": 25,
+   "results": [
+    {
+     "key": "1.2.840.113654.2.55.120407379535233239981072061164602453675__full",
+     "skipped": true
+    },
+    {
+     "key": "1.2.840.113654.2.55.120407379535233239981072061164602453675__half",
+     "series_uid": "1.2.840.113654.2.55.120407379535233239981072061164602453675",
+     "variant": "half",
+     "n_files_series": 252,
+     "n_files_used": 126,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.25,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.722656,
+      0.722656,
+      2.500000064
+     ],
+     "rave_original_shape": [
+      126,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      252,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 15.69,
+     "sec_rave": 12.15,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.120407379535233239981072061164602453675__half/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.146317365740376263087867371007944518549__full",
+     "series_uid": "1.2.840.113654.2.55.146317365740376263087867371007944518549",
+     "variant": "full",
+     "n_files_series": 158,
+     "n_files_used": 158,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.0
+     ],
+     "rave_original_shape": [
+      158,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      253,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.27,
+     "sec_rave": 7.46,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.146317365740376263087867371007944518549__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.165765271888164965399109661917833441601__full",
+     "series_uid": "1.2.840.113654.2.55.165765271888164965399109661917833441601",
+     "variant": "full",
+     "n_files_series": 175,
+     "n_files_used": 175,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.66796875,
+      0.66796875,
+      2.0
+     ],
+     "rave_original_shape": [
+      175,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.44,
+     "sec_rave": 7.29,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.165765271888164965399109661917833441601__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.180833153718248287012594917199391288937__full",
+     "series_uid": "1.2.840.113654.2.55.180833153718248287012594917199391288937",
+     "variant": "full",
+     "n_files_series": 110,
+     "n_files_used": 110,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999850000000094,
+     "dicom_spacing_max": 2.5000069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.499999899082569
+     ],
+     "rave_original_shape": [
+      110,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      220,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.6,
+     "sec_rave": 7.54,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.180833153718248287012594917199391288937__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.208682472313919534784377058333577052486__full",
+     "series_uid": "1.2.840.113654.2.55.208682472313919534784377058333577052486",
+     "variant": "full",
+     "n_files_series": 136,
+     "n_files_used": 136,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499995999999996,
+     "dicom_spacing_max": 2.500000000000014,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.683594,
+      0.683594,
+      2.4999999703703706
+     ],
+     "rave_original_shape": [
+      136,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.37,
+     "sec_rave": 7.03,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.208682472313919534784377058333577052486__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.231962954754782844115158770120459370134__full",
+     "series_uid": "1.2.840.113654.2.55.231962954754782844115158770120459370134",
+     "variant": "full",
+     "n_files_series": 167,
+     "n_files_used": 167,
+     "dicom_spacing_pos": 1.8000000000000025,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000025,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      1.8
+     ],
+     "rave_original_shape": [
+      167,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      240,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.76,
+     "sec_rave": 6.56,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.231962954754782844115158770120459370134__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.269324875543274196139188826272603590059__full",
+     "series_uid": "1.2.840.113654.2.55.269324875543274196139188826272603590059",
+     "variant": "full",
+     "n_files_series": 154,
+     "n_files_used": 154,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.63671875,
+      0.63671875,
+      2.0
+     ],
+     "rave_original_shape": [
+      154,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      246,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.9,
+     "sec_rave": 6.82,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.269324875543274196139188826272603590059__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.288720394957051678010693885423722091316__full",
+     "series_uid": "1.2.840.113654.2.55.288720394957051678010693885423722091316",
+     "variant": "full",
+     "n_files_series": 182,
+     "n_files_used": 182,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999964,
+     "dicom_spacing_max": 2.000000000000014,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.73242188,
+      0.73242188,
+      2.0
+     ],
+     "rave_original_shape": [
+      182,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.09,
+     "sec_rave": 8.0,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.288720394957051678010693885423722091316__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.317521739191713640487057621946733322212__full",
+     "series_uid": "1.2.840.113654.2.55.317521739191713640487057621946733322212",
+     "variant": "full",
+     "n_files_series": 162,
+     "n_files_used": 162,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999964,
+     "dicom_spacing_max": 2.000000000000014,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.5390625,
+      0.5390625,
+      2.0
+     ],
+     "rave_original_shape": [
+      162,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.31,
+     "sec_rave": 6.37,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.317521739191713640487057621946733322212__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.43231134373132958850835090457770646795__full",
+     "series_uid": "1.2.840.113654.2.55.43231134373132958850835090457770646795",
+     "variant": "full",
+     "n_files_series": 156,
+     "n_files_used": 156,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999850000000094,
+     "dicom_spacing_max": 2.000000000000014,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.9999999032258067
+     ],
+     "rave_original_shape": [
+      156,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.54,
+     "sec_rave": 6.37,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.43231134373132958850835090457770646795__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.78718356560968615336189416166377760960__full",
+     "series_uid": "1.2.840.113654.2.55.78718356560968615336189416166377760960",
+     "variant": "full",
+     "n_files_series": 122,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499984999999981,
+     "dicom_spacing_max": 2.5000069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.4999999173553715
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.42,
+     "sec_rave": 6.44,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.78718356560968615336189416166377760960__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.94341564218243163914366410842685156012__full",
+     "series_uid": "1.2.840.113654.2.55.94341564218243163914366410842685156012",
+     "variant": "full",
+     "n_files_series": 122,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999969999999934,
+     "dicom_spacing_max": 2.5000019999999985,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.605469,
+      0.605469,
+      2.499999983471074
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.98,
+     "sec_rave": 5.85,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.94341564218243163914366410842685156012__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.110279734319042334298825141718__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.110279734319042334298825141718",
+     "variant": "full",
+     "n_files_series": 250,
+     "n_files_used": 250,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249999999999993,
+     "dicom_spacing_max": 1.2500000000000284,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.501953,
+      0.501953,
+      1.25
+     ],
+     "rave_original_shape": [
+      250,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 15.08,
+     "sec_rave": 6.35,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.110279734319042334298825141718__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641",
+     "variant": "full",
+     "n_files_series": 298,
+     "n_files_used": 298,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249984999999981,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.742188,
+      0.742188,
+      1.2499999629629628
+     ],
+     "rave_original_shape": [
+      298,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.73,
+     "sec_rave": 6.87,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641",
+     "variant": "half",
+     "n_files_series": 298,
+     "n_files_used": 149,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249984999999981,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.742188,
+      0.742188,
+      2.4999999256756755
+     ],
+     "rave_original_shape": [
+      149,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.73,
+     "sec_rave": 6.32,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.131363356758950662470335265641__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724",
+     "variant": "full",
+     "n_files_series": 273,
+     "n_files_used": 273,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.250000000000007,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.25
+     ],
+     "rave_original_shape": [
+      273,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.65,
+     "sec_rave": 6.45,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724",
+     "variant": "half",
+     "n_files_series": 273,
+     "n_files_used": 137,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.250000000000007,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.5
+     ],
+     "rave_original_shape": [
+      137,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.65,
+     "sec_rave": 5.85,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.167246038211459284426793441724__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037",
+     "variant": "full",
+     "n_files_series": 232,
+     "n_files_used": 232,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      1.2499999653679654
+     ],
+     "rave_original_shape": [
+      232,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      232,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.4,
+     "sec_rave": 6.44,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037",
+     "variant": "half",
+     "n_files_series": 232,
+     "n_files_used": 116,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      2.499999930434783
+     ],
+     "rave_original_shape": [
+      116,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      232,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.4,
+     "sec_rave": 5.9,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.193047762270681975708625285037__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.209717131446950388945615679148__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.209717131446950388945615679148",
+     "variant": "full",
+     "n_files_series": 157,
+     "n_files_used": 157,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999930000000035,
+     "dicom_spacing_max": 2.000015000000019,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.000000064102564
+     ],
+     "rave_original_shape": [
+      157,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      251,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.98,
+     "sec_rave": 6.2,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.209717131446950388945615679148__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.244889788704777117265791693743__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.244889788704777117265791693743",
+     "variant": "full",
+     "n_files_series": 172,
+     "n_files_used": 172,
+     "dicom_spacing_pos": 1.8000000000000114,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000114,
+     "rave_original_spacing": [
+      0.6640625,
+      0.6640625,
+      1.8
+     ],
+     "rave_original_shape": [
+      172,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      248,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.66,
+     "sec_rave": 6.22,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.244889788704777117265791693743__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316",
+     "variant": "full",
+     "n_files_series": 308,
+     "n_files_used": 308,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.55078125,
+      0.55078125,
+      1.0
+     ],
+     "rave_original_shape": [
+      308,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      246,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.6,
+     "sec_rave": 6.65,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316",
+     "variant": "half",
+     "n_files_series": 308,
+     "n_files_used": 154,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.55078125,
+      0.55078125,
+      2.0
+     ],
+     "rave_original_shape": [
+      154,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      246,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 16.6,
+     "sec_rave": 6.13,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.271787306993904356830542547316__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336",
+     "variant": "full",
+     "n_files_series": 222,
+     "n_files_used": 222,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249998999999999,
+     "dicom_spacing_max": 1.2500160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      1.2500000678733032
+     ],
+     "rave_original_shape": [
+      222,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      222,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.86,
+     "sec_rave": 6.09,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336",
+     "variant": "half",
+     "n_files_series": 222,
+     "n_files_used": 111,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249998999999999,
+     "dicom_spacing_max": 1.2500160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      2.5000001363636364
+     ],
+     "rave_original_shape": [
+      111,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      222,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.86,
+     "sec_rave": 5.66,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.285557409060683784683765003336__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442",
+     "variant": "full",
+     "n_files_series": 255,
+     "n_files_used": 255,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249984999999981,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.2499999566929132
+     ],
+     "rave_original_shape": [
+      255,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      255,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 13.39,
+     "sec_rave": 6.95,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442",
+     "variant": "half",
+     "n_files_series": 255,
+     "n_files_used": 128,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249984999999981,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.4999999133858264
+     ],
+     "rave_original_shape": [
+      128,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 13.39,
+     "sec_rave": 6.21,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303067908329428725740226584442__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141",
+     "variant": "full",
+     "n_files_series": 279,
+     "n_files_used": 279,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499919999999918,
+     "dicom_spacing_max": 1.250003999999997,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.742188,
+      0.742188,
+      1.2499999820143886
+     ],
+     "rave_original_shape": [
+      279,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.73,
+     "sec_rave": 6.87,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141",
+     "variant": "half",
+     "n_files_series": 279,
+     "n_files_used": 140,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499919999999918,
+     "dicom_spacing_max": 1.250003999999997,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.742188,
+      0.742188,
+      2.499999964028777
+     ],
+     "rave_original_shape": [
+      140,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.73,
+     "sec_rave": 6.5,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.313900831033697084486030779141__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.333811371558544670788812029369__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.333811371558544670788812029369",
+     "variant": "full",
+     "n_files_series": 151,
+     "n_files_used": 151,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999850000000094,
+     "dicom_spacing_max": 2.000000000000014,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.9999999000000002
+     ],
+     "rave_original_shape": [
+      151,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      242,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.97,
+     "sec_rave": 5.98,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.333811371558544670788812029369__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575",
+     "variant": "full",
+     "n_files_series": 43,
+     "n_files_used": 43,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.317,
+      0.317,
+      1.0
+     ],
+     "rave_original_shape": [
+      43,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      34,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 3.54,
+     "sec_rave": 4.42,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575",
+     "variant": "half",
+     "n_files_series": 43,
+     "n_files_used": 22,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.317,
+      0.317,
+      2.0
+     ],
+     "rave_original_shape": [
+      22,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      35,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 3.54,
+     "sec_rave": 4.42,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.428282155081787144288789498575__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.743596577850444854324264087529__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.743596577850444854324264087529",
+     "variant": "full",
+     "n_files_series": 206,
+     "n_files_used": 206,
+     "dicom_spacing_pos": 1.8000000000000114,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000114,
+     "rave_original_spacing": [
+      0.69140625,
+      0.69140625,
+      1.8
+     ],
+     "rave_original_shape": [
+      206,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.68,
+     "sec_rave": 6.75,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.743596577850444854324264087529__full/out"
+    }
+   ],
+   "container_min": 11.2838
+  },
+  {
+   "shard": 2,
+   "n_uids": 25,
+   "results": [
+    {
+     "key": "1.2.840.113654.2.55.122786454955442858732624097977450778691__full",
+     "series_uid": "1.2.840.113654.2.55.122786454955442858732624097977450778691",
+     "variant": "full",
+     "n_files_series": 124,
+     "n_files_used": 124,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499984999999981,
+     "dicom_spacing_max": 2.500004000000004,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.4999999024390243
+     ],
+     "rave_original_shape": [
+      124,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      248,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.36,
+     "sec_rave": 14.1,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.122786454955442858732624097977450778691__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.150345352584411811934869572879532473575__full",
+     "series_uid": "1.2.840.113654.2.55.150345352584411811934869572879532473575",
+     "variant": "full",
+     "n_files_series": 182,
+     "n_files_used": 182,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999999999999993,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.68945313,
+      0.68945313,
+      2.0
+     ],
+     "rave_original_shape": [
+      182,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.72,
+     "sec_rave": 8.81,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.150345352584411811934869572879532473575__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.171508688602469144512135317862741987490__full",
+     "series_uid": "1.2.840.113654.2.55.171508688602469144512135317862741987490",
+     "variant": "full",
+     "n_files_series": 155,
+     "n_files_used": 155,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.5507812,
+      0.5507812,
+      2.0
+     ],
+     "rave_original_shape": [
+      155,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      248,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.33,
+     "sec_rave": 6.44,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.171508688602469144512135317862741987490__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.187466244821264640549182677720749590055__full",
+     "series_uid": "1.2.840.113654.2.55.187466244821264640549182677720749590055",
+     "variant": "full",
+     "n_files_series": 151,
+     "n_files_used": 151,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.7421875,
+      0.7421875,
+      2.0
+     ],
+     "rave_original_shape": [
+      151,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      242,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.75,
+     "sec_rave": 7.19,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.187466244821264640549182677720749590055__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.210466410827071120846490942091034626854__full",
+     "series_uid": "1.2.840.113654.2.55.210466410827071120846490942091034626854",
+     "variant": "full",
+     "n_files_series": 135,
+     "n_files_used": 135,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999850000000094,
+     "dicom_spacing_max": 2.500002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.605469,
+      0.605469,
+      2.499999902985075
+     ],
+     "rave_original_shape": [
+      135,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.46,
+     "sec_rave": 7.09,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.210466410827071120846490942091034626854__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.236101537241015801263390256679814069488__full",
+     "series_uid": "1.2.840.113654.2.55.236101537241015801263390256679814069488",
+     "variant": "full",
+     "n_files_series": 133,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499998999999999,
+     "dicom_spacing_max": 2.5000160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.5000001212121212
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.35,
+     "sec_rave": 6.78,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.236101537241015801263390256679814069488__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.271301100120378856133484971124674566115__full",
+     "series_uid": "1.2.840.113654.2.55.271301100120378856133484971124674566115",
+     "variant": "full",
+     "n_files_series": 103,
+     "n_files_used": 103,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999969999999934,
+     "dicom_spacing_max": 2.5000019999999985,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.6875,
+      0.6875,
+      2.4999999901960783
+     ],
+     "rave_original_shape": [
+      103,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      206,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 4.9,
+     "sec_rave": 6.57,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.271301100120378856133484971124674566115__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.293046593444226567005224257751263060439__full",
+     "series_uid": "1.2.840.113654.2.55.293046593444226567005224257751263060439",
+     "variant": "full",
+     "n_files_series": 124,
+     "n_files_used": 124,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499997999999998,
+     "dicom_spacing_max": 2.5000080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      2.5000000487804876
+     ],
+     "rave_original_shape": [
+      124,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      248,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 5.63,
+     "sec_rave": 6.2,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.293046593444226567005224257751263060439__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.318675452394012402811420293601868617540__full",
+     "series_uid": "1.2.840.113654.2.55.318675452394012402811420293601868617540",
+     "variant": "full",
+     "n_files_series": 134,
+     "n_files_used": 134,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999969999999934,
+     "dicom_spacing_max": 2.500000000000014,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.78125,
+      0.78125,
+      2.499999977443609
+     ],
+     "rave_original_shape": [
+      134,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.19,
+     "sec_rave": 7.84,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.318675452394012402811420293601868617540__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.58858617729084042564988808120804852696__full",
+     "series_uid": "1.2.840.113654.2.55.58858617729084042564988808120804852696",
+     "variant": "full",
+     "n_files_series": 149,
+     "n_files_used": 149,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999716,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.6171875,
+      0.6171875,
+      2.0
+     ],
+     "rave_original_shape": [
+      149,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      238,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.92,
+     "sec_rave": 7.14,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.58858617729084042564988808120804852696__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.79106514454387685475826585837553180154__full",
+     "series_uid": "1.2.840.113654.2.55.79106514454387685475826585837553180154",
+     "variant": "full",
+     "n_files_series": 243,
+     "n_files_used": 243,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.669922,
+      0.669922,
+      1.2499999545454548
+     ],
+     "rave_original_shape": [
+      243,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      243,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.71,
+     "sec_rave": 7.53,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.79106514454387685475826585837553180154__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.79106514454387685475826585837553180154__half",
+     "series_uid": "1.2.840.113654.2.55.79106514454387685475826585837553180154",
+     "variant": "half",
+     "n_files_series": 243,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.669922,
+      0.669922,
+      2.4999999090909095
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.71,
+     "sec_rave": 6.72,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.79106514454387685475826585837553180154__half/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.96030936677299998289459301371355143208__full",
+     "series_uid": "1.2.840.113654.2.55.96030936677299998289459301371355143208",
+     "variant": "full",
+     "n_files_series": 145,
+     "n_files_used": 145,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999919999999918,
+     "dicom_spacing_max": 2.500002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.4999999583333334
+     ],
+     "rave_original_shape": [
+      145,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.3,
+     "sec_rave": 7.21,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.96030936677299998289459301371355143208__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.112095585124035442441290681067__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.112095585124035442441290681067",
+     "variant": "full",
+     "n_files_series": 157,
+     "n_files_used": 157,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.494141,
+      0.494141,
+      2.0
+     ],
+     "rave_original_shape": [
+      157,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      251,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.85,
+     "sec_rave": 7.01,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.112095585124035442441290681067__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343",
+     "variant": "full",
+     "n_files_series": 250,
+     "n_files_used": 250,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249997999999998,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.250000032128514
+     ],
+     "rave_original_shape": [
+      250,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.15,
+     "sec_rave": 8.13,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343",
+     "variant": "half",
+     "n_files_series": 250,
+     "n_files_used": 125,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249997999999998,
+     "dicom_spacing_max": 1.2500080000000082,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.500000064516129
+     ],
+     "rave_original_shape": [
+      125,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.15,
+     "sec_rave": 6.75,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.142960430462765118834119765343__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.184447775774190754364512088252__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.184447775774190754364512088252",
+     "variant": "full",
+     "n_files_series": 179,
+     "n_files_used": 179,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.650391,
+      0.650391,
+      2.0
+     ],
+     "rave_original_shape": [
+      179,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.95,
+     "sec_rave": 7.15,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.184447775774190754364512088252__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860",
+     "variant": "full",
+     "n_files_series": 437,
+     "n_files_used": 437,
+     "dicom_spacing_pos": 0.625,
+     "dicom_spacing_min": 0.6249979999999979,
+     "dicom_spacing_max": 2.125,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 0.625,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      0.6284403807339449
+     ],
+     "rave_original_shape": [
+      437,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      220,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 20.37,
+     "sec_rave": 7.69,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860",
+     "variant": "half",
+     "n_files_series": 437,
+     "n_files_used": 219,
+     "dicom_spacing_pos": 0.625,
+     "dicom_spacing_min": 0.6249979999999979,
+     "dicom_spacing_max": 2.125,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 0.625,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.2568807614678899
+     ],
+     "rave_original_shape": [
+      219,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      220,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 20.37,
+     "sec_rave": 6.91,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.195091773918171743059185246860__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270",
+     "variant": "full",
+     "n_files_series": 265,
+     "n_files_used": 265,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      1.2500000151515152
+     ],
+     "rave_original_shape": [
+      265,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.44,
+     "sec_rave": 7.74,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270",
+     "variant": "half",
+     "n_files_series": 265,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      2.5000000303030303
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.44,
+     "sec_rave": 7.17,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.218880405192068165093704770270__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.245110503213267790332465772384__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.245110503213267790332465772384",
+     "variant": "full",
+     "n_files_series": 144,
+     "n_files_used": 144,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.999984999999981,
+     "dicom_spacing_max": 2.000004000000004,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.999999923076923
+     ],
+     "rave_original_shape": [
+      144,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      230,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.36,
+     "sec_rave": 6.46,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.245110503213267790332465772384__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.274066520288688564070842944003__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.274066520288688564070842944003",
+     "variant": "full",
+     "n_files_series": 256,
+     "n_files_used": 256,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.25,
+     "dicom_spacing_max": 1.25,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.755859,
+      0.755859,
+      1.25
+     ],
+     "rave_original_shape": [
+      256,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.22,
+     "sec_rave": 7.12,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.274066520288688564070842944003__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944",
+     "variant": "full",
+     "n_files_series": 265,
+     "n_files_used": 265,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.761719,
+      0.761719,
+      1.2500000151515152
+     ],
+     "rave_original_shape": [
+      265,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.76,
+     "sec_rave": 8.45,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944",
+     "variant": "half",
+     "n_files_series": 265,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.761719,
+      0.761719,
+      2.5000000303030303
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.76,
+     "sec_rave": 6.41,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.288975327794775310101726279944__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091",
+     "variant": "full",
+     "n_files_series": 244,
+     "n_files_used": 244,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499980000000015,
+     "dicom_spacing_max": 1.2500030000000066,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      1.2500000082304528
+     ],
+     "rave_original_shape": [
+      244,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.35,
+     "sec_rave": 6.86,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091",
+     "variant": "half",
+     "n_files_series": 244,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499980000000015,
+     "dicom_spacing_max": 1.2500030000000066,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.500000016528926
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.35,
+     "sec_rave": 6.54,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303402723385519434406090185091__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.321419756667225767792423212737__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.321419756667225767792423212737",
+     "variant": "full",
+     "n_files_series": 139,
+     "n_files_used": 139,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 0.0,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": false,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      0.014492753623188406
+     ],
+     "rave_original_shape": [
+      139,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      2,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.69,
+     "sec_rave": 5.28,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.321419756667225767792423212737__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233",
+     "variant": "full",
+     "n_files_series": 266,
+     "n_files_used": 266,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499919999999918,
+     "dicom_spacing_max": 1.250002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      1.2499999773584907
+     ],
+     "rave_original_shape": [
+      266,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.54,
+     "sec_rave": 7.26,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233",
+     "variant": "half",
+     "n_files_series": 266,
+     "n_files_used": 133,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499919999999918,
+     "dicom_spacing_max": 1.250002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      2.4999999545454545
+     ],
+     "rave_original_shape": [
+      133,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.54,
+     "sec_rave": 6.2,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.339239669963246013683936695233__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033",
+     "variant": "full",
+     "n_files_series": 253,
+     "n_files_used": 253,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.2499999563492064
+     ],
+     "rave_original_shape": [
+      253,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      253,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.63,
+     "sec_rave": 7.56,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033",
+     "variant": "half",
+     "n_files_series": 253,
+     "n_files_used": 127,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499850000000094,
+     "dicom_spacing_max": 1.2500069999999965,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.4999999126984127
+     ],
+     "rave_original_shape": [
+      127,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      254,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.63,
+     "sec_rave": 6.55,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.558719378261145040171230634033__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.785517485814092310381399550467__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.785517485814092310381399550467",
+     "variant": "full",
+     "n_files_series": 348,
+     "n_files_used": 348,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 0.9999980000000015,
+     "dicom_spacing_max": 1.0000030000000066,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.0000000057636886
+     ],
+     "rave_original_shape": [
+      348,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 15.7,
+     "sec_rave": 7.18,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.785517485814092310381399550467__full/out"
+    }
+   ],
+   "container_min": 10.4847
+  },
+  {
+   "shard": 3,
+   "n_uids": 25,
+   "results": [
+    {
+     "key": "1.2.840.113654.2.55.125640785978179426297394044984562171806__full",
+     "series_uid": "1.2.840.113654.2.55.125640785978179426297394044984562171806",
+     "variant": "full",
+     "n_files_series": 161,
+     "n_files_used": 161,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.6894531,
+      0.6894531,
+      2.0
+     ],
+     "rave_original_shape": [
+      161,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.27,
+     "sec_rave": 13.56,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.125640785978179426297394044984562171806__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.162822187424066537685643792190649946297__full",
+     "series_uid": "1.2.840.113654.2.55.162822187424066537685643792190649946297",
+     "variant": "full",
+     "n_files_series": 156,
+     "n_files_used": 156,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999858,
+     "dicom_spacing_max": 2.0000160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.0000001032258066
+     ],
+     "rave_original_shape": [
+      156,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      250,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.78,
+     "sec_rave": 7.82,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.162822187424066537685643792190649946297__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.17220587240744170390288046904619698262__full",
+     "series_uid": "1.2.840.113654.2.55.17220587240744170390288046904619698262",
+     "variant": "full",
+     "n_files_series": 140,
+     "n_files_used": 140,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999716,
+     "dicom_spacing_max": 2.000000000000007,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.6445312,
+      0.6445312,
+      2.0
+     ],
+     "rave_original_shape": [
+      140,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      224,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.28,
+     "sec_rave": 7.52,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.17220587240744170390288046904619698262__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.195141998011196879935639550465092336067__full",
+     "series_uid": "1.2.840.113654.2.55.195141998011196879935639550465092336067",
+     "variant": "full",
+     "n_files_series": 120,
+     "n_files_used": 120,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.499997999999998,
+     "dicom_spacing_max": 2.5000149999999906,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.742188,
+      0.742188,
+      2.50000012605042
+     ],
+     "rave_original_shape": [
+      120,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      240,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.58,
+     "sec_rave": 7.8,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.195141998011196879935639550465092336067__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.212155043322664178265912151533056922082__full",
+     "series_uid": "1.2.840.113654.2.55.212155043322664178265912151533056922082",
+     "variant": "full",
+     "n_files_series": 175,
+     "n_files_used": 175,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.640625,
+      0.640625,
+      2.0
+     ],
+     "rave_original_shape": [
+      175,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.38,
+     "sec_rave": 7.57,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.212155043322664178265912151533056922082__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.236997712157850087572875199309875835960__full",
+     "series_uid": "1.2.840.113654.2.55.236997712157850087572875199309875835960",
+     "variant": "full",
+     "n_files_series": 177,
+     "n_files_used": 177,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999716,
+     "dicom_spacing_max": 2.000000000000007,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.5664062,
+      0.5664062,
+      2.0
+     ],
+     "rave_original_shape": [
+      177,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.71,
+     "sec_rave": 7.68,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.236997712157850087572875199309875835960__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.27424262359635005866841585181558359396__full",
+     "series_uid": "1.2.840.113654.2.55.27424262359635005866841585181558359396",
+     "variant": "full",
+     "n_files_series": 185,
+     "n_files_used": 185,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.691406,
+      0.691406,
+      2.0
+     ],
+     "rave_original_shape": [
+      185,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 8.61,
+     "sec_rave": 7.92,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.27424262359635005866841585181558359396__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.306397350578477563204283478413429923133__full",
+     "series_uid": "1.2.840.113654.2.55.306397350578477563204283478413429923133",
+     "variant": "full",
+     "n_files_series": 141,
+     "n_files_used": 141,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999716,
+     "dicom_spacing_max": 2.000000000000007,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.78125,
+      0.78125,
+      2.0
+     ],
+     "rave_original_shape": [
+      141,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      226,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.49,
+     "sec_rave": 8.93,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.306397350578477563204283478413429923133__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.3256870898485380531884455642265281171__full",
+     "series_uid": "1.2.840.113654.2.55.3256870898485380531884455642265281171",
+     "variant": "full",
+     "n_files_series": 122,
+     "n_files_used": 122,
+     "dicom_spacing_pos": 2.5,
+     "dicom_spacing_min": 2.4999919999999918,
+     "dicom_spacing_max": 2.500002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.5,
+     "rave_original_spacing": [
+      0.566406,
+      0.566406,
+      2.499999950413223
+     ],
+     "rave_original_shape": [
+      122,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      244,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 5.74,
+     "sec_rave": 6.5,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.3256870898485380531884455642265281171__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.6729155599069940985851254989656379191__full",
+     "series_uid": "1.2.840.113654.2.55.6729155599069940985851254989656379191",
+     "variant": "full",
+     "n_files_series": 228,
+     "n_files_used": 228,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499990000000007,
+     "dicom_spacing_max": 1.250002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.507812,
+      0.507812,
+      1.2500000044052864
+     ],
+     "rave_original_shape": [
+      228,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      228,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.56,
+     "sec_rave": 6.87,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.6729155599069940985851254989656379191__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.6729155599069940985851254989656379191__half",
+     "series_uid": "1.2.840.113654.2.55.6729155599069940985851254989656379191",
+     "variant": "half",
+     "n_files_series": 228,
+     "n_files_used": 114,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499990000000007,
+     "dicom_spacing_max": 1.250002000000002,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.507812,
+      0.507812,
+      2.5000000088495575
+     ],
+     "rave_original_shape": [
+      114,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      228,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.56,
+     "sec_rave": 6.1,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.6729155599069940985851254989656379191__half/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.80557134350152339289139946609720557730__full",
+     "series_uid": "1.2.840.113654.2.55.80557134350152339289139946609720557730",
+     "variant": "full",
+     "n_files_series": 152,
+     "n_files_used": 152,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0000000000000284,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.0
+     ],
+     "rave_original_shape": [
+      152,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      243,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.24,
+     "sec_rave": 8.58,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.80557134350152339289139946609720557730__full/out"
+    },
+    {
+     "key": "1.2.840.113654.2.55.9773072525177941277886279639103292254__full",
+     "series_uid": "1.2.840.113654.2.55.9773072525177941277886279639103292254",
+     "variant": "full",
+     "n_files_series": 168,
+     "n_files_used": 168,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.60546875,
+      0.60546875,
+      2.0
+     ],
+     "rave_original_shape": [
+      168,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.64,
+     "sec_rave": 7.71,
+     "out_dir": "/vol/rve/1.2.840.113654.2.55.9773072525177941277886279639103292254__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772",
+     "variant": "full",
+     "n_files_series": 264,
+     "n_files_used": 264,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.78125,
+      0.78125,
+      1.2500000152091255
+     ],
+     "rave_original_shape": [
+      264,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.31,
+     "sec_rave": 7.74,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772",
+     "variant": "half",
+     "n_files_series": 264,
+     "n_files_used": 132,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500040000000041,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.78125,
+      0.78125,
+      2.500000030534351
+     ],
+     "rave_original_shape": [
+      132,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.31,
+     "sec_rave": 6.77,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.122328671825741942603022258772__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.149037022578792967884593660636__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.149037022578792967884593660636",
+     "variant": "full",
+     "n_files_series": 151,
+     "n_files_used": 151,
+     "dicom_spacing_pos": 1.7999999999999545,
+     "dicom_spacing_min": 1.7989999999999782,
+     "dicom_spacing_max": 1.8010000000001583,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.7999999999999543,
+     "rave_original_spacing": [
+      0.82,
+      0.82,
+      1.8
+     ],
+     "rave_original_shape": [
+      151,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      217,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.64,
+     "sec_rave": 6.71,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.149037022578792967884593660636__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227",
+     "variant": "full",
+     "n_files_series": 253,
+     "n_files_used": 253,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500030000000066,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.685547,
+      0.685547,
+      1.2500000119047618
+     ],
+     "rave_original_shape": [
+      253,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      253,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.23,
+     "sec_rave": 7.26,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227",
+     "variant": "half",
+     "n_files_series": 253,
+     "n_files_used": 127,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500030000000066,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.685547,
+      0.685547,
+      2.5000000238095237
+     ],
+     "rave_original_shape": [
+      127,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      254,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.23,
+     "sec_rave": 7.05,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.185956146056313083095272504227__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.197998241885231440213536327022__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.197998241885231440213536327022",
+     "variant": "full",
+     "n_files_series": 142,
+     "n_files_used": 142,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 2.0,
+     "dicom_spacing_max": 2.0,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.625,
+      0.625,
+      2.0
+     ],
+     "rave_original_shape": [
+      142,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      227,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 7.06,
+     "sec_rave": 6.68,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.197998241885231440213536327022__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497",
+     "variant": "full",
+     "n_files_series": 461,
+     "n_files_used": 461,
+     "dicom_spacing_pos": 0.625,
+     "dicom_spacing_min": 0.6249990000000007,
+     "dicom_spacing_max": 0.6250030000000066,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 0.625,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      0.6250000043478261
+     ],
+     "rave_original_shape": [
+      461,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      231,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 22.25,
+     "sec_rave": 8.52,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497",
+     "variant": "half",
+     "n_files_series": 461,
+     "n_files_used": 231,
+     "dicom_spacing_pos": 0.625,
+     "dicom_spacing_min": 0.6249990000000007,
+     "dicom_spacing_max": 0.6250030000000066,
+     "dicom_thickness": 1.25,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 0.625,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      1.2500000086956522
+     ],
+     "rave_original_shape": [
+      231,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      231,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 22.25,
+     "sec_rave": 7.31,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.219560547627668013150601856497__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987",
+     "variant": "full",
+     "n_files_series": 257,
+     "n_files_used": 257,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249999999999993,
+     "dicom_spacing_max": 1.2500009999999993,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      1.25000000390625
+     ],
+     "rave_original_shape": [
+      257,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.94,
+     "sec_rave": 6.89,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987",
+     "variant": "half",
+     "n_files_series": 257,
+     "n_files_used": 129,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.249999999999993,
+     "dicom_spacing_max": 1.2500009999999993,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.644531,
+      0.644531,
+      2.5000000078125
+     ],
+     "rave_original_shape": [
+      129,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 11.94,
+     "sec_rave": 6.5,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.264282342644242533227727493987__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455",
+     "variant": "full",
+     "n_files_series": 268,
+     "n_files_used": 268,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.25,
+     "dicom_spacing_max": 1.25,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.25
+     ],
+     "rave_original_shape": [
+      268,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.68,
+     "sec_rave": 6.77,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455",
+     "variant": "half",
+     "n_files_series": 268,
+     "n_files_used": 134,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.25,
+     "dicom_spacing_max": 1.25,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.5
+     ],
+     "rave_original_shape": [
+      134,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.68,
+     "sec_rave": 6.38,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.276725104250963596472121844455__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066",
+     "variant": "full",
+     "n_files_series": 321,
+     "n_files_used": 321,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.70117188,
+      0.70117188,
+      1.0
+     ],
+     "rave_original_shape": [
+      321,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.82,
+     "sec_rave": 8.29,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066",
+     "variant": "half",
+     "n_files_series": 321,
+     "n_files_used": 161,
+     "dicom_spacing_pos": 1.0,
+     "dicom_spacing_min": 1.0,
+     "dicom_spacing_max": 1.0,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.0,
+     "rave_original_spacing": [
+      0.70117188,
+      0.70117188,
+      2.0
+     ],
+     "rave_original_shape": [
+      161,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 14.82,
+     "sec_rave": 7.75,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.298472181032837698247327209066__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299",
+     "variant": "full",
+     "n_files_series": 260,
+     "n_files_used": 260,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.2500000617760618
+     ],
+     "rave_original_shape": [
+      260,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.34,
+     "sec_rave": 7.92,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299",
+     "variant": "half",
+     "n_files_series": 260,
+     "n_files_used": 130,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499999999999858,
+     "dicom_spacing_max": 1.2500160000000164,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.5000001240310077
+     ],
+     "rave_original_shape": [
+      130,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 12.34,
+     "sec_rave": 7.09,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.303604606542306379154591518299__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.322246950521606036327499867611__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.322246950521606036327499867611",
+     "variant": "full",
+     "n_files_series": 187,
+     "n_files_used": 187,
+     "dicom_spacing_pos": 1.8000000000000114,
+     "dicom_spacing_min": 1.7999999999999545,
+     "dicom_spacing_max": 1.8000000000000114,
+     "dicom_thickness": 2.0,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.8000000000000114,
+     "rave_original_spacing": [
+      0.640625,
+      0.640625,
+      1.8
+     ],
+     "rave_original_shape": [
+      187,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 9.17,
+     "sec_rave": 8.09,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.322246950521606036327499867611__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376",
+     "variant": "full",
+     "n_files_series": 285,
+     "n_files_used": 285,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499839999999836,
+     "dicom_spacing_max": 1.2500000000000142,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      1.2499999436619718
+     ],
+     "rave_original_shape": [
+      285,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 13.57,
+     "sec_rave": 7.15,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376",
+     "variant": "half",
+     "n_files_series": 285,
+     "n_files_used": 143,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499839999999836,
+     "dicom_spacing_max": 1.2500000000000142,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.664062,
+      0.664062,
+      2.4999998873239435
+     ],
+     "rave_original_shape": [
+      143,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      256,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 13.57,
+     "sec_rave": 6.28,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.363986465227756169111234831376__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583",
+     "variant": "full",
+     "n_files_series": 225,
+     "n_files_used": 225,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499930000000035,
+     "dicom_spacing_max": 1.250015000000019,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.546875,
+      0.546875,
+      1.2500000446428572
+     ],
+     "rave_original_shape": [
+      225,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      225,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.54,
+     "sec_rave": 6.36,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583__full/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583__half",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583",
+     "variant": "half",
+     "n_files_series": 225,
+     "n_files_used": 113,
+     "dicom_spacing_pos": 1.25,
+     "dicom_spacing_min": 1.2499930000000035,
+     "dicom_spacing_max": 1.250015000000019,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 1.25,
+     "rave_original_spacing": [
+      0.546875,
+      0.546875,
+      2.5000000892857144
+     ],
+     "rave_original_shape": [
+      113,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      226,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 10.54,
+     "sec_rave": 5.83,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.583829125146004167209263029583__half/out"
+    },
+    {
+     "key": "1.3.6.1.4.1.14519.5.2.1.7009.9004.796186489547976758688903613476__full",
+     "series_uid": "1.3.6.1.4.1.14519.5.2.1.7009.9004.796186489547976758688903613476",
+     "variant": "full",
+     "n_files_series": 141,
+     "n_files_used": 141,
+     "dicom_spacing_pos": 2.0,
+     "dicom_spacing_min": 1.9999999999999716,
+     "dicom_spacing_max": 2.000000000000007,
+     "dicom_thickness": 2.5,
+     "instance_monotonic": true,
+     "manifest_true_spacing": 2.0,
+     "rave_original_spacing": [
+      0.703125,
+      0.703125,
+      2.0
+     ],
+     "rave_original_shape": [
+      141,
+      512,
+      512
+     ],
+     "rave_final_shape": [
+      226,
+      256,
+      256
+     ],
+     "rave_export": {
+      "format": "video",
+      "encoder": "libx265",
+      "codec": "LIBX265",
+      "bit_depth": 10,
+      "crf": 6,
+      "gop_size": 128,
+      "archived": false,
+      "hu_mapping": {
+       "min": -1024,
+       "max": 3071,
+       "output_range": [
+        0,
+        1023
+       ]
+      },
+      "exporter_version": "1.1",
+      "hardware_accelerated": false
+     },
+     "independent_check": null,
+     "sec_download": 6.54,
+     "sec_rave": 6.17,
+     "out_dir": "/vol/rve/1.3.6.1.4.1.14519.5.2.1.7009.9004.796186489547976758688903613476__full/out"
+    }
+   ],
+   "container_min": 10.8706
+  }
+ ],
+ "container_min": 42.8201
+}

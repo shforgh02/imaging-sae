@@ -1,0 +1,201 @@
+{
+ "tag": "pilot",
+ "P1": {
+  "pass_": true,
+  "survival": [
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875
+  ],
+  "reference": -2.21875,
+  "seed0_md5_matches_issue3": true,
+  "revisions": {
+   "YalaLab/Pillar0-Sybil-1.5": "8822380c58ce4d111486bce319a9ff226fd80537",
+   "YalaLab/Pillar0-ChestCT": "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+  },
+  "chain_independent_check": [
+   {
+    "equal_shape": true,
+    "shape": [
+     206,
+     256,
+     256
+    ],
+    "mean_abs_hu": 396.4751892089844,
+    "p99_abs_hu": 1267.0,
+    "max_abs_hu": 3281.0,
+    "mean_abs_hu_zflipped": 177.45223999023438,
+    "dec_min": -843.0,
+    "dec_max": 2778.0,
+    "sitk_spacing": [
+     0.703125,
+     0.703125,
+     2.500000107843137
+    ]
+   },
+   {
+    "equal_shape": true,
+    "shape": [
+     252,
+     256,
+     256
+    ],
+    "mean_abs_hu": 389.9915771484375,
+    "p99_abs_hu": 1251.0,
+    "max_abs_hu": 2674.0,
+    "mean_abs_hu_zflipped": 164.74595642089844,
+    "dec_min": -835.0,
+    "dec_max": 1814.0,
+    "sitk_spacing": [
+     0.722656,
+     0.722656,
+     1.25000003187251
+    ]
+   }
+  ],
+  "versions": {
+   "torch": "2.8.0+cu128",
+   "cuda": "12.8",
+   "cxx11abi": true,
+   "flash_attn": "2.8.3",
+   "gpu": "NVIDIA L4",
+   "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+   "libx265_10bit": true,
+   "pf_commit": "47506d5267cb448867fe415d416910ce6aad9422",
+   "rave_commit": "20adeb873021c864e9410fae8898b0c8da309769"
+  }
+ },
+ "n_rows": 136,
+ "n_prepared": 136,
+ "n_scored": 136,
+ "n_errors": 0,
+ "errors": [],
+ "error_share": 0.0,
+ "P2": {
+  "full_n": 99,
+  "full_within_0p01": 97,
+  "full_missing_rave_z": 0,
+  "half_n": 36,
+  "half_within_0p02": 36,
+  "half_missing_rave_z": 0,
+  "max_err_full": 1.9855072463768115,
+  "max_err_half": 0.006880761467889851,
+  "instance_not_monotonic_full": 2,
+  "excluded_expected_nonpositive": [
+   {
+    "key": "1.2.840.113654.2.55.20424176642362765705692260452925665363__full",
+    "dicom_spacing_pos": 0.0,
+    "rave_z": 1.2440758104265404
+   }
+  ],
+  "manifest_spacing_nonpositive": [
+   {
+    "key": "1.2.840.113654.2.55.20424176642362765705692260452925665363__full",
+    "dicom_spacing_pos": 0.0,
+    "rave_z": 1.2440758104265404
+   }
+  ],
+  "manifest_vs_dicom_spacing_max_abs_full": 2.220446049250313e-16
+ },
+ "n_full_unscored": 0,
+ "P5": {
+  "n_A": 30,
+  "n_B": 40,
+  "auroc_s15": 0.8899999999999999,
+  "auroc_v1_reference": 0.9841666666666666,
+  "spearman_within_A": 0.24315906562847608,
+  "spearman_within_B": 0.12626641651031897,
+  "spearman_pooled_AB_secondary": 0.638398012485301,
+  "note": "dev; optimistic for both models; 30 vs 40 exams; descriptive only; pooled A+B is case-control (43% cancers)"
+ },
+ "P3": {
+  "all": {
+   "n": 36,
+   "s15_mean_delta": -0.022998951111111082,
+   "s15_sd_delta": 0.12804632839899902,
+   "s15_share_ge_quarter_sdB": 0.1111111111111111,
+   "v1_mean_delta": -0.37633249163627625,
+   "v1_sd_delta": 0.5960066318511963,
+   "v1_share_ge_quarter_sdB": 0.6944444444444444
+  },
+  "cancers_A": {
+   "n": 5,
+   "s15_mean_delta": -0.04596354199999997,
+   "s15_sd_delta": 0.14329395985294896,
+   "s15_share_ge_quarter_sdB": 0.2,
+   "v1_mean_delta": -0.12177388370037079,
+   "v1_sd_delta": 0.7897489070892334,
+   "v1_share_ge_quarter_sdB": 0.8
+  },
+  "non_cancers_BC": {
+   "n": 31,
+   "s15_mean_delta": -0.019294984838709648,
+   "s15_sd_delta": 0.12762711040773775,
+   "s15_share_ge_quarter_sdB": 0.0967741935483871,
+   "v1_mean_delta": -0.4173903167247772,
+   "v1_sd_delta": 0.5645577907562256,
+   "v1_share_ge_quarter_sdB": 0.6774193548387096
+  },
+  "sd_ref_B": {
+   "s15": 0.7885378364888417,
+   "v1": 0.6790763139724731
+  },
+  "sd_pooled_AB_secondary": {
+   "s15": 1.3174738369319612,
+   "v1": 1.8993369340896606
+  },
+  "note": "Sybil-1.5: every second slice minus all slices (RAVE; correct spacing both times). Sybil v1: z-fix minus main = the size of v1's z-stretch error on the same series. Different interventions; side by side, not a test. All stretched pilot series have spacing/thickness = 0.5."
+ },
+ "P6": {
+  "rule": "mean of the 3 seeds' survival logits (scripts/ensemble.py)",
+  "between_seed_sd_by_year": {
+   "y1": 0.44617608617611987,
+   "y2": 0.44617608617611987,
+   "y3": 0.44617608617611987,
+   "y4": 0.44617608617611987,
+   "y5": 0.44617608617611987,
+   "y6": 0.44626307179090596
+  },
+  "max_between_seed_sd_y1": 1.2556593890470789
+ },
+ "P4": {
+  "download_full": {
+   "n": 99,
+   "mean": 10.238080808080808,
+   "median": 9.66,
+   "p90": 14.666
+  },
+  "rave_full": {
+   "n": 99,
+   "mean": 7.139090909090909,
+   "median": 6.89,
+   "p90": 8.162
+  },
+  "rave_half": {
+   "n": 36,
+   "mean": 6.504444444444445,
+   "median": 6.345000000000001,
+   "p90": 7.23
+  },
+  "score_wall_sec_by_seed": {
+   "seed0": 401.8,
+   "seed1": 76.82,
+   "seed2": 61.04
+  },
+  "score_rc_by_seed": {
+   "seed0": 0,
+   "seed1": 0,
+   "seed2": 0
+  },
+  "score_sec_per_series_per_seed_excl_startup": 1.175721393034826,
+  "projection_hours_for_test": {
+   "n_series": 6330,
+   "gpu_hours_3_seeds": 6.201930348258707,
+   "cpu_container_hours_download_rave": 30.55486026936027
+  },
+  "note": "billed cost is taken from the ledger after collection; startup per seed = chain run time minus per-series time x 2"
+ }
+}
