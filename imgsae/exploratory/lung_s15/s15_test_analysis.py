@@ -142,19 +142,26 @@ def main():
     D = E[["series_uid", "pid", "study_yr", "thickness", "ratio", "n_zero_steps", "y1", "y6", "F1", "F6", "s1", "s6"]].merge(v1, on="series_uid", how="left", validate="one_to_one")
     D = D.merge(mk, on="series_uid", how="left", validate="one_to_one").merge(PR, on="series_uid", how="left", validate="one_to_one")
     D = D.merge(S, on="series_uid", how="left", validate="one_to_one")
-    assert D.v1_l1.notna().all() and D.half.notna().all()
+    assert D[["v1_l1", "v1_l6", "s1", "s6", "F1", "F6"]].notna().all().all() and D.half.notna().all()
     D["stretched"] = (D.ratio > 0) & (D.ratio <= 0.65)
     D["flag_geometry"] = D.flag_geometry.astype("boolean")
     le = D.thickness <= 2.5
     out = dict(n_exams=len(D), n_scored=int(D.s15_l1.notna().sum()), n_le_2p5=int(le.sum()), n_le_2p5_scored=int((le & D.s15_l1.notna()).sum()))
     # stop rule per half (A1) and what is missing
     out["coverage"] = {h: dict(n=int((le & (D.half == h)).sum()), scored=int((le & (D.half == h) & D.s15_l1.notna()).sum())) for h in ("A", "B")}
-    for h, c in out["coverage"].items():
-        assert c["scored"] >= 0.98 * c["n"], f"STOP RULE: half {h}: {c['scored']} of {c['n']} scored"
+    out["coverage_all_series"] = {h: dict(n=int((D.half == h).sum()), scored=int(((D.half == h) & D.s15_l1.notna()).sum())) for h in ("A", "B")}
+    for nm in ("coverage", "coverage_all_series"):
+        for h, c in out[nm].items():
+            assert c["scored"] >= 0.98 * c["n"], f"STOP RULE ({nm}): half {h}: {c['scored']} of {c['n']} scored"
     U = D[le & D.s15_l1.isna()]
-    out["unscored"] = dict(n=int(len(U)), y1_cancers=int(U.y1.sum()), with_prep_record=int(U.rave_z.notna().sum()), uids=U.series_uid.tolist())
+    out["unscored"] = dict(n=int(len(U)), y1_cancers=int(U.y1.sum()), n_baseline=int((U.study_yr == 0).sum()), y1_cancers_baseline=int(U[U.study_yr == 0].y1.sum()),
+                           y6_cancers_baseline=int(U[U.study_yr == 0].y6.sum()), with_prep_record=int(U.rave_z.notna().sum()), uids=U.series_uid.tolist())
     Pall = D[le]; P = Pall[Pall.s15_l1.notna()]; base = P[P.study_yr == 0]
-    out["form_on_all_vs_scored"] = dict(all=auc(Pall.dropna(subset=["y1"]).y1, Pall.dropna(subset=["y1"]).F1), scored=auc(P.dropna(subset=["y1"]).y1, P.dropna(subset=["y1"]).F1))
+    def _fa(X, y, f): X = X.dropna(subset=[y]); return auc(X[y], X[f])
+    ball = Pall[Pall.study_yr == 0]
+    out["form_on_all_vs_scored"] = dict(all_screens_y1=dict(all=_fa(Pall, "y1", "F1"), scored=_fa(P, "y1", "F1")),
+                                        baseline_y1=dict(all=_fa(ball, "y1", "F1"), scored=_fa(base, "y1", "F1")),
+                                        baseline_y6=dict(all=_fa(ball, "y6", "F6"), scored=_fa(base, "y6", "F6")))
     # E1 (sole primary), E2 and E3 (key secondaries)
     E1 = boot_diff(base, "y1", "s15_l1", "F1", rng, B_PRIMARY)
     E1["reading"] = "Sybil-1.5 better than the form" if E1["ci"][0] > 0 else ("the form better" if E1["ci"][1] < 0 else "no clear difference")
@@ -172,8 +179,10 @@ def main():
                               E3_raw=boot_diff(base, "y6", "s15_l6", "v1_l6", rng), E3_calibrated=boot_diff(base, "y6", "s15_l6", "s6", rng))
     fl = P.flag_geometry.fillna(True).astype(bool); Pn = P[~fl]; bn = Pn[Pn.study_yr == 0]
     out["flags"] = dict(n_flagged=int(fl.sum()), n_flagged_all_incl_unscored=int(Pall.flag_geometry.fillna(True).astype(bool).sum()),
-                        n_dup_positions=int((Pall.n_zero_steps > 0).sum()), flagged_with_dup=int((fl & (P.n_zero_steps > 0)).sum()),
-                        n_instance_not_monotonic=int((P.instance_monotonic == False).sum()), flagged_uids=P.loc[fl, "series_uid"].tolist(),  # noqa: E712
+                        n_dup_positions_all=int((Pall.n_zero_steps > 0).sum()), n_dup_positions_scored=int((P.n_zero_steps > 0).sum()),
+                        flagged_with_dup_scored=int((fl & (P.n_zero_steps > 0)).sum()),
+                        n_instance_not_monotonic_all=int((Pall.instance_monotonic == False).sum()), n_instance_not_monotonic_scored=int((P.instance_monotonic == False).sum()),  # noqa: E712
+                        flagged_uids=P.loc[fl, "series_uid"].tolist(),
                         sensitivity_without_flagged=dict(E1=boot_diff(bn, "y1", "s15_l1", "F1", rng), E2=boot_diff(Pn, "y1", "s15_l1", "F1", rng),
                                                          E3=boot_diff(bn, "y6", "s15_l6", "F6", rng)))
     Tall = D[D.thickness > 2.5]; T = Tall[Tall.s15_l1.notna()]; T1 = T.dropna(subset=["y1"]); T6 = T[(T.study_yr == 0)].dropna(subset=["y6"])
@@ -184,8 +193,9 @@ def main():
     out["h7_analogue"] = dict(s15_all=h7(P, "s15_l1", rng, sd_ref=sd15), v1_all_same_pairs=h7(P, "v1_l1", rng, sd_ref=sdv1),
                               s15_non_ge=h7(P, "s15_l1", rng, True, sd_ref=sd15), v1_non_ge_same_pairs=h7(P, "v1_l1", rng, True, sd_ref=sdv1),
                               note="<= 2.5 mm; stretched = 0 < spacing/thickness <= 0.65 for both models (the frozen test H7 counted ratio 0 as stretched, b = +0.311)")
-    out["six_year"] = dict(max_ens_abs_y6_minus_y1=float(P.s15_ens_abs_y6_minus_y1.max()), max_seed_abs_y6_minus_y1=float(P.s15_seedmax_abs_y6_minus_y1.max()),
-                           mean_between_seed_sd_l1=float(P.s15_seed_sd_l1.mean()))
+    Sc = D[D.s15_l1.notna()]                                # all scored exams (any thickness), plan 3.6
+    out["six_year"] = dict(n=int(len(Sc)), max_ens_abs_y6_minus_y1=float(Sc.s15_ens_abs_y6_minus_y1.max()), max_seed_abs_y6_minus_y1=float(Sc.s15_seedmax_abs_y6_minus_y1.max()),
+                           mean_between_seed_sd_l1=float(Sc.s15_seed_sd_l1.mean()))
     (RES / "test").mkdir(parents=True, exist_ok=True)
     D.to_csv(RES / "test" / "test_scores.csv", index=False, lineterminator="\n")
     (RES / "test" / "test_summary.json").write_text(json.dumps(out, indent=1, default=str)); print(json.dumps(out, indent=1, default=str)[:6000])

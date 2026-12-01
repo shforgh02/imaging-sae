@@ -364,10 +364,27 @@ def _hf_fetch():
 
 
 # ----------------------------------------------------------------------------------------------------------------- functions
-@app.function(gpu="L4", cpu=4, memory=32 * 1024, timeout=40 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
-def smoke():
-    """P1 (the authors' own check) + the whole chain on the first 2 'full' rows (with the independent HU check)."""
+def _test_cmd(s, dst, csv, run_root, backbone_rev, port, tokens, mods):
+    """the test-scoring command: hooked wrapper (logits = the authors' command), offline, private module cache (review B)."""
     import os
+    shm = os.statvfs("/dev/shm"); low_shm = shm.f_frsize * shm.f_blocks / 2 ** 30 < 3
+    return ["env", f"HOOK_OUT={dst}", "HOOK_NMAP=0", f"HOOK_TOKENS={tokens}", "HF_HUB_OFFLINE=1", f"HF_MODULES_CACHE={mods}",
+            "torchrun", "--nproc_per_node=1", f"--master_port={port}", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
+            "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
+            "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv,
+            "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev] + (["dataloader.num_workers", "0"] if low_shm else [])
+
+
+SMOKE_TIMEOUT_MIN = 50
+
+
+@app.function(gpu="L4", cpu=4, memory=32 * 1024, timeout=SMOKE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def smoke(list_name: str = "pilot"):
+    """P1 (the authors' own check) + the whole chain on the first 2 'full' rows of `list_name` (with the independent HU check); for a
+    test list also the exact test path once (hooked wrapper offline, private module cache, tokens) compared with the authors' logits."""
+    import os
+    import shutil
+    import numpy as np
     t_start = time.time(); os.makedirs("/vol/run_info", exist_ok=True)
     out = dict(versions=_versions(), t0=time.strftime("%Y-%m-%dT%H:%M:%S"))
     out["hf"] = _hf_fetch(); rev = out["hf"]["revisions"][HF_BACKBONE]
@@ -380,8 +397,8 @@ def smoke():
     if not out["P1"]["pass_"]:
         out["STOPPED"] = "P1 failed"; out["container_min"] = round((time.time() - t_start) / 60, 4)
         _wjson(out, "/vol/run_info/smoke.json"); vol.commit(); return out
-    # chain: first 2 'full' rows of the pilot list
-    R = _rows(); first = R[R.variant == "full"].series_uid.drop_duplicates().iloc[:2].tolist()
+    # chain: first 2 'full' rows of the list of this account
+    R = _rows(list_name); first = R[R.variant == "full"].series_uid.drop_duplicates().iloc[:2].tolist()
     chain = []
     for uid in first: chain += _prep_one(R[(R.series_uid == uid) & (R.variant == "full")], keep_dicom_for_check=True)
     keys = [c["key"] for c in chain if "error" not in c]
@@ -392,6 +409,37 @@ def smoke():
         _score_csv(keys, "/tmp/smoke.csv"); s0 = _score_seed("seed0", "/tmp/smoke.csv", "smoke_chain", rev)
         surv = _read_survival("/vol/score/smoke_chain/seed0/test.csv") if s0["ok"] else {}
         out["chain"] = dict(prep=chain, score=s0, survival=surv, finite=bool(surv) and all(math.isfinite(x) for s in surv.values() for x in s))
+        if list_name != "pilot":                           # the exact test path once, before any paid test chunk
+            tp = dict(ok=False)
+            if s0["ok"] and set(surv) == set(keys):
+                with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+                dst, tok, rr = f"/vol/hooked/smoke_{list_name}/seed0", "/tmp/tokens_smoke", "/tmp/trun_smoke"
+                for d in (dst, tok, rr): shutil.rmtree(d, ignore_errors=True)
+                os.makedirs(dst); os.makedirs(tok)
+                r = _sh(_test_cmd("seed0", dst, "/tmp/smoke.csv", rr, rev, 29590, tok, "/tmp/hf_modules_smoke"), cwd="/opt/pf", timeout=SEED_TIMEOUT_S)
+                tp.update(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:])
+                src = f"{rr}/seed0/checkpoints/3/test.csv"
+                if os.path.exists(src):
+                    sh = _read_survival(src); tp["keys_match"] = bool(set(sh) == set(keys))
+                    if tp["keys_match"]:
+                        tp["max_abs_diff_vs_authors"] = float(np.abs(np.array([surv[k] for k in keys], float) - np.array([sh[k] for k in keys], float)).max())
+                tk = {}
+                for k in keys:
+                    p = f"{tok}/{k}.npz"
+                    if os.path.exists(p):
+                        with np.load(p) as z: tk[k] = {n: list(z[n].shape) for n in z.files} | dict(finite=bool(all(np.isfinite(z[n]).all() for n in ("fine", "mid", "coarse"))))
+                tp["tokens"] = tk
+                if os.path.exists(f"{dst}/hooked.npz"):
+                    with np.load(f"{dst}/hooked.npz") as z:
+                        tp["hidden"] = dict(acc_match=bool(sorted(z["acc"].tolist()) == sorted(keys)), shape=list(z["hidden"].shape),
+                                            finite=bool(np.isfinite(z["hidden"]).all() and np.isfinite(z["bb_pooled"]).all()))
+                want = dict(fine=[512, 384], fine_pos=[512, 3], mid=[1024, 384], coarse=[16, 384])
+                tp["tokens_ok"] = bool(len(tk) == len(keys) and all(all(t.get(n) == v for n, v in want.items()) and t["finite"] for t in tk.values()))
+                hd = tp.get("hidden", {})
+                tp["ok"] = bool(tp.get("keys_match") and tp.get("max_abs_diff_vs_authors", 1.0) <= 1e-4 and tp["tokens_ok"]
+                                and hd.get("acc_match") and hd.get("finite") and hd.get("shape") == [len(keys), 1152])
+            out["test_path"] = tp
+            if not tp["ok"]: out["STOPPED"] = "test path check failed"
     out["container_min"] = round((time.time() - t_start) / 60, 4)
     _wjson(out, "/vol/run_info/smoke.json"); vol.commit()
     return out
@@ -435,7 +483,7 @@ def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     precs = []
     for k in keys:
         with open(f"/vol/rve/{k}/prep.json") as f: precs.append(json.load(f))
-    os.makedirs(f"/vol/hooked/{list_name}", exist_ok=True); _wjson(precs, f"/vol/hooked/{list_name}/prep_c{chunk}.json")
+    os.makedirs(f"/vol/hooked/{list_name}", exist_ok=True); _wjson(precs, f"/vol/hooked/{list_name}/prep_c{chunk}.json"); vol.commit()
     for i_s, s in enumerate(SEEDS):
         left = TEST_TIMEOUT_MIN * 60 - (time.time() - t0) - 240
         if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
@@ -444,33 +492,30 @@ def score_test(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
             with open(f"{dst}/done.json") as f: dj = json.load(f)
             if dj.get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
         shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); run_root = f"/tmp/trun_{chunk}"; shutil.rmtree(f"{run_root}/{s}", ignore_errors=True)
-        cmd = ["env", f"HOOK_OUT={dst}", "HOOK_NMAP=0", f"HOOK_TOKENS={'/tmp/tokens' if s == 'seed0' else ''}",
-               "HF_HUB_OFFLINE=1", f"HF_MODULES_CACHE=/tmp/hf_modules_{chunk}",   # review B: no shared-cache writes from parallel containers
-               "torchrun", "--nproc_per_node=1", f"--master_port={29600 + chunk * 10 + i_s}", "/root/s15_hooked_eval.py", "configs/csv_dataset.yaml",
-               "--resume", f"/vol/hf/sybil15/{s}/epoch=2.ckpt", "--evaluate", "--opts",
-               "experiment.name", s, "engine.max_epochs", "3", "dataset.shared_dataset_kwargs.csv_path", csv,
-               "main.checkpoints_dir", run_root, "model.kwargs.backbone_kwargs.model_revision", backbone_rev]
-        shm = os.statvfs("/dev/shm")
-        if shm.f_frsize * shm.f_blocks / 2 ** 30 < 3: cmd += ["dataloader.num_workers", "0"]
+        cmd = _test_cmd(s, dst, csv, run_root, backbone_rev, 29600 + chunk * 10 + i_s, "/tmp/tokens" if s == "seed0" else "", f"/tmp/hf_modules_{chunk}")
         r = _sh(cmd, cwd="/opt/pf", timeout=int(min(TEST_SEED_TIMEOUT_S, left)))
         src = f"{run_root}/{s}/checkpoints/3/test.csv"; rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:])
         if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
         try:
             sv = _read_survival(f"{dst}/test.csv")
             arr = np.array([sv[k] for k in keys if k in sv], dtype=float)
-            rec.update(n_rows=len(sv), all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()))
+            rec.update(n_rows=len(sv), all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()), shape_ok=bool(arr.shape == (len(keys), 6)))
         except Exception as e:
             rec["parse_error"] = repr(e)[-500:]
         if os.path.exists(f"{dst}/hooked.npz"):
-            with np.load(f"{dst}/hooked.npz") as z: rec["hidden_rows"] = int(len(z["acc"])); rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all())
-        rec["ok"] = bool(rec.get("all_keys") and rec.get("finite") and rec.get("hidden_rows") == len(keys) and rec.get("hidden_finite"))
+            with np.load(f"{dst}/hooked.npz") as z:
+                rec["hidden_rows"] = int(len(z["acc"])); rec["acc_match"] = bool(sorted(z["acc"].tolist()) == sorted(keys))
+                rec["hidden_finite"] = bool(np.isfinite(z["hidden"]).all() and np.isfinite(z["bb_pooled"]).all())
+        if s == "seed0": rec["tokens_present"] = bool(all(os.path.exists(f"/tmp/tokens/{k}.npz") for k in keys))
+        rec["ok"] = bool(rec.get("all_keys") and rec.get("finite") and rec.get("shape_ok") and rec.get("hidden_rows") == len(keys) and rec.get("acc_match")
+                         and rec.get("hidden_finite") and (s != "seed0" or rec.get("tokens_present")))
         if s == "seed0" and rec["ok"]:                     # tokens were written to /tmp; copy the finished files to the volume
             for fn in os.listdir("/tmp/tokens"): shutil.copy2(f"/tmp/tokens/{fn}", f"/vol/tokens/{fn}")
             rec["tokens_copied"] = len(os.listdir("/tmp/tokens"))
         if rec["ok"]: _wjson(dict(n=len(keys), sec=r["sec"], keys=keys), f"{dst}/done.json")
         vol.commit(); out["seeds"][s] = rec
         if not rec["ok"]: break
-    out["n_token_files"] = len(os.listdir("/vol/tokens")); out["container_min"] = round((time.time() - t0) / 60, 4)
+    out["n_token_files_chunk"] = int(sum(os.path.exists(f"/vol/tokens/{k}.npz") for k in keys)); out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
 
 @app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
@@ -508,21 +553,35 @@ import train as T                                   # the authors' script; impor
 from pillar.engines.classifier import Classifier
 OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); TOK = os.environ.get("HOOK_TOKENS", ""); os.makedirs(OUT, exist_ok=True)
 import hashlib
+_CHECKED = []
+# layout MEASURED on both saved pilot maps (1 Dec, exact equality): channels 0-383 = finest scale on a 32x32x32 grid stored twice along
+# the last axis; 384-767 = middle scale on 16x8x8 (blocks 2x4x8); 768-1151 = coarsest on 4x2x2 (blocks 8x16x32). (name, first channel, block)
+_LAYOUT = (("fine", 0, (1, 1, 2)), ("mid", 384, (2, 4, 8)), ("coarse", 768, (8, 16, 32)))
+def _rep(x, k): return x.repeat_interleave(k[0], 1).repeat_interleave(k[1], 2).repeat_interleave(k[2], 3)
 def _tokens(activ, key):
-    """TEST_PLAN.md section 4: activ = (1152, 32, 32, 64) = 3 Atlas scales x 384 on one grid (finest first; coarser scales are nearest-
-    upsampled copies). 512 finest tokens at positions seeded by the series UID (no outcome), all 1,024 middle and 16 coarsest tokens."""
+    """TEST_PLAN.md section 4 + A1: activ = (1152, 32, 32, 64) = 3 Atlas scales x 384, nearest-upsampled to one grid. Saved: 512 finest
+    tokens at positions seeded by the series UID (no outcome) on the 32x32x32 finest grid, all 1,024 middle and all 16 coarsest tokens."""
     assert tuple(activ.shape) == (1152, 32, 32, 64), f"unexpected activ shape {tuple(activ.shape)}"   # as measured in run 062
-    g = activ.shape[1:]; n = g[0] * g[1] * g[2]; uid = key.split("__", 1)[0]
+    sc = {}
+    for name, c0, k in _LAYOUT:
+        full = activ[c0:c0 + 384]; sc[name] = full[:, ::k[0], ::k[1], ::k[2]]
+        if not _CHECKED:                                   # once per process: the layout must hold exactly, else stop
+            assert torch.equal(_rep(sc[name], k), full), f"{name}: not exact {k} copies: token layout assumption wrong"
+    if not _CHECKED:
+        f = sc["fine"]
+        for kk in ((2, 1, 1), (1, 2, 1), (1, 1, 2)):
+            assert not torch.equal(_rep(f[:, ::kk[0], ::kk[1], ::kk[2]], kk), f), "finest scale upsampled further: layout assumption wrong"
+        _CHECKED.append(True)
+    g = tuple(sc["fine"].shape[1:]); n = g[0] * g[1] * g[2]; uid = key.split("__", 1)[0]
     rng = np.random.default_rng(int(hashlib.md5(uid.encode()).hexdigest()[:8], 16))           # seeded by the series UID (plan)
     idx = np.sort(rng.choice(n, 512, replace=False))
-    fine = activ[:384].reshape(384, -1)[:, torch.as_tensor(idx, device=activ.device)].T
-    mid = activ[384:768, ::4, ::4, ::4].reshape(384, -1).T
-    coarse = activ[768:1152, ::16, ::16, ::16].reshape(384, -1).T
+    fine = sc["fine"].reshape(384, -1)[:, torch.as_tensor(idx, device=activ.device)].T
+    mid = sc["mid"].reshape(384, -1).T; coarse = sc["coarse"].reshape(384, -1).T
     def h(x):                                              # fp16 unless a value would overflow (then fp32)
-        x = x.detach().float().cpu(); y = x.to(torch.float16)
+        x = x.detach().float().cpu(); assert torch.isfinite(x).all(), "non-finite token values"; y = x.to(torch.float16)
         return (y if torch.isfinite(y).all() else x).numpy()
-    np.savez(f"{TOK}/{key}.npz", fine=h(fine), fine_pos=np.stack(np.unravel_index(idx, g), 1).astype(np.int16),
-             mid=h(mid), coarse=h(coarse), grid=np.array(g, np.int16))
+    np.savez(f"{TOK}/{key}.npz", fine=h(fine), fine_pos=np.stack(np.unravel_index(idx, g), 1).astype(np.int16), mid=h(mid), coarse=h(coarse),
+             grid_fine=np.array(g, np.int16), grid_mid=np.array(sc["mid"].shape[1:], np.int16), grid_coarse=np.array(sc["coarse"].shape[1:], np.int16))
 CUR, SHAPES, REC = {}, {}, dict(acc=[], hidden=[], bb_pooled=[], shapes=None, n_maps=0)
 
 def _desc(o):
@@ -702,12 +761,12 @@ def diag():
 
 
 @app.function(cpu=1, memory=2048, timeout=10 * 60, retries=0, volumes={"/vol": vol})
-def count():
+def count(list_name: str = "pilot"):
     import os
-    t0 = time.time(); vol.reload()
-    done = [k for k in os.listdir("/vol/rve") if os.path.exists(f"/vol/rve/{k}/prep.json")] if os.path.isdir("/vol/rve") else []
-    errs = os.listdir("/vol/errors") if os.path.isdir("/vol/errors") else []
-    return dict(n_done=len(done), n_errors=len(errs), errors=errs[:50], container_min=round((time.time() - t0) / 60, 4))
+    t0 = time.time(); vol.reload(); R = _rows(list_name); want = sorted(set(R.series_uid + "__" + R.variant))
+    done = [k for k in want if os.path.exists(f"/vol/rve/{k}/prep.json")]
+    errs = [k for k in want if os.path.exists(f"/vol/errors/{k}.json")]
+    return dict(list=list_name, n_want=len(want), n_done=len(done), n_errors=len(errs), errors=errs, container_min=round((time.time() - t0) / 60, 4))
 
 
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
@@ -720,7 +779,7 @@ def _check_gz(list_name):
 
 
 @app.local_entrypoint()
-def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone_rev: str = "", list_name: str = "pilot",
+def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone_rev: str = "", list_name: str = "pilot",
          threads: int = 1, nchunk: int = 4):
     """pilot steps (smoke, prep, score, hooked, diag, count) as before; test lists (TEST_PLAN.md): --list-name test_A on armanfo,
     test_B on forghanishayan, booked to task sybil15_test: smoke, prep (--nshard <= 8 --threads 3), score_test (--nchunk <= 4)."""
@@ -731,11 +790,12 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
     task = LISTS[list_name][2]
     for ln in LISTS: print(f"{ln} list sha256 (LF bytes):", _check_gz(ln))
     def need_rev():
-        if len(backbone_rev) != 40: raise SystemExit("REFUSED: give --backbone-rev (the 40-character revision recorded by the smoke)")
+        if backbone_rev != HF_PINNED[HF_BACKBONE]: raise SystemExit(f"REFUSED: --backbone-rev must be the pinned {HF_PINNED[HF_BACKBONE]}")
+    if step in ("score", "hooked", "diag") and list_name != "pilot": raise SystemExit(f"REFUSED: step {step} is for the pilot list only")
     if step == "smoke":
-        LN.launch(smoke, task, APP, f"s15_smoke_{list_name}", 40, "L4", 4, 32, result_name=f"s15_smoke_{list_name}", profile=profile)
-    elif step == "prep":
-        assert 1 <= nshard <= 8 and limit_min <= 40 and 1 <= threads <= 3
+        LN.launch(smoke, task, APP, f"s15_smoke_{list_name}", SMOKE_TIMEOUT_MIN, "L4", 4, 32, args=(list_name,), result_name=f"s15_smoke_{list_name}", profile=profile)
+    elif step == "prep":   # pilot: one series took <= 36 s; the soft stop at <= 35 min leaves >= 10 min before the 45-min limit
+        assert 1 <= nshard <= 8 and 0 < limit_min <= 35 and 1 <= threads <= 3
         LN.launch_many(prep, [(s, nshard, limit_min, list_name, threads) for s in range(nshard)], task, APP, f"s15_prep_{list_name}", 45, None, 4, 16,
                        result_name=f"s15_prep_{list_name}", profile=profile)
     elif step == "score_test":
@@ -749,6 +809,6 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 40.0, backbone
     elif step == "diag":
         LN.launch(diag, task, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
     elif step == "count":
-        LN.launch(count, task, APP, f"s15_count_{list_name}", 10, None, 1, 2, result_name=f"s15_count_{list_name}", profile=profile)
+        LN.launch(count, task, APP, f"s15_count_{list_name}", 10, None, 1, 2, args=(list_name,), result_name=f"s15_count_{list_name}", profile=profile)
     else:
         raise SystemExit(f"unknown step {step}")
