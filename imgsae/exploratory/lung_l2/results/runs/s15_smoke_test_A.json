@@ -1,0 +1,361 @@
+{
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cxx11abi": true,
+  "flash_attn": "2.8.3",
+  "gpu": "NVIDIA L4",
+  "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "libx265_10bit": true,
+  "pf_commit": "47506d5267cb448867fe415d416910ce6aad9422",
+  "rave_commit": "20adeb873021c864e9410fae8898b0c8da309769"
+ },
+ "t0": "2026-12-01T20:40:58",
+ "hf": {
+  "revisions": {
+   "YalaLab/Pillar0-Sybil-1.5": "8822380c58ce4d111486bce319a9ff226fd80537",
+   "YalaLab/Pillar0-ChestCT": "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+  },
+  "ckpt_sha256": {
+   "seed0": "fe0b35a4f7a46d21ecc4b4f86163451fc5f8bec23b5f19ea2e2c9e93ac5aca0c",
+   "seed1": "0bcf06f3a181d487dc3891319065f657f99578dde33db55b556da534a182c26c",
+   "seed2": "f9f32fb517c0b00f36b25256f988a973dbb470e0a17dc3d2a620a08c0295af1e"
+  },
+  "ckpt_md5": {
+   "seed0": "9de5c2c1146d17cae66117aed5a873bc",
+   "seed1": "0969a9b7870ad8518b6134c39416e836",
+   "seed2": "1c65ba2d2f4ead32a151b4155ad07e3d"
+  },
+  "seed0_md5_matches_issue3": true,
+  "example_sha256": {
+   "/vol/hf/sybil15/rve-example/volume.mp4": "4b6287495ff393ced0a8153941176457bfcdab33c904dc63cfd4cf447b548d82",
+   "/opt/pf/examples/rve_example/volume.mp4": "4b6287495ff393ced0a8153941176457bfcdab33c904dc63cfd4cf447b548d82"
+  }
+ },
+ "P1": {
+  "run": {
+   "seed": "seed0",
+   "ok": true,
+   "rc": 0,
+   "sec": 26.32,
+   "found": {
+    "test.csv": true,
+    "test.pth": true
+   },
+   "n_rows": 1,
+   "n_expected": 1,
+   "shm_gib": 377.34,
+   "err_tail": "/usr/local/lib/python3.10/site-packages/wandb/apis/public.py:3080: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import parse_version\n/usr/local/lib/python3.10/site-packages/kornia/feature/lightglue.py:44: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.\n  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1201 20:41:56.521596097 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/1 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:03<00:00,  3.42s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:03<00:00,  3.46s/it]\n/usr/local/lib/python3.10/site-packages/torchmetrics/utilities/prints.py:36: UserWarning: No positive samples in targets, true positive value should be meaningless. Returning zero tensor in true positive score\n  warnings.warn(*args, **kwargs)\n/usr/local/lib/python3.10/site-packages/torchmetrics/utilities/prints.py:36: UserWarning: No negative samples in targets, false positive value should be meaningless. Returning zero tensor in false positive score\n  warnings.warn(*args, **kwargs)\n",
+   "out_tail": "==============\n2026-12-01 20:42:02,072 - Using default censoring for NLST distribution\n2026-12-01 20:42:03,845 - Saving test outputs to /tmp/run_p1_example/seed0/checkpoints/3/test.pth\n2026-12-01 20:42:03,942 - test_1_year_auc: 0.0000\n2026-12-01 20:42:03,942 - test_1_year_apscore: nan\n2026-12-01 20:42:03,942 - test_1_year_prauc: nan\n2026-12-01 20:42:03,942 - test_2_year_auc: 0.0000\n2026-12-01 20:42:03,942 - test_2_year_apscore: nan\n2026-12-01 20:42:03,942 - test_2_year_prauc: nan\n2026-12-01 20:42:03,943 - test_3_year_auc: 0.0000\n2026-12-01 20:42:03,943 - test_3_year_apscore: nan\n2026-12-01 20:42:03,943 - test_3_year_prauc: nan\n2026-12-01 20:42:03,943 - test_4_year_auc: 0.0000\n2026-12-01 20:42:03,943 - test_4_year_apscore: 1.0000\n2026-12-01 20:42:03,943 - test_4_year_prauc: 1.0000\n2026-12-01 20:42:03,943 - test_5_year_auc: 0.0000\n2026-12-01 20:42:03,943 - test_5_year_apscore: 1.0000\n2026-12-01 20:42:03,943 - test_5_year_prauc: 1.0000\n2026-12-01 20:42:03,943 - test_6_year_auc: 0.0000\n2026-12-01 20:42:03,943 - test_6_year_apscore: 1.0000\n2026-12-01 20:42:03,943 - test_6_year_prauc: 1.0000\n2026-12-01 20:42:03,943 - test_c_index: -1.0000\n2026-12-01 20:42:03,943 - test_loss: 0.6579\n2026-12-01 20:42:03,944 - Test time: 3.57s\n2026-12-01 20:42:03,944 - \n================================================================================\n2026-12-01 20:42:03,944 - Training completed!\n2026-12-01 20:42:03,944 - \n================================================================================\n",
+   "cmd": [
+    "torchrun",
+    "--nproc_per_node=1",
+    "--master_port=29531",
+    "scripts/train.py",
+    "configs/csv_dataset.yaml",
+    "--resume",
+    "/vol/hf/sybil15/seed0/epoch=2.ckpt",
+    "--evaluate",
+    "--opts",
+    "experiment.name",
+    "seed0",
+    "engine.max_epochs",
+    "3",
+    "dataset.shared_dataset_kwargs.csv_path",
+    "examples/nlst.csv",
+    "main.checkpoints_dir",
+    "/tmp/run_p1_example",
+    "model.kwargs.backbone_kwargs.model_revision",
+    "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+   ]
+  },
+  "survival": [
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875,
+   -2.21875
+  ],
+  "accessions": [
+   "example"
+  ],
+  "reference": -2.21875,
+  "tolerance": 0.04,
+  "readme_value_old_checkpoint": -1.546875,
+  "pass_": true
+ },
+ "chain": {
+  "prep": [
+   {
+    "key": "1.2.840.113654.2.55.100158966277896085680764006469152376376__full",
+    "series_uid": "1.2.840.113654.2.55.100158966277896085680764006469152376376",
+    "variant": "full",
+    "n_files_series": 112,
+    "n_files_used": 112,
+    "dicom_spacing_pos": 2.5,
+    "dicom_spacing_min": 2.5,
+    "dicom_spacing_max": 2.5000080000000082,
+    "dicom_thickness": 2.5,
+    "instance_monotonic": true,
+    "manifest_true_spacing": 2.5,
+    "rave_original_spacing": [
+     0.707031,
+     0.707031,
+     2.500000072072072
+    ],
+    "rave_original_shape": [
+     112,
+     512,
+     512
+    ],
+    "rave_final_shape": [
+     224,
+     256,
+     256
+    ],
+    "rave_export": {
+     "format": "video",
+     "encoder": "libx265",
+     "codec": "LIBX265",
+     "bit_depth": 10,
+     "crf": 6,
+     "gop_size": 128,
+     "archived": false,
+     "hu_mapping": {
+      "min": -1024,
+      "max": 3071,
+      "output_range": [
+       0,
+       1023
+      ]
+     },
+     "exporter_version": "1.1",
+     "hardware_accelerated": false
+    },
+    "independent_check": {
+     "equal_shape": true,
+     "shape": [
+      224,
+      256,
+      256
+     ],
+     "mean_abs_hu": 333.96160888671875,
+     "p99_abs_hu": 1134.0,
+     "max_abs_hu": 3640.0,
+     "mean_abs_hu_zflipped": 163.4491424560547,
+     "dec_min": -823.0,
+     "dec_max": 2690.0,
+     "sitk_spacing": [
+      0.707031,
+      0.707031,
+      2.500000072072072
+     ]
+    },
+    "sec_download": 14.32,
+    "sec_rave": 6.87,
+    "out_dir": "/vol/rve/1.2.840.113654.2.55.100158966277896085680764006469152376376__full/out"
+   },
+   {
+    "key": "1.2.840.113654.2.55.100198900986247719183373117648073758021__full",
+    "series_uid": "1.2.840.113654.2.55.100198900986247719183373117648073758021",
+    "variant": "full",
+    "n_files_series": 145,
+    "n_files_used": 145,
+    "dicom_spacing_pos": 2.0,
+    "dicom_spacing_min": 2.0,
+    "dicom_spacing_max": 2.0,
+    "dicom_thickness": 3.2,
+    "instance_monotonic": true,
+    "manifest_true_spacing": 2.0,
+    "rave_original_spacing": [
+     0.619140625,
+     0.619140625,
+     2.0
+    ],
+    "rave_original_shape": [
+     145,
+     512,
+     512
+    ],
+    "rave_final_shape": [
+     232,
+     256,
+     256
+    ],
+    "rave_export": {
+     "format": "video",
+     "encoder": "libx265",
+     "codec": "LIBX265",
+     "bit_depth": 10,
+     "crf": 6,
+     "gop_size": 128,
+     "archived": false,
+     "hu_mapping": {
+      "min": -1024,
+      "max": 3071,
+      "output_range": [
+       0,
+       1023
+      ]
+     },
+     "exporter_version": "1.1",
+     "hardware_accelerated": false
+    },
+    "independent_check": {
+     "equal_shape": true,
+     "shape": [
+      232,
+      256,
+      256
+     ],
+     "mean_abs_hu": 385.5465087890625,
+     "p99_abs_hu": 1187.0,
+     "max_abs_hu": 2410.0,
+     "mean_abs_hu_zflipped": 181.29092407226562,
+     "dec_min": -819.0,
+     "dec_max": 1918.0,
+     "sitk_spacing": [
+      0.619140625,
+      0.619140625,
+      2.0
+     ]
+    },
+    "sec_download": 16.58,
+    "sec_rave": 7.19,
+    "out_dir": "/vol/rve/1.2.840.113654.2.55.100198900986247719183373117648073758021__full/out"
+   }
+  ],
+  "score": {
+   "seed": "seed0",
+   "ok": true,
+   "rc": 0,
+   "sec": 20.45,
+   "found": {
+    "test.csv": true,
+    "test.pth": true
+   },
+   "n_rows": 2,
+   "n_expected": 2,
+   "shm_gib": 377.34,
+   "err_tail": "/usr/local/lib/python3.10/site-packages/wandb/apis/public.py:3080: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import parse_version\n/usr/local/lib/python3.10/site-packages/kornia/feature/lightglue.py:44: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.\n  @torch.cuda.amp.custom_fwd(cast_inputs=torch.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1201 20:43:18.868600949 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/2 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:02<00:02,  2.43s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.18s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.39s/it]\n",
+   "out_tail": "6-12-01 20:43:22,940 - Using default censoring for NLST distribution\n2026-12-01 20:43:24,360 - Saving test outputs to /tmp/run_smoke_chain/seed0/checkpoints/3/test.pth\n2026-12-01 20:43:24,412 - test_1_year_auc: 1.0000\n2026-12-01 20:43:24,412 - test_1_year_apscore: 1.0000\n2026-12-01 20:43:24,412 - test_1_year_prauc: 1.0000\n2026-12-01 20:43:24,412 - test_2_year_auc: 1.0000\n2026-12-01 20:43:24,412 - test_2_year_apscore: 1.0000\n2026-12-01 20:43:24,412 - test_2_year_prauc: 1.0000\n2026-12-01 20:43:24,412 - test_3_year_auc: 1.0000\n2026-12-01 20:43:24,412 - test_3_year_apscore: 1.0000\n2026-12-01 20:43:24,413 - test_3_year_prauc: 1.0000\n2026-12-01 20:43:24,413 - test_4_year_auc: 1.0000\n2026-12-01 20:43:24,413 - test_4_year_apscore: 1.0000\n2026-12-01 20:43:24,413 - test_4_year_prauc: 1.0000\n2026-12-01 20:43:24,413 - test_5_year_auc: 1.0000\n2026-12-01 20:43:24,413 - test_5_year_apscore: 1.0000\n2026-12-01 20:43:24,413 - test_5_year_prauc: 1.0000\n2026-12-01 20:43:24,413 - test_6_year_auc: 1.0000\n2026-12-01 20:43:24,413 - test_6_year_apscore: 1.0000\n2026-12-01 20:43:24,413 - test_6_year_prauc: 1.0000\n2026-12-01 20:43:24,413 - test_c_index: 1.0000\n2026-12-01 20:43:24,413 - test_loss: 1.1192\n2026-12-01 20:43:24,413 - Test time: 2.85s\n2026-12-01 20:43:24,413 - \n================================================================================\n2026-12-01 20:43:24,414 - Training completed!\n2026-12-01 20:43:24,414 - \n================================================================================\n",
+   "cmd": [
+    "torchrun",
+    "--nproc_per_node=1",
+    "--master_port=29531",
+    "scripts/train.py",
+    "configs/csv_dataset.yaml",
+    "--resume",
+    "/vol/hf/sybil15/seed0/epoch=2.ckpt",
+    "--evaluate",
+    "--opts",
+    "experiment.name",
+    "seed0",
+    "engine.max_epochs",
+    "3",
+    "dataset.shared_dataset_kwargs.csv_path",
+    "/tmp/smoke.csv",
+    "main.checkpoints_dir",
+    "/tmp/run_smoke_chain",
+    "model.kwargs.backbone_kwargs.model_revision",
+    "b9dfd833a947744382d4f1bd73b5dd72fcb58b34"
+   ]
+  },
+  "survival": {
+   "1.2.840.113654.2.55.100158966277896085680764006469152376376__full": [
+    -3.140625,
+    -3.140625,
+    -3.140625,
+    -3.140625,
+    -3.140625,
+    -3.140625
+   ],
+   "1.2.840.113654.2.55.100198900986247719183373117648073758021__full": [
+    -2.078125,
+    -2.078125,
+    -2.078125,
+    -2.078125,
+    -2.078125,
+    -2.078125
+   ]
+  },
+  "finite": true
+ },
+ "test_path": {
+  "ok": true,
+  "rc": 0,
+  "sec": 20.34,
+  "err_tail": "h.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1201 20:43:40.588486942 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/2 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:02<00:02,  2.57s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.25s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.48s/it]\n",
+  "keys_match": true,
+  "max_abs_diff_vs_authors": 0.0,
+  "tokens": {
+   "1.2.840.113654.2.55.100158966277896085680764006469152376376__full": {
+    "fine": [
+     512,
+     384
+    ],
+    "fine_pos": [
+     512,
+     3
+    ],
+    "mid": [
+     1024,
+     384
+    ],
+    "coarse": [
+     16,
+     384
+    ],
+    "grid_fine": [
+     3
+    ],
+    "grid_mid": [
+     3
+    ],
+    "grid_coarse": [
+     3
+    ],
+    "finite": true
+   },
+   "1.2.840.113654.2.55.100198900986247719183373117648073758021__full": {
+    "fine": [
+     512,
+     384
+    ],
+    "fine_pos": [
+     512,
+     3
+    ],
+    "mid": [
+     1024,
+     384
+    ],
+    "coarse": [
+     16,
+     384
+    ],
+    "grid_fine": [
+     3
+    ],
+    "grid_mid": [
+     3
+    ],
+    "grid_coarse": [
+     3
+    ],
+    "finite": true
+   }
+  },
+  "hidden": {
+   "acc_match": true,
+   "shape": [
+    2,
+    1152
+   ],
+   "finite": true
+  },
+  "tokens_ok": true
+ },
+ "container_min": 2.9218
+}
