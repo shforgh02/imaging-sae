@@ -100,3 +100,6 @@
 **Realistic ceiling:** now + O2 → *Radiology: AI* / *European Radiology*. + Sybil-1.5 + a radiologist co-author + the developers' answer → *npj Digital Medicine* / *Radiology* (competitive). + partner results with ≥ 330 cancers → *The Lancet Digital Health* / *Radiology*.
 
 **Dropped:** a paid flip-rate subset; the SAE on the spatial map; LNDb and LUNA25 for outcomes; US data.
+
+**Note (added 1 Dec, later):** the editor chat's second-round reply (to my checks and Reviewer 2's views) failed twice in AI Studio ('Model isn't available right now'); it was not retried further. The editor's position in the Part 4 table is its first-round answer. Reviewer 2 answered three rounds.
+
