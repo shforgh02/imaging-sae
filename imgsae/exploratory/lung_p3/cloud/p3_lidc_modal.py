@@ -107,12 +107,12 @@ def _to_grid(s, z_spacing, slices, T, R, C):
     return out, m_res, float(out.sum())
 
 
-def _download(s5, url, d):
+def _download(s5, url, d, timeout=180):
     import glob
     import os
     import subprocess
     os.makedirs(d, exist_ok=True)
-    r = subprocess.run([s5, "--no-sign-request", "--endpoint-url", "https://s3.amazonaws.com", "cp", url, d + "/"], capture_output=True, text=True, timeout=300)
+    r = subprocess.run([s5, "--no-sign-request", "--endpoint-url", "https://s3.amazonaws.com", "cp", url, d + "/"], capture_output=True, text=True, timeout=timeout)
     if r.returncode: raise RuntimeError(f"s5cmd rc={r.returncode}: {r.stderr[-300:]}")
     return sorted(p for p in glob.glob(os.path.join(d, "**", "*"), recursive=True) if os.path.isfile(p))
 
@@ -126,7 +126,7 @@ def _s5():
 
 
 def _read_ct(s):
-    """HU volume (T, R, C) int16 in Sybil's slice order, SOP UID -> slice index, ImagePositionPatient per slice."""
+    """HU volume (T, R, C) int16 in Sybil's slice order, SOP UID -> slice index, ImagePositionPatient per slice, acquisition tags (middle slice)."""
     import numpy as np
     import pydicom
     hu, ipp, sop = [], [], {}
@@ -137,21 +137,27 @@ def _read_ct(s):
         if d.SOPInstanceUID in sop: raise RuntimeError("duplicate SOP UID in the CT series")
         sop[d.SOPInstanceUID] = i
     if len({a.shape for a in hu}) != 1: raise RuntimeError("slices of different sizes")
-    return np.stack(hu), sop, np.array(ipp)
+    m = pydicom.dcmread(s._meta.paths[len(s._meta.paths) // 2], stop_before_pixels=True)
+    tags = {k: (str(getattr(m, k)) if getattr(m, k, None) is not None else None) for k in
+            ("Manufacturer", "ManufacturerModelName", "ConvolutionKernel", "SliceThickness", "KVP", "ReconstructionDiameter", "ImageOrientationPatient")}
+    return np.stack(hu), sop, np.array(ipp), tags
 
 
-def _seg(path, want_sop, ct_uid, sop, ipp):
+def _seg(path, want_sop, ct_uid, sop, ipp, RC):
     """one reader outline: {slice index: (R, C) bool}; SOP UID, referenced series and frame positions are checked."""
     import numpy as np
     import pydicom
     d = pydicom.dcmread(path)
     if d.SOPInstanceUID != want_sop: raise RuntimeError(f"SEG SOP {d.SOPInstanceUID} != SR reference {want_sop}")
     if d.ReferencedSeriesSequence[0].SeriesInstanceUID != ct_uid: raise RuntimeError("SEG references another CT series")
+    if len(d.SegmentSequence) != 1: raise RuntimeError(f"SEG has {len(d.SegmentSequence)} segments")
     arr = d.pixel_array; arr = arr[None] if arr.ndim == 2 else arr
+    if tuple(arr.shape[1:]) != tuple(RC): raise RuntimeError(f"SEG frame size {arr.shape[1:]} != CT {RC}")
+    if len(d.PerFrameFunctionalGroupsSequence) != arr.shape[0]: raise RuntimeError("SEG frame count mismatch")
     out = {}
     for f, fg in enumerate(d.PerFrameFunctionalGroupsSequence):
         pos = np.array([float(v) for v in fg.PlanePositionSequence[0].ImagePositionPatient])
-        if "DerivationImageSequence" in fg:
+        if "DerivationImageSequence" in fg and len(fg.DerivationImageSequence) and len(getattr(fg.DerivationImageSequence[0], "SourceImageSequence", [])):
             ref = fg.DerivationImageSequence[0].SourceImageSequence[0].ReferencedSOPInstanceUID
             if ref not in sop: raise RuntimeError("SEG frame references a slice not in the series")
             k = sop[ref]
@@ -204,7 +210,7 @@ def _prepare(uid, rows, d, s5, verify=False, png=False):
     geo = dict(n_files=len(allf), n_images=len(paths), thickness=thick, true_spacing=spacing, ratio=spacing / thick if thick else None,
                n_zero_steps=int((dz_all < 1e-3).sum()), spacing_min=float(dz_all.min()), spacing_max=float(dz_all.max()),
                pixel_spacing=[float(v) for v in s._meta.pixel_spacing])
-    hu, sop, ipp = _read_ct(s); T, R, C = hu.shape; ps = geo["pixel_spacing"]; geo["matrix"] = [R, C]
+    hu, sop, ipp, geo["tags"] = _read_ct(s); T, R, C = hu.shape; ps = geo["pixel_spacing"]; geo["matrix"] = [R, C]
     x2d = _slices(s); v, shp = _volume(s, x2d, z_spacing=spacing); geo["resampled_shape"] = shp
     ver = bool(torch.equal(_volume(s, x2d)[0], s.get_volume())) if verify else None
     t2 = time.time()
@@ -213,9 +219,9 @@ def _prepare(uid, rows, d, s5, verify=False, png=False):
     for tid, g in rows.groupby("tracking_id", sort=True):
         masks = []
         for r in g.itertuples(index=False):
-            fs = _download(s5, r.seg_url, os.path.join(d, "seg", r.seg_series_uid))
+            fs = _download(s5, r.seg_url, os.path.join(d, "seg", r.seg_series_uid), timeout=60)
             if len(fs) != 1: raise RuntimeError(f"SEG series {r.seg_series_uid}: {len(fs)} files")
-            masks.append(_seg(fs[0], r.seg_sop_uid, uid, sop, ipp))
+            masks.append(_seg(fs[0], r.seg_sop_uid, uid, sop, ipp, (R, C)))
         n_ann = int(g.n_annotations.iloc[0])
         if len(masks) != n_ann: raise RuntimeError(f"{tid}: {len(masks)} outlines, list says {n_ann}")
         ks = sorted(set().union(*[m.keys() for m in masks])); cons = {}
@@ -236,7 +242,8 @@ def _prepare(uid, rows, d, s5, verify=False, png=False):
         vals = hu[idx[:, 0], idx[:, 1], idx[:, 2]].astype(np.float32)
         cz, cr, cc = idx.mean(0)
         f.update(cons_vox=int(len(idx)), cons_vol_mm3=float(len(idx) * ps[0] * ps[1] * spacing), hu_mean=float(vals.mean()), hu_std=float(vals.std()),
-                 hu_p10=float(np.percentile(vals, 10)), hu_p90=float(np.percentile(vals, 90)), centroid_vox=[float(cz), float(cr), float(cc)],
+                 hu_p10=float(np.percentile(vals, 10)), hu_p90=float(np.percentile(vals, 90)), hu_p95=float(np.percentile(vals, 95)),
+                 hu_p99=float(np.percentile(vals, 99)), hu_max=float(vals.max()), centroid_vox=[float(cz), float(cr), float(cc)],
                  centroid_z_mm=float(np.interp(cz, np.arange(T), ipp[:, 2])))
         if len(lz):
             ztop, zbot = ipp[lz, 2].max(), ipp[lz, 2].min()
@@ -283,7 +290,8 @@ _CAP = {}
 
 
 def _models():
-    """Sybil ensemble (5 members) + r3d_18 with Kinetics-400 weights (Sybil's initialisation), both without avgpool/fc; hooks on layer3/4."""
+    """Sybil ensemble (5 members) + r3d_18 with Kinetics-400 weights (Sybil's initialisation), both without avgpool/fc; hooks on layer3/4.
+    *_c tokens = the highest-weight cell of the nodule (argmax of the mask weights), not a geometric centroid."""
     import torch
     import torchvision
     from sybil import Sybil
@@ -308,13 +316,13 @@ def _forward(sy, kin, P):
 
     def take(l4, l3):
         t4 = l4[0].flatten(1).T.float(); t3 = l3[0].flatten(1).T.float()            # (6400, 512), (51200, 256)
-        if W4 is None: return (np.zeros((0, 512), np.float32),) * 2 + (np.zeros((0, 256), np.float32),) * 2, t4[li].half().cpu().numpy()
+        if W4 is None: return (np.zeros((0, 512), np.float32),) * 2 + (np.zeros((0, 256), np.float32),) * 2, t4[li].cpu().numpy()
         r = (W4 @ t4, t4[W4.argmax(1)], W3 @ t3, t3[W3.argmax(1)])
-        return tuple(x.cpu().numpy() for x in r), t4[li].half().cpu().numpy()
+        return tuple(x.cpu().numpy() for x in r), t4[li].cpu().numpy()          # lung tokens in float32 (review: no fp16 overflow)
     with torch.no_grad():
         x = P["v"].cuda()
         for i, net in enumerate(sy.ensemble):
-            o = net(x); c = _CAP[i]
+            o = net(x); c = _CAP.pop(i)                                       # review: free this member's maps before the next
             (a4, a4c, a3, a3c), lt = take(c["l4"], c["l3"])
             out["logit"].append(o["logit"][0].float().cpu().numpy()); out["pooled"].append(c["pooled"][0].float().cpu().numpy())
             out["s_l4"].append(a4); out["s_l4c"].append(a4c); out["s_l3"].append(a3); out["s_l3c"].append(a3c); out["lung_s"].append(lt)
@@ -347,7 +355,8 @@ def _score(uids, tag, t0, limit_s, verify=False, png=False, models=None):
     done, errs, T, ver = 0, {}, [], []
 
     def fetch(u):
-        d = os.path.join(base, u[-20:])
+        import hashlib
+        d = os.path.join(base, hashlib.md5(u.encode()).hexdigest())             # review: collision-proof work folder
         try: return u, _prepare(u, R[R.ct_series_uid == u], d, s5, verify, png), None
         except Exception as e: return u, None, f"{type(e).__name__}: {e}"[:600]
         finally: shutil.rmtree(d, ignore_errors=True)
@@ -358,22 +367,26 @@ def _score(uids, tag, t0, limit_s, verify=False, png=False, models=None):
         try:
             if err: raise RuntimeError(err)
             ti = time.time(); arr = _forward(sy, kin, P); sec = dict(P["sec"], infer=time.time() - ti)
-            if not all(np.isfinite(arr[k]).all() for k in ("logit", "s_l4", "s_l3", "k_l4", "k_l3")): raise RuntimeError("non-finite output")
+            if not all(np.isfinite(arr[k]).all() for k in ("logit", "pooled", "s_l4", "s_l3", "s_l4c", "s_l3c", "k_l4", "k_l3", "k_l4c", "k_l3c", "lung_s", "lung_k")): raise RuntimeError("non-finite output")
             if verify: ver.append(dict(series_uid=u, equal=P["verify_equal"]))
             for name, b in P["pngs"].items():
                 os.makedirs("/vol/p3/smoke_png", exist_ok=True); open(f"/vol/p3/smoke_png/{name}", "wb").write(b)
             np.savez(f"/vol/p3/feat/{u}.npz", **arr)
-            json.dump(dict(series_uid=u, patient_id=str(R[R.ct_series_uid == u].patient_id.iloc[0]), geo=P["geo"], nodules=P["feats"], sec=sec, gpu=gpu,
-                           mean_prob=[float(x) for x in (1 / (1 + np.exp(-arr["logit"].astype(np.float64)))).mean(0)]),
-                      open(f"/vol/p3/feat/{u}.json", "w"))                      # written last: its presence means the series is done
+            with open(f"/vol/p3/feat/{u}.json.tmp", "w") as fh:                  # review: atomic done marker (tmp + replace), written last
+                json.dump(dict(series_uid=u, patient_id=str(R[R.ct_series_uid == u].patient_id.iloc[0]), geo=P["geo"], nodules=P["feats"], sec=sec, gpu=gpu,
+                               mean_prob=[float(x) for x in (1 / (1 + np.exp(-arr["logit"].astype(np.float64)))).mean(0)]), fh)
+            os.replace(f"/vol/p3/feat/{u}.json.tmp", f"/vol/p3/feat/{u}.json")
             if os.path.exists(f"/vol/p3/errors/{u}.json"): os.remove(f"/vol/p3/errors/{u}.json")
             done += 1; T.append(sec)
         except Exception as e:
-            errs[u] = f"{type(e).__name__}: {e}"[:600]; json.dump(dict(series_uid=u, error=errs[u]), open(f"/vol/p3/errors/{u}.json", "w"))
+            errs[u] = f"{type(e).__name__}: {e}"[:600]
+            with open(f"/vol/p3/errors/{u}.json", "w") as fh: json.dump(dict(series_uid=u, error=errs[u]), fh)
         P = None
         if (n + 1) % 10 == 0: vol.commit(); print(f"{tag}: {n + 1}/{len(todo)} errs={len(errs)} {(time.time() - t0) / 60:.1f} min", flush=True)
         if time.time() - t0 > limit_s: print("time limit reached, stopping cleanly", flush=True); break
-    vol.commit(); ex.shutdown(wait=False, cancel_futures=True); shutil.rmtree(base, ignore_errors=True)
+    stopped_early = n + 1 < len(todo) if todo else False
+    vol.commit(); ex.shutdown(wait=False, cancel_futures=True)
+    if not stopped_early: shutil.rmtree(base, ignore_errors=True)          # review: running fetch threads may still use it when stopping early
     keys = sorted({k for s in T for k in s}); mean = {k: sum(s.get(k, 0.0) for s in T) / max(1, len(T)) for k in keys}
     return dict(n_series=len(uids), n_todo=len(todo), n_done=done, errors=errs, mean_sec=mean, gpu=gpu, verify=ver,
                 torch=str(torch.__version__), cuda=str(torch.version.cuda))
