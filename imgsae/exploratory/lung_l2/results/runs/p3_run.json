@@ -1,0 +1,71 @@
+{
+ "calls": [
+  {
+   "n_series": 221,
+   "n_todo": 0,
+   "n_done": 0,
+   "errors": {},
+   "mean_sec": {},
+   "gpu": "Tesla T4",
+   "verify": [],
+   "torch": "1.13.1+cu117",
+   "cuda": "11.7",
+   "shard": 0,
+   "nshard": 4,
+   "container_min": 0.16337416966756185
+  },
+  {
+   "n_series": 221,
+   "n_todo": 0,
+   "n_done": 0,
+   "errors": {},
+   "mean_sec": {},
+   "gpu": "Tesla T4",
+   "verify": [],
+   "torch": "1.13.1+cu117",
+   "cuda": "11.7",
+   "shard": 1,
+   "nshard": 4,
+   "container_min": 0.14588553110758465
+  },
+  {
+   "n_series": 221,
+   "n_todo": 27,
+   "n_done": 27,
+   "errors": {},
+   "mean_sec": {
+    "download": 2.413036505381266,
+    "infer": 8.490083314754346,
+    "load_volumes": 7.60118591343915,
+    "masks_features": 14.104857065059521
+   },
+   "gpu": "Tesla T4",
+   "verify": [],
+   "torch": "1.13.1+cu117",
+   "cuda": "11.7",
+   "shard": 2,
+   "nshard": 4,
+   "container_min": 6.240606514612834
+  },
+  {
+   "n_series": 220,
+   "n_todo": 88,
+   "n_done": 88,
+   "errors": {},
+   "mean_sec": {
+    "download": 2.382605731487274,
+    "infer": 8.29742794958028,
+    "load_volumes": 6.786551857536489,
+    "masks_features": 14.430682531811975
+   },
+   "gpu": "Tesla T4",
+   "verify": [],
+   "torch": "1.13.1+cu117",
+   "cuda": "11.7",
+   "shard": 3,
+   "nshard": 4,
+   "container_min": 18.676707128683727
+  }
+ ],
+ "container_min": 25.226573344071706
+}
