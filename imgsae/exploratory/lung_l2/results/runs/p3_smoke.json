@@ -1,0 +1,61 @@
+{
+ "gpu": "Tesla T4",
+ "torch": "1.13.1+cu117",
+ "sybil_commit": "d9fc81b93c1c6239a570c1c570c1f2a2e6266a4a",
+ "list_sha256": "7d70aefb66afb2d8bbf260dd5f77cc5bdf7bb0cbb762f036a87bf0e8708c758d",
+ "weights_sha256": {
+  ".cache/torch/hub/checkpoints/r3d_18-b3b3357e.pth": "b3b3357ead25631ec9c57362ff2128a92d0427e01e2cd184951a44380c3f2e9d",
+  ".sybil/28a7cd44f5bcd3e6cc760b65c7e0d54d.ckpt": "40c9a46c45b8d32b23b52ed75182d7e1886746796476feb07a2767db86947251",
+  ".sybil/56ce1a7d241dc342982f5466c4a9d7ef.ckpt": "d4802c8b66511e7a4261c501dac2d8d6887103c11f58587cc7a3ce796a5f0f9e",
+  ".sybil/624407ef8e3a2a009f9fa51f9846fe9a.ckpt": "622482b897994e1daa95be133d928421571ed4c1fa1c3a9b006e68b7cdd7a90d",
+  ".sybil/64a91b25f84141d32852e75a3aec7305.ckpt": "f66c956e56f0cf1ce90baf08738be3b87fef365399c7b468033e028c7b5d7235",
+  ".sybil/65fd1f04cb4c5847d86a9ed8ba31ac1a.ckpt": "313bff54241dde0ebc4cd9b884bc3910e1b5497e37b8659199577e81f4cdd6c2",
+  ".sybil/sybil_1_simple_calibrator.json": "d2eba4e3f4b594a9302e971dbd6e00216612e67ad6a88012185231296ab370aa",
+  ".sybil/sybil_2_simple_calibrator.json": "ebe422ddda454edc6c4ecdbc8b633d160f23a17b553dc37f3fa7a00c4b72209d",
+  ".sybil/sybil_3_simple_calibrator.json": "90700cf6d2c24cc5792cff6c29333ee5393efed03339a41b95afe2585613a60e",
+  ".sybil/sybil_4_simple_calibrator.json": "aa277e089e42c2cb4951c65f1734b0c655c971597125ef474bce7f70026526b8",
+  ".sybil/sybil_5_simple_calibrator.json": "85454c8921daeeb01f5ad39b0e442817ecf08fee447a61e1870e68986a42d6b6",
+  ".sybil/sybil_ensemble_simple_calibrator.json": "74cedae39715fa1ca29ebad881790432639d39fd0a3cf811529ebce9a767393a"
+ },
+ "demo_volume_equal_serie": true,
+ "demo_scores": [
+  0.021628819563619374,
+  0.03857256315036462,
+  0.07191945816622261,
+  0.07926975188037134,
+  0.09584583525781108,
+  0.13568094038444453
+ ],
+ "demo_maxdiff": 0.0,
+ "demo_pass": true,
+ "bench": {
+  "n_series": 3,
+  "n_todo": 3,
+  "n_done": 3,
+  "errors": {},
+  "mean_sec": {
+   "download": 3.076878865559896,
+   "infer": 8.081428050994873,
+   "load_volumes": 20.64596923192342,
+   "masks_features": 35.05159481366476
+  },
+  "gpu": "Tesla T4",
+  "verify": [
+   {
+    "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.955688628308192728558382581802",
+    "equal": true
+   },
+   {
+    "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.449780571702869645673186059985",
+    "equal": true
+   },
+   {
+    "series_uid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.244995725416880806339898556632",
+    "equal": true
+   }
+  ],
+  "torch": "1.13.1+cu117",
+  "cuda": "11.7"
+ },
+ "container_min": 2.2844860116640726
+}

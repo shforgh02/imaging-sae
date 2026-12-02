@@ -1,3 +1,5 @@
+**2 Dec 2026: STEP 3 RUNNING (lead: "go step 3"): does Sybil v1 encode the radiologists' findings at LIDC-IDRI nodules beyond size/density/position, a Kinetics r3d_18 and its own score? Plan imgsae/exploratory/lung_p3/STEP3_PLAN.md frozen 71cc3a2 after AI Studio reviews; smoke 074 passed (logits = X5 exactly); full run round 1 = run 075 (forghanishayan). Next: further rounds until all 883 series are done (--step count), download p3/feat, run p3_probes.py (about 45 min), commit output before reading, report. Task budget p3_lidc_probes $10.**
+
 # Imaging SAE — status and handover
 
 **Updated:** 2026-11-23 · **Phase:** Lung L2 **test done** (N4 to N6), exploratory X1, X3, X4, X5, X7, X8, X9, X10 done; **O2 plan frozen** (`docs/O2_PLAN.md`), runs from 1 December. First freeze: `c593005`. S3 is complete: all 7,336 dev exams + 998 z-fix + 500 kernel-pair series, 0 failures, S3 gate passed. · **Machine:** ASUS Vivobook Pro 16X (M7600QE), RTX 3050 Ti 4 GB (CUDA; held at 210 MHz by a faulty board power sensor, constant 752.67 W reading, diagnosed 7 Nov; not fixable in software. **Correction, 22 Nov:** this line said "a power setting")
