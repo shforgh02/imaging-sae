@@ -1737,6 +1737,27 @@
    "closed": "2026-12-01T23:06:29",
    "measured_usd": 2.6793,
    "note": "collected; 4 call(s), container 95.9 min"
+  },
+  {
+   "id": "p3_lidc_probes-073",
+   "task": "p3_lidc_probes",
+   "profile": "forghanishayan",
+   "opened": "2026-12-02T07:59:47",
+   "worst_usd": 0.6694,
+   "info": {
+    "app": "imgsae-p3",
+    "jobs": [
+     "p3_smoke"
+    ],
+    "timeout_min": 30,
+    "gpu": "T4",
+    "cpu": 4,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-02T08:00:47",
+   "measured_usd": 0.238,
+   "note": "smoke crashed at start (IsADirectoryError hashing /root/.sybil/__MACOSX); closed manually with 5 container-min (conservative); billing reconciles"
   }
  ],
  "checks": [
@@ -2467,6 +2488,14 @@
    "open_worst_usd": 0,
    "lag_usd": 3.6489,
    "project_committed_usd": 84.2242
+  },
+  {
+   "time": "2026-12-02T07:59:47",
+   "profile": "forghanishayan",
+   "month_used_usd": 10.0918,
+   "open_worst_usd": 0,
+   "lag_usd": 0,
+   "project_committed_usd": 82.8909
   }
  ]
 }

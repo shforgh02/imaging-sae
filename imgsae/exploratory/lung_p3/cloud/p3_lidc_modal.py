@@ -407,7 +407,8 @@ def smoke():
     t0 = time.time(); vol.reload(); os.makedirs("/vol/p3/run_info", exist_ok=True)
     out = dict(gpu=torch.cuda.get_device_name(0), torch=str(torch.__version__), sybil_commit=SYBIL_COMMIT, list_sha256=_sha256(f"{REMOTE}/{LIST}"))
     sy, kin = _models()
-    out["weights_sha256"] = {os.path.relpath(p, "/root"): _sha256(p) for p in sorted(glob.glob("/root/.sybil/*") + glob.glob("/root/.cache/torch/hub/checkpoints/*"))}
+    out["weights_sha256"] = {os.path.relpath(p, "/root"): _sha256(p) for p in sorted(glob.glob("/root/.sybil/*") + glob.glob("/root/.cache/torch/hub/checkpoints/*"))
+                             if os.path.isfile(p)}                       # files only (/root/.sybil holds a __MACOSX folder; smoke 073 crashed on it)
     os.makedirs("/tmp/demo", exist_ok=True)
     subprocess.run(["wget", "-q", "-T", "60", "-t", "2", "-O", "/tmp/demo/d.zip", DEMO_URL], check=True, timeout=180)
     subprocess.run(["unzip", "-q", "-o", "/tmp/demo/d.zip", "-d", "/tmp/demo/x"], check=True, timeout=120)
