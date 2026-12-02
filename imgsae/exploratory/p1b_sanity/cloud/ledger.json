@@ -29,7 +29,8 @@
   "lung_l2_audit": 45.0,
   "o2_unseen": 0.0,
   "sybil15_pilot": 3.0,
-  "sybil15_test": 30.0
+  "sybil15_test": 16.0,
+  "p3_lidc_probes": 10.0
  },
  "budget_notes": {
   "stageC_encode, stageC_fit, stageD_dinov3": "Phase 1b Stage C/D superseded by plan v2 and Stage 1a (2026-11-09); never used; set to 0",
@@ -44,7 +45,8 @@
   "accounts_2026_11_17": "forghanishayan added (cap 29.50). Plan: the S6 test run may start in November, split across armanfo and forghanishayan, after the new freeze, the re-check and the lead's OK.",
   "o2_unseen": "December study O2a + O2b on the NLST participants Sybil never used (z-fix replication H1, H2, H6, alarm changes, H7 on changed pairs; plan docs/O2_PLAN.md, frozen before any scan is scored). $24.00 approved by the lead on 2026-11-20 ('do all'; expected $18.90 to $23.10 billed). Runs only after the plan freeze; accounts armanfo, forghanishayan (and shforghani2002 if needed), December credits. PARKED on 2026-12-01 before any O2 scan was scored (lead approved the plan round 2): budget set to 0; nothing was launched or spent under this task.",
   "sybil15_pilot": "Plan round 2 step 1 (docs/DECEMBER_PLAN_R2_2026-12-01.md): Sybil-1.5 pilot on about 100 NLST dev scans, L4, expected $1-3; approved by the lead on 2026-12-01 ('other step approve'). Plan and code committed and reviewed before launch.",
-  "sybil15_test": "Plan round 2 step 2 (imgsae/exploratory/lung_s15/TEST_PLAN.md): Sybil-1.5 on the NLST test split (6,715 exams; halves A on armanfo, B on forghanishayan), expected $20-25; approved by the lead on 2026-12-01 ('do. approve.'). Plan and code committed before any test score."
+  "sybil15_test": "Plan round 2 step 2 (imgsae/exploratory/lung_s15/TEST_PLAN.md): Sybil-1.5 on the NLST test split (6,715 exams; halves A on armanfo, B on forghanishayan), expected $20-25; approved by the lead on 2026-12-01 ('do. approve.'). Plan and code committed before any test score.",
+  "2026-12-02": "2026-12-02: step 2 done (sybil15_test measured 13.48) -> its budget 30 -> 16; new task p3_lidc_probes 10 (step 3, lead: go step 3; plan round 2 said 4-6, estimate about 6); sum stays under the project cap 125."
  },
  "runs": [
   {
@@ -1477,6 +1479,264 @@
    "closed": "2026-12-01T19:22:53",
    "measured_usd": 0.2652,
    "note": "collected; 1 call(s), container 3.9 min"
+  },
+  {
+   "id": "sybil15_test-063",
+   "task": "sybil15_test",
+   "profile": "armanfo",
+   "opened": "2026-12-01T20:40:47",
+   "worst_usd": 1.1999,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_smoke_test_A"
+    ],
+    "timeout_min": 50,
+    "gpu": "L4",
+    "cpu": 4,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T20:44:30",
+   "measured_usd": 0.2229,
+   "note": "collected; 1 call(s), container 2.9 min"
+  },
+  {
+   "id": "sybil15_test-064",
+   "task": "sybil15_test",
+   "profile": "forghanishayan",
+   "opened": "2026-12-01T20:44:07",
+   "worst_usd": 1.1999,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_smoke_test_B"
+    ],
+    "timeout_min": 50,
+    "gpu": "L4",
+    "cpu": 4,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T20:47:45",
+   "measured_usd": 0.2276,
+   "note": "collected; 1 call(s), container 3.1 min"
+  },
+  {
+   "id": "sybil15_test-065",
+   "task": "sybil15_test",
+   "profile": "armanfo",
+   "opened": "2026-12-01T20:45:17",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_A(0, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(1, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(2, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(3, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(4, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(5, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(6, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(7, 8, 35.0, 'test_A', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T21:21:05",
+   "measured_usd": 1.7213,
+   "note": "collected; 8 call(s), container 282.7 min"
+  },
+  {
+   "id": "sybil15_test-066",
+   "task": "sybil15_test",
+   "profile": "forghanishayan",
+   "opened": "2026-12-01T20:49:38",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_B(0, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(1, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(2, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(3, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(4, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(5, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(6, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(7, 8, 35.0, 'test_B', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T21:46:05",
+   "measured_usd": 1.7225,
+   "note": "collected; 8 call(s), container 282.9 min"
+  },
+  {
+   "id": "sybil15_test-067",
+   "task": "sybil15_test",
+   "profile": "armanfo",
+   "opened": "2026-12-01T21:21:51",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_A(0, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(1, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(2, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(3, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(4, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(5, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(6, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(7, 8, 35.0, 'test_A', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T22:09:44",
+   "measured_usd": 1.4694,
+   "note": "collected; 8 call(s), container 235.0 min"
+  },
+  {
+   "id": "sybil15_test-068",
+   "task": "sybil15_test",
+   "profile": "forghanishayan",
+   "opened": "2026-12-01T21:46:41",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_B(0, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(1, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(2, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(3, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(4, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(5, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(6, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(7, 8, 35.0, 'test_B', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T22:22:56",
+   "measured_usd": 1.5505,
+   "note": "collected; 8 call(s), container 250.4 min"
+  },
+  {
+   "id": "sybil15_test-069",
+   "task": "sybil15_test",
+   "profile": "armanfo",
+   "opened": "2026-12-01T22:10:39",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_A(0, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(1, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(2, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(3, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(4, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(5, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(6, 8, 35.0, 'test_A', 3)",
+     "s15_prep_test_A(7, 8, 35.0, 'test_A', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T22:25:00",
+   "measured_usd": 0.4447,
+   "note": "collected; 8 call(s), container 41.2 min"
+  },
+  {
+   "id": "sybil15_test-070",
+   "task": "sybil15_test",
+   "profile": "forghanishayan",
+   "opened": "2026-12-01T22:24:14",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_prep_test_B(0, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(1, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(2, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(3, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(4, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(5, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(6, 8, 35.0, 'test_B', 3)",
+     "s15_prep_test_B(7, 8, 35.0, 'test_B', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T22:40:03",
+   "measured_usd": 0.3759,
+   "note": "collected; 8 call(s), container 28.2 min"
+  },
+  {
+   "id": "sybil15_test-071",
+   "task": "sybil15_test",
+   "profile": "armanfo",
+   "opened": "2026-12-01T22:25:50",
+   "worst_usd": 7.0807,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 0, 4)",
+     "s15_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 1, 4)",
+     "s15_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 2, 4)",
+     "s15_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 3, 4)"
+    ],
+    "timeout_min": 70,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T22:57:37",
+   "measured_usd": 3.0681,
+   "note": "collected; 4 call(s), container 112.2 min"
+  },
+  {
+   "id": "sybil15_test-072",
+   "task": "sybil15_test",
+   "profile": "forghanishayan",
+   "opened": "2026-12-01T22:41:57",
+   "worst_usd": 7.0807,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 0, 4)",
+     "s15_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 1, 4)",
+     "s15_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 2, 4)",
+     "s15_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 3, 4)"
+    ],
+    "timeout_min": 70,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-01T23:06:29",
+   "measured_usd": 2.6793,
+   "note": "collected; 4 call(s), container 95.9 min"
   }
  ],
  "checks": [
@@ -2127,6 +2387,86 @@
    "open_worst_usd": 0,
    "lag_usd": 0,
    "project_committed_usd": 69.1435
+  },
+  {
+   "time": "2026-12-01T20:40:47",
+   "profile": "armanfo",
+   "month_used_usd": 0.0108,
+   "open_worst_usd": 0,
+   "lag_usd": 0,
+   "project_committed_usd": 69.4087
+  },
+  {
+   "time": "2026-12-01T20:44:07",
+   "profile": "forghanishayan",
+   "month_used_usd": 0.0226,
+   "open_worst_usd": 0,
+   "lag_usd": 0,
+   "project_committed_usd": 70.6086
+  },
+  {
+   "time": "2026-12-01T20:45:17",
+   "profile": "armanfo",
+   "month_used_usd": 0.1983,
+   "open_worst_usd": 0,
+   "lag_usd": 0.2229,
+   "project_committed_usd": 70.8315
+  },
+  {
+   "time": "2026-12-01T20:49:38",
+   "profile": "forghanishayan",
+   "month_used_usd": 0.1761,
+   "open_worst_usd": 0,
+   "lag_usd": 0.2276,
+   "project_committed_usd": 71.9893
+  },
+  {
+   "time": "2026-12-01T21:21:51",
+   "profile": "armanfo",
+   "month_used_usd": 4.5903,
+   "open_worst_usd": 0,
+   "lag_usd": 1.9442,
+   "project_committed_usd": 73.7106
+  },
+  {
+   "time": "2026-12-01T21:46:41",
+   "profile": "forghanishayan",
+   "month_used_usd": 4.1359,
+   "open_worst_usd": 0,
+   "lag_usd": 1.9501,
+   "project_committed_usd": 75.4331
+  },
+  {
+   "time": "2026-12-01T22:10:39",
+   "profile": "armanfo",
+   "month_used_usd": 8.2463,
+   "open_worst_usd": 0,
+   "lag_usd": 3.4136,
+   "project_committed_usd": 76.9025
+  },
+  {
+   "time": "2026-12-01T22:24:14",
+   "profile": "forghanishayan",
+   "month_used_usd": 7.5613,
+   "open_worst_usd": 0,
+   "lag_usd": 3.273,
+   "project_committed_usd": 78.453
+  },
+  {
+   "time": "2026-12-01T22:25:50",
+   "profile": "armanfo",
+   "month_used_usd": 8.91,
+   "open_worst_usd": 0,
+   "lag_usd": 3.6354,
+   "project_committed_usd": 78.8977
+  },
+  {
+   "time": "2026-12-01T22:41:57",
+   "profile": "forghanishayan",
+   "month_used_usd": 7.8124,
+   "open_worst_usd": 0,
+   "lag_usd": 3.6489,
+   "project_committed_usd": 84.2242
   }
  ]
 }

@@ -1,0 +1,94 @@
+{
+ "n_sr": 6859,
+ "n_seg": 6859,
+ "n_annotations": 6859,
+ "n_patients": 875,
+ "n_ct_series": 883,
+ "n_nodules": 2651,
+ "nodules_by_n_readers": {
+  "1": 771,
+  "2": 488,
+  "3": 481,
+  "4": 897,
+  "5": 8,
+  "6": 2,
+  "7": 3,
+  "8": 1
+ },
+ "seg_candidates": {
+  "1": 6859
+ },
+ "missing": {
+  "tracking_id": 0,
+  "seg_sop_uid": 0,
+  "ct_series_uid": 0,
+  "vol_mm3": 0,
+  "diam_mm": 0,
+  "malignancy_meaning": 0
+ },
+ "rating_meanings": {
+  "subtlety": {
+   "5 out of 5 (Obvious)": 2542,
+   "4 out of 5 (Moderately obvious)": 1897,
+   "3 out of 5 (Fairly subtle)": 1446,
+   "2 out of 5 (Moderately subtle)": 625,
+   "1 out of 5 (Extremely subtle)": 349
+  },
+  "internal": {
+   "Soft tissue": 6819,
+   "Air": 27,
+   "Fluid": 11,
+   "Adipose tissue": 1
+  },
+  "calcification": {
+   "Absent": 6017,
+   "Solid appearance": 709,
+   "Central calcification": 75,
+   "Non-central appearance": 42,
+   "Laminated appearance": 12,
+   "Popcorn calcification sign": 4
+  },
+  "sphericity": {
+   "4 out of 5": 2316,
+   "ovoid": 2096,
+   "round": 1845,
+   "2 out of 5": 583,
+   "linear": 19
+  },
+  "margin": {
+   "Circumscribed margin": 2830,
+   "4 out of 5": 2149,
+   "3 out of 5": 896,
+   "2 out of 5": 620,
+   "Indistinct margin": 364
+  },
+  "lobular": {
+   "1 out of 5 (No lobulation)": 4117,
+   "2 out of 5": 1451,
+   "3 out of 5": 714,
+   "4 out of 5": 386,
+   "5 out of 5 (Marked lobulation)": 191
+  },
+  "spiculation": {
+   "1 out of 5 (No spiculation)": 4620,
+   "2 out of 5": 1200,
+   "3 out of 5": 517,
+   "4 out of 5": 269,
+   "5 out of 5 (Marked spiculation)": 253
+  },
+  "texture": {
+   "solid pulmonary nodule": 5020,
+   "4 out of 5": 823,
+   "non-solid pulmonary nodule": 480,
+   "part-solid pulmonary nodule": 381,
+   "2 out of 5": 155
+  },
+  "malignancy": {
+   "3 out of 5 (Indeterminate Likelihood)": 2606,
+   "2 out of 5 (Moderately Unlikely for Cancer)": 1580,
+   "1 out of 5 (Highly Unlikely for Cancer)": 1020,
+   "4 out of 5 (Moderately Suspicious for Cancer)": 962,
+   "5 out of 5 (Highly Suspicious for Cancer)": 691
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "rows": 6859,
+ "ct_series": 883,
+ "patients": 875,
+ "nodule_groups": 2651,
+ "sha256": "89522a4164a8eea3f2e98c53fbcb5a7417e23313dd24f2f5d8bf291d5cb9f330",
+ "columns": [
+  "ct_series_uid",
+  "patient_id",
+  "ct_url",
+  "ct_n_images",
+  "tracking_id",
+  "n_annotations",
+  "seg_series_uid",
+  "seg_url",
+  "seg_sop_uid"
+ ]
+}
