@@ -657,17 +657,29 @@ def _native(bb, i, key):
         nat = torch.zeros(C, sh[0] * sh[1] * sh[2], dtype=torch.float32, device=x.device); nat[:, lin] = x.T.float()
         nats[("fine", "mid", "coarse")[s]] = nat.reshape(C, *sh)
     return rec, nats, activ
+B1_TOP, B1_RAND, B1_CAP = 1024, 512, 16
+def _place(t, s):
+    """tokens of scale s in window order (any leading shape, last dim C) -> native grid (C, *grid) float32 (same tracing as _native)."""
+    n = IDS["native"]; x = t.reshape(-1, t.shape[-1]); tid = IDS["tok"][s].to(x.device); C = x.shape[1]
+    assert x.shape[0] == tid.numel(), f"scale {s}: {x.shape[0]} tokens vs {tid.numel()} ids"
+    f = IDS["blk"][s]; sh = [n[0] // f[0], n[1] // f[1], n[2] // f[2]]
+    lin = ((tid // (n[1] * n[2])) // f[0] * sh[1] + ((tid // n[2]) % n[1]) // f[1]) * sh[2] + (tid % n[2]) // f[2]
+    nat = torch.zeros(C, sh[0] * sh[1] * sh[2], dtype=torch.float32, device=x.device); nat[:, lin] = x.T.float()
+    return nat.reshape(C, *sh)
 def _b1tok(bb, pool, xin, i, key):
-    """B1, seed 0, per scan: the finder's top 256 native fine tokens among real-slice body tokens (at most 16 per 4 x 4 x 4 middle block),
-    512 UID-seeded random real-slice body tokens, all middle and coarse tokens, attention maps, channel maxima, mean HU and lung-like
-    fraction per fine position. Real slices = depth slices not exactly 0 (the dataset pads with 0 HU; clipped real slices are never all 0)."""
+    """B1, seed 0, per scan (amendment A2 + addendum 2): the finder's top 1,024 native fine positions among real-slice body positions
+    (at most 16 per 4 x 4 x 4 middle block) and 512 UID-seeded random real-slice body positions, each with its final fine token AND its
+    early-layer token (patch embedding, before any attention); all middle and coarse tokens after the last stage, after the first stage and
+    at the input (max-pooled patch embedding); attention maps, channel maxima; maps of finder score, mean HU, HU SD, lung-like and soft-
+    tissue fraction. Real slices = depth slices not exactly 0 (the dataset pads with 0 HU; clipped real slices are never all 0)."""
     import torch.nn.functional as F
     rec, nats, activ = _native(bb, i, key); n = IDS["native"]
     v = xin.to(activ.device, dtype=torch.float32).reshape(1, 1, *xin.shape[-3:]); k = tuple(v.shape[2 + j] // n[j] for j in range(3))
     assert all(v.shape[2 + j] == k[j] * n[j] for j in range(3)), "input is not a multiple of the native grid"
     real = (v[0, 0] != 0).flatten(1).any(1).cpu(); depth = int(real.sum()); d0 = int(torch.nonzero(real).flatten()[0]) if depth else 0
     rec["real_contiguous"] = bool(depth > 0 and real[d0:d0 + depth].all())   # recorded, never fatal; a blank slice only drops its slab below
-    mu = F.avg_pool3d(v, k)[0, 0]; lung = F.avg_pool3d(((v > -950) & (v < -500)).float(), k)[0, 0]; del v
+    mu = F.avg_pool3d(v, k)[0, 0]; lung = F.avg_pool3d(((v > -950) & (v < -500)).float(), k)[0, 0]
+    sd = (F.avg_pool3d(v * v, k)[0, 0] - mu * mu).clamp(min=0).sqrt(); soft = F.avg_pool3d((v > -300).float(), k)[0, 0]; del v
     slab = torch.tensor([bool(real[a * k[0]:(a + 1) * k[0]].all()) for a in range(n[0])])
     body = (slab[:, None, None].expand(*n).reshape(-1) & (mu.reshape(-1).cpu() > -950)).numpy()
     fine = nats["fine"].reshape(nats["fine"].shape[0], -1)
@@ -677,15 +689,24 @@ def _b1tok(bb, pool, xin, i, key):
     a0, a1, a2 = np.unravel_index(np.arange(sc.size), n); blk = (a0 // f1[0]) * ((n[1] // f1[1]) * (n[2] // f1[2])) + (a1 // f1[1]) * (n[2] // f1[2]) + a2 // f1[2]
     keep, cnt = [], {}
     for t in np.argsort(-sc, kind="stable"):
-        if len(keep) == 256 or not np.isfinite(sc[t]): break
-        if cnt.get(blk[t], 0) < 16: keep.append(int(t)); cnt[blk[t]] = cnt.get(blk[t], 0) + 1
+        if len(keep) == B1_TOP or not np.isfinite(sc[t]): break
+        if cnt.get(blk[t], 0) < B1_CAP: keep.append(int(t)); cnt[blk[t]] = cnt.get(blk[t], 0) + 1
     keep = np.array(keep, np.int64); cand = np.flatnonzero(body)
     rng = np.random.default_rng(int(hashlib.md5(key.split("__", 1)[0].encode()).hexdigest()[:8], 16))
-    rnd = np.sort(rng.choice(cand, min(512, len(cand)), replace=False)) if len(cand) else np.array([], np.int64)
-    def take(ix): return _h16(fine[:, torch.as_tensor(ix, device=fine.device)].T) if len(ix) else np.zeros((0, fine.shape[0]), np.float16)
-    arrs = dict(fine_top=take(keep), pos_top=np.stack(np.unravel_index(keep, n), 1).astype(np.int16), score_top=sc[keep].astype(np.float32),
-                fine_rand=take(rnd), pos_rand=np.stack(np.unravel_index(rnd, n), 1).astype(np.int16), mid=_h16(nats["mid"]), coarse=_h16(nats["coarse"]),
-                hu_mean=_h16(mu), frac_lung=_h16(lung), att_img1=pool["image_attention_softmax_1"][i].detach().float().reshape(activ.shape[1:]).cpu().numpy(),
+    rnd = np.sort(rng.choice(cand, min(B1_RAND, len(cand)), replace=False)) if len(cand) else np.array([], np.int64)
+    pe = CUR["pe_out"][i].reshape(CUR["pe_out"].shape[1], -1)                   # early layer, native order (C, 32*32*64)
+    assert pe.shape[1] == fine.shape[1], f"early layer grid {pe.shape} vs fine grid {fine.shape}"
+    def take(m, ix): return _h16(m[:, torch.as_tensor(ix, device=m.device)].T) if len(ix) else np.zeros((0, m.shape[0]), np.float16)
+    a0s, a1s = CUR["atlas0_all"], CUR["atlas1_all"]
+    pe_grid = CUR["pe_out"][i:i + 1].float(); f2 = IDS["blk"][2]
+    arrs = dict(fine_top=take(fine, keep), early_top=take(pe, keep), pos_top=np.stack(np.unravel_index(keep, n), 1).astype(np.int16), score_top=sc[keep].astype(np.float32),
+                fine_rand=take(fine, rnd), early_rand=take(pe, rnd), pos_rand=np.stack(np.unravel_index(rnd, n), 1).astype(np.int16),
+                mid=_h16(nats["mid"]), coarse=_h16(nats["coarse"]),
+                mid_stage0=_h16(_place(a0s[1], 1)), coarse_stage0=_h16(_place(a0s[2], 2)), coarse_stage1=_h16(_place(a1s[1], 2)),
+                mid_input=_h16(F.max_pool3d(pe_grid, tuple(f1))[0]), coarse_input=_h16(F.max_pool3d(pe_grid, tuple(f2))[0]),
+                score_map=np.where(np.isfinite(sc), sc, -np.inf).astype(np.float16).reshape(n),
+                hu_mean=_h16(mu), hu_sd=_h16(sd), frac_lung=_h16(lung), frac_soft=_h16(soft),
+                att_img1=pool["image_attention_softmax_1"][i].detach().float().reshape(activ.shape[1:]).cpu().numpy(),
                 att_vol1=pool["volume_attention_softmax_1"][i].detach().float().reshape(-1).cpu().numpy(),
                 att_vol2=pool["volume_attention_softmax_2"][i].detach().float().reshape(-1).cpu().numpy(),
                 max_arg=activ.reshape(activ.shape[0], -1).float().argmax(1).int().cpu().numpy(),
@@ -766,10 +787,14 @@ def build_model(args):
     if FULL or B1:                                      # fine-map pilot / B1: keep each scale's finished tokens and the patch grid shape
         vis = m.backbone_model.visual; MODEL["visual"] = vis
         for pe in vis.patch_embeds.values():
-            def pe_hk(mod, inp, out): CUR["pe_shape"] = tuple(out.shape[2:])
+            def pe_hk(mod, inp, out):
+                CUR["pe_shape"] = tuple(out.shape[2:])
+                if B1: CUR["pe_out"] = out.detach()      # B1: the early layer (patch embedding, before any attention), native grid
             pe.register_forward_hook(pe_hk)
         for i, a in enumerate(vis.atlas_models):
-            def cap_hk(mod, inp, out, i=i): CUR[f"atlas{i}"] = out[0].detach()
+            def cap_hk(mod, inp, out, i=i):
+                CUR[f"atlas{i}"] = out[0].detach()
+                if B1: CUR[f"atlas{i}_all"] = [t.detach() for t in out]   # B1: the coarser scales after this stage too
             a.register_forward_hook(cap_hk)
     return m
 T.build_model = build_model
@@ -1518,7 +1543,9 @@ def b1_smoke(backbone_rev: str, list_name: str):
         except Exception as e: shapes[k] = dict(error=repr(e)[-200:])
     out["token_shapes"] = shapes; out["full_rec"] = a.get("full_rec")
     out["ok"] = bool(a["ok"] and b["ok"] and out["same_logits_workers_vs_0"] and out["workers_test_real"] and out["smoke_keys_out_of_clip_range"] and out["depth_ok"]
-                     and all(s.get("fine_top", [0])[0] == 256 and s.get("fine_rand", [0])[0] == 512 for s in shapes.values()))
+                     and all(s.get("fine_top", [0])[0] == 1024 and s.get("early_top", [0])[0] == 1024 and s.get("fine_rand", [0])[0] == 512
+                             and s.get("early_rand", [0])[0] == 512 and s.get("mid_stage0") == s.get("mid") for s in shapes.values()))
+    out["bytes_per_scan"] = {k: os.path.getsize(f"/vol/b1/smoke/tok/{k}.npz") for k in keys if os.path.exists(f"/vol/b1/smoke/tok/{k}.npz")}
     vol.commit(); out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
 
