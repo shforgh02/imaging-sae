@@ -1,0 +1,58 @@
+{
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cxx11abi": true,
+  "flash_attn": "2.8.3",
+  "gpu": "NVIDIA L4",
+  "ffmpeg": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "libx265_10bit": true,
+  "pf_commit": "47506d5267cb448867fe415d416910ce6aad9422",
+  "rave_commit": "20adeb873021c864e9410fae8898b0c8da309769"
+ },
+ "prep": [
+  {
+   "key": "1.2.840.113654.2.55.100158966277896085680764006469152376376__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.100198900986247719183373117648073758021__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.100255675753459326706343079140107791024__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.100330789370659724496507149235142199992__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.100541400869693446696597652528186972462__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.101055084521362197718335727165259799113__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.101116147856393468276085146530606429814__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.101117230614261259508187883576328226816__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.10114064681128456400341547003723357991__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  },
+  {
+   "key": "1.2.840.113654.2.55.101171272696563862640517704948242884530__full",
+   "error": "NotADirectoryError(20, 'Not a directory')"
+  }
+ ],
+ "finder_sha256": "10b1870ffb91b4f65bdfd39c4d87b71f46fbb4305be4fff6530a1a72c39f9b50",
+ "smoke_keys_out_of_clip_range": false,
+ "container_min": 3.4912
+}

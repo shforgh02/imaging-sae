@@ -1014,7 +1014,17 @@ def _orient(files):
     r = sitk.ImageSeriesReader(); r.SetFileNames([t[2] for t in hdr]); img = r.Execute()
     d22 = float(np.array(img.GetDirection()).reshape(3, 3)[2, 2])
     return dict(sitk_dir22=d22, flip=bool(d22 > 0), z_first_by_instance=hdr[0][1], z_last_by_instance=hdr[-1][1],
-                z_rule_flip=bool(hdr[-1][1] > hdr[0][1]), n_slices=len(hdr))
+                z_rule_flip=bool(hdr[-1][1] > hdr[0][1]), n_slices=len(hdr), sitk_spacing_instance_order=[float(x) for x in img.GetSpacing()])
+
+
+def _lz4_meta(path):
+    """metadata.json inside RAVE's lossless file (an LZ4 frame around a tar; read as a stream)."""
+    import tarfile
+    import lz4.frame
+    with lz4.frame.open(path, "rb") as f, tarfile.open(fileobj=f, mode="r|") as t:
+        for m in t:
+            if m.name.endswith("metadata.json"): return json.load(t.extractfile(m))
+    raise RuntimeError("no metadata.json in the lossless file")
 
 
 def _rave_lz4(series_dir, key, out_root):
@@ -1431,13 +1441,19 @@ def _b1_prep_one(rg):
             key = f"{uid}__{r.variant}"
             if r.variant != "full": raise RuntimeError(f"variant {r.variant} not expected in a test list")
             outp = _rave_lz4(f"{base}/dicom", key, f"{base}/lz4")
-            with open(os.path.join(outp, "metadata.json")) as f: meta = json.load(f)
-            pm = meta.get("processing_metadata", {}); t = rve.load_sample(outp, use_hardware_acceleration=False); t = t.numpy() if hasattr(t, "numpy") else np.asarray(t)
+            try:
+                meta = json.load(open(os.path.join(outp, "metadata.json"))) if os.path.isdir(outp) else _lz4_meta(outp); meta_src = "rave_metadata"
+            except Exception as e:
+                meta = {}; meta_src = f"unreadable: {repr(e)[-200:]}"
+            pm = meta.get("processing_metadata", {})
+            if not pm.get("original_spacing"):                # recorded fallback: the spacing SimpleITK gives in InstanceNumber order (RAVE's reader)
+                pm = dict(pm, original_spacing=o["sitk_spacing_instance_order"]); meta_src += "; spacing from SimpleITK (InstanceNumber order)"
+            t = rve.load_sample(outp, use_hardware_acceleration=False); t = t.numpy() if hasattr(t, "numpy") else np.asarray(t)
             rec = dict(key=key, series_uid=uid, variant=r.variant, n_files_series=geo["n_files"], dicom_spacing_pos=geo["spacing_pos"], dicom_spacing_min=geo["spacing_min"],
                        dicom_spacing_max=geo["spacing_max"], dicom_thickness=geo["thickness"], instance_monotonic=geo["instance_monotonic"], manifest_true_spacing=r.true_spacing,
                        rave_original_spacing=pm.get("original_spacing"), rave_original_shape=pm.get("original_shape"), rave_final_shape=pm.get("final_shape"),
                        lz4_shape=list(t.shape), lz4_min=float(t.min()), lz4_max=float(t.max()), lz4_frac_below_clip=float((t < -1024).mean()),
-                       z_rule_flip=o["z_rule_flip"], sitk_dir22=o["sitk_dir22"])
+                       z_rule_flip=o["z_rule_flip"], sitk_dir22=o["sitk_dir22"], sitk_spacing_instance_order=o["sitk_spacing_instance_order"], meta_source=meta_src)
             with _COMMIT_LOCK:
                 dst = f"/vol/b1/rve/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
                 target = os.path.join(dst, os.path.basename(outp.rstrip("/"))); (shutil.copytree if os.path.isdir(outp) else shutil.copy2)(outp, target)
@@ -1565,6 +1581,8 @@ def b1_smoke(backbone_rev: str, list_name: str):
     fr = {x["key"]: x for x in (a.get("full_rec") or [])}
     out["depth_check"] = {k: dict(depth_real=fr.get(k, {}).get("depth_real"), lz4_depth=P[k]["lz4_shape"][0]) for k in keys}
     out["depth_ok"] = bool(all(v["depth_real"] == min(v["lz4_depth"], 256) for v in out["depth_check"].values()))
+    out["meta"] = {k: dict(source=P[k].get("meta_source"), rave_original_spacing=P[k].get("rave_original_spacing"), sitk=P[k].get("sitk_spacing_instance_order")) for k in keys}
+    out["meta_ok"] = bool(all(v["source"] == "rave_metadata" for v in out["meta"].values()))
     shapes, vals = {}, {}
     rng = np.random.default_rng(0)
     def cos_matched_vs_shuffled(a, b):                   # live spatial alignment: same position across stages vs shuffled positions
@@ -1584,7 +1602,7 @@ def b1_smoke(backbone_rev: str, list_name: str):
                                ok=bool(finite and all(differ.values()) and ranges and all(m > s for m, s in al.values())))
         except Exception as e: shapes[k] = dict(error=repr(e)[-200:]); vals[k] = dict(ok=False)
     out["token_shapes"] = shapes; out["token_values"] = vals; out["full_rec"] = a.get("full_rec")
-    out["ok"] = bool(a["ok"] and b["ok"] and out["same_logits_workers_vs_0"] and out["workers_test_real"] and out["smoke_keys_out_of_clip_range"] and out["depth_ok"]
+    out["ok"] = bool(a["ok"] and b["ok"] and out["same_logits_workers_vs_0"] and out["workers_test_real"] and out["smoke_keys_out_of_clip_range"] and out["depth_ok"] and out["meta_ok"]
                      and all(s.get("fine_top", [0])[0] == 1024 and s.get("early_top", [0])[0] == 1024 and s.get("fine_rand", [0])[0] == 512
                              and s.get("early_rand", [0])[0] == 512 and s.get("mid_stage0") == s.get("mid") for s in shapes.values())
                      and all(v.get("ok") for v in vals.values()) and c["ok"] and all(all(v.get(x) for x in ("same_pos", "features_differ", "shapes_ok", "finite")) for v in s1chk.values()))
