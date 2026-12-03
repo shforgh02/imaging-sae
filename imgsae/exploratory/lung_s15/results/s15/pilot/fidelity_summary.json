@@ -32,12 +32,15 @@
   "C": 2
  },
  "lz4_minus_video_mean_abs": 1.1414086915333335,
+ "clip_minus_raw_lz4_max_abs": 0.703125,
+ "clip_minus_raw_lz4_mean_abs": 0.17528645836666665,
  "auroc_A_vs_B": {
   "V0_hevc": 0.8899999999999999,
   "V1_hevc_orient": 0.8883333333333333,
   "V2_lz4": 0.9475,
   "V3_lz4_orient": 0.9416666666666667,
-  "V4_hevc_flip_all": 0.8049999999999999
+  "V4_hevc_flip_all": 0.8049999999999999,
+  "V5_lz4_clip": 0.9475
  },
  "n_A": 30,
  "n_B": 40,
