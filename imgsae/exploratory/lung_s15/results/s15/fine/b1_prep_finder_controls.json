@@ -1,0 +1,17 @@
+{
+ "note": "B1 preparation, dev only; final finder fitted on all 80 box scans (box rows in-sample: optimistic); controls new to the finder",
+ "box": {
+  "top1": 0.825,
+  "top256": 1.0,
+  "top256_cap8": 1.0,
+  "top256_cap16": 1.0,
+  "top_score_median": 7.748461178481269
+ },
+ "ctrl": {
+  "top_score_median": 3.4496139985969387,
+  "top_hu_median": -522.25,
+  "n_score_gt0_median": 89.5
+ },
+ "box_vs_ctrl_top_score_auroc": 0.9288461538461539,
+ "n_nonfinite": 1
+}

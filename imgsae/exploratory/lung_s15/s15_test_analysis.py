@@ -4,7 +4,7 @@ usage (venv python, from D:\\Shayan):
 <copy dir>: holds hooked/test_A/... and hooked/test_B/... (`modal volume get imgsae-s15 hooked <copy dir>` on each account).
 <L2 test dir>: D:\\Shayan\\imgsae_data\\lung_l2\\test (exams_test.csv with y1, y6, F1, F6, pid, study_yr, thickness, ratio, n_zero_steps;
 arrays_test_main.npz with Sybil v1 logit = (n, 5 members, 6 years)).
-Writes results/s15/test/test_scores.csv and test_summary.json.
+Writes results/s15/test/test_scores.csv and test_summary.json (or to an optional third argument, the output folder: TEST_PLAN.md A2 / B1).
 """
 import json
 import sys
@@ -132,6 +132,7 @@ def h7(Dall, col, rng, only_non_ge=False, sd_ref=None):
 
 def main():
     cdir, tdir = Path(sys.argv[1]), Path(sys.argv[2]); rng = np.random.default_rng(SEED)
+    outd = Path(sys.argv[3]) if len(sys.argv) > 3 else RES / "test"   # TEST_PLAN.md A2 (B1): optional output folder; default unchanged
     E = pd.read_csv(tdir / "exams_test.csv", low_memory=False, dtype={"pid": str})
     assert len(E) == 6715 and E.series_uid.is_unique and not E.duplicated(["pid", "study_yr"]).any()
     z = np.load(tdir / "arrays_test_main.npz", allow_pickle=True)
@@ -196,9 +197,9 @@ def main():
     Sc = D[D.s15_l1.notna()]                                # all scored exams (any thickness), plan 3.6
     out["six_year"] = dict(n=int(len(Sc)), max_ens_abs_y6_minus_y1=float(Sc.s15_ens_abs_y6_minus_y1.max()), max_seed_abs_y6_minus_y1=float(Sc.s15_seedmax_abs_y6_minus_y1.max()),
                            mean_between_seed_sd_l1=float(Sc.s15_seed_sd_l1.mean()))
-    (RES / "test").mkdir(parents=True, exist_ok=True)
-    D.to_csv(RES / "test" / "test_scores.csv", index=False, lineterminator="\n")
-    (RES / "test" / "test_summary.json").write_text(json.dumps(out, indent=1, default=str)); print(json.dumps(out, indent=1, default=str)[:6000])
+    outd.mkdir(parents=True, exist_ok=True)
+    D.to_csv(outd / "test_scores.csv", index=False, lineterminator="\n")
+    (outd / "test_summary.json").write_text(json.dumps(out, indent=1, default=str)); print(json.dumps(out, indent=1, default=str)[:6000])
 
 
 if __name__ == "__main__":

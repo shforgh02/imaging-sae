@@ -28,8 +28,9 @@ def main():
     c = Path(sys.argv[1]); out = {}
     P = pd.read_csv(PILOT / "pilot_scores.csv"); P = P[P.variant == "full"].set_index("key")
     O = {f.stem: json.loads(f.read_text()) for f in (c / "fid" / "orient").glob("*.json")}
+    VARS = [v for v in VARIANTS + ("V5_lz4_clip",) if (c / "fid" / "score" / v / "seed2" / "test.csv").exists()]   # V5 = B1 dev check D1 (TEST_PLAN.md A2)
     rows = []
-    for v in VARIANTS:
+    for v in VARS:
         S = [survival(c / "fid" / "score" / v / s / "test.csv") for s in SEEDS]
         keys = sorted(set(S[0]) & set(S[1]) & set(S[2]))
         for k in keys: rows.append(dict(key=k, variant=v, l1=float(np.mean([S[i][k][0] for i in range(3)])), **{f"{s}_l1": float(S[i][k][0]) for i, s in enumerate(SEEDS)}))
@@ -49,7 +50,7 @@ def main():
     out["flipped_by_set"] = {s: int(g.flip.sum()) for s, g in D.groupby("set")}
     out["lz4_minus_video_mean_abs"] = float((D.V2_lz4 - D.V0_hevc).abs().mean())
     AB = D[D.set.isin(["A", "B"])]; y = (AB.set == "A").astype(int)
-    out["auroc_A_vs_B"] = {v: float(roc_auc_score(y, AB[v])) for v in VARIANTS}
+    out["auroc_A_vs_B"] = {v: float(roc_auc_score(y, AB[v])) for v in VARS}
     out["n_A"], out["n_B"] = int(y.sum()), int((1 - y).sum())
     out["A_or_B_flipped"] = dict(A=int(AB[AB.set == "A"].flip.sum()), B=int(AB[AB.set == "B"].flip.sum()))
     out["reference"] = dict(pilot_auroc_s15=0.890, pilot_auroc_v1=0.984)
