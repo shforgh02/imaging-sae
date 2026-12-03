@@ -1,4 +1,6 @@
-**2 Dec 2026: STEP 3 RUNNING (lead: "go step 3"): does Sybil v1 encode the radiologists' findings at LIDC-IDRI nodules beyond size/density/position, a Kinetics r3d_18 and its own score? Plan imgsae/exploratory/lung_p3/STEP3_PLAN.md frozen 71cc3a2 after AI Studio reviews; smoke 074 passed (logits = X5 exactly); full run round 1 = run 075 (forghanishayan). Next: further rounds until all 883 series are done (--step count), download p3/feat, run p3_probes.py (about 45 min), commit output before reading, report. Task budget p3_lidc_probes $10.**
+**3 Dec 2026: STEP 3 DONE (report imgsae/exploratory/lung_p3/results/P3_REPORT.md): at LIDC nodules, a linear reader finds nothing meaningful in Sybil v1's tokens beyond simple size/density/position/outline measures (all 5 findings 'not shown'; best gain +0.010; ceiling for 4); tokens alone beat a generic video network. $4.86. Next (needs the lead's go): step 4 zone ablation (plan R2), or SAE (gated).**
+
+**(history) 2 Dec 2026: STEP 3 RUNNING (lead: "go step 3"): does Sybil v1 encode the radiologists' findings at LIDC-IDRI nodules beyond size/density/position, a Kinetics r3d_18 and its own score? Plan imgsae/exploratory/lung_p3/STEP3_PLAN.md frozen 71cc3a2 after AI Studio reviews; smoke 074 passed (logits = X5 exactly); full run round 1 = run 075 (forghanishayan). Next: further rounds until all 883 series are done (--step count), download p3/feat, run p3_probes.py (about 45 min), commit output before reading, report. Task budget p3_lidc_probes $10.**
 
 # Imaging SAE — status and handover
 
