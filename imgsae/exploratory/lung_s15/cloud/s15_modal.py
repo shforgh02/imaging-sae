@@ -66,7 +66,7 @@ image = (modal.Image.debian_slim(python_version="3.10")
          .add_local_file(str(LIST_LOCAL.with_name("test_A_cloud.csv.gz")), "/root/s15/test_A_cloud.csv.gz")
          .add_local_file(str(LIST_LOCAL.with_name("test_B_cloud.csv.gz")), "/root/s15/test_B_cloud.csv.gz")
          .add_local_file(str(LIST_LOCAL.with_name("fine_cloud.csv.gz")), "/root/s15/fine_cloud.csv.gz")
-         .add_local_file(str(LIST_LOCAL.parent / "s15" / "fine" / "finder_v1.npz"), "/root/s15/finder_v1.npz"))   # B1: dev-trained finder
+         .add_local_file(str(LIST_LOCAL.parent / "fine" / "finder_v1.npz"), "/root/s15/finder_v1.npz"))   # B1: dev-trained finder
 
 app = modal.App(APP, image=image)
 vol = modal.Volume.from_name(VOL, create_if_missing=True)

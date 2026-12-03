@@ -1918,7 +1918,30 @@
     "mem_gib": 16,
     "launch": "spawn"
    },
-   "closed": null
+   "closed": "2026-12-03T11:31:46",
+   "measured_usd": 0.3346,
+   "note": "collected; 4 call(s), container 32.4 min"
+  },
+  {
+   "id": "s15_fine_pilot-081",
+   "task": "s15_fine_pilot",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T11:32:28",
+   "worst_usd": 1.6061,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_fine_score"
+    ],
+    "timeout_min": 60,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T11:37:16",
+   "measured_usd": 0.2838,
+   "note": "collected; 1 call(s), container 4.7 min"
   }
  ],
  "checks": [
@@ -2713,6 +2736,14 @@
    "open_worst_usd": 0,
    "lag_usd": 0.203,
    "project_committed_usd": 89.0279
+  },
+  {
+   "time": "2026-12-03T11:32:28",
+   "profile": "shforghani2002",
+   "month_used_usd": 2.0788,
+   "open_worst_usd": 0,
+   "lag_usd": 0.5376,
+   "project_committed_usd": 89.3625
   }
  ]
 }
