@@ -1290,6 +1290,9 @@ def fine_score(backbone_rev: str, nchunk: int = 4):
         if good:
             os.makedirs("/vol/fine/maps", exist_ok=True)
             for k in todo: shutil.move(f"{stage}/{k}.npz", f"/vol/fine/maps/{k}.npz")
+        else:                                   # a failed chunk's records must not be read by the analysis (it globs score/*/)
+            os.makedirs("/vol/fine/score_failed", exist_ok=True); shutil.move(f"/vol/fine/score/{tag}", f"/vol/fine/score_failed/{tag}")
+        shutil.rmtree(stage, ignore_errors=True)
         rec.pop("full_rec", None); rec.update(n_todo=len(todo), moved=bool(good)); out["chunks"][c] = rec; _commit_retry()
     out["n_maps_total"] = sum(os.path.exists(f"/vol/fine/maps/{k}.npz") for k in keys)
     out["container_min"] = round((time.time() - t0) / 60, 4)

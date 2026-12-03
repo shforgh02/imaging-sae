@@ -127,16 +127,17 @@ def q1_scan(z, ids, cov, covm, covc, ins, lung):
         r[f"top{k}_chance"] = p_capture(int(base.sum()), int((touch & base).sum()), k)
         r[f"top{k}_chance_lung"] = p_capture(int((base & lung).sum()), int((touch & base & lung).sum()), k)
         r[f"top{k}_chance50"] = p_capture(int(base.sum()), int((touch50 & base).sum()), k)
-    pos_in = ins[ids["act0"]]                                                    # activ positions on real slices
-    tm, tc = (covm > 0).reshape(-1), (covc > 0).reshape(-1)
-    natm = np.zeros(len(tm)); np.add.at(natm, ids["act1"], a.reshape(-1))
-    r["mid_share"] = float(natm[tm].sum()); r["mid_chance"] = float(tm[ids["act1"]][pos_in].mean())
+    pos_in = ins[ids["act0"]]                                                    # activ positions whose FINE token is on real slices
+    insm = ins.reshape(8, 4, 8, 4, 16, 4).any((1, 3, 5)).reshape(-1); insc = ins.reshape(2, 16, 2, 16, 4, 16).any((1, 3, 5)).reshape(-1)
+    tm, tc = (covm > 0).reshape(-1), (covc > 0).reshape(-1)                      # (each scale is re-ordered differently: own in-scan masks;
+    natm = np.zeros(len(tm)); np.add.at(natm, ids["act1"], a.reshape(-1))        #  every middle/coarse token appears equally often in activ)
+    r["mid_share"] = float(natm[tm].sum()); r["mid_chance"] = float(tm[insm].mean())
     slice_touch = touch[ids["act0"]].reshape(a.shape).any((1, 2)); slice_in = pos_in.reshape(a.shape).any((1, 2))
     r["vol2_share"] = float(z["att_vol2"][slice_touch].sum()); r["vol2_chance"] = float(slice_touch[slice_in].mean()) if slice_in.any() else None
     ma = z["max_arg"].astype(np.int64); C = len(ma) // 3
     r["ch_fine_in_box"] = float(touch[ids["act0"][ma[:C]]].mean()); r["ch_fine_chance"] = float(touch[ids["act0"]][pos_in].mean())
-    r["ch_mid_in_box"] = float(tm[ids["act1"][ma[C:2 * C]]].mean()); r["ch_mid_chance"] = float(tm[ids["act1"]][pos_in].mean())
-    r["ch_coarse_in_box"] = float(tc[ids["act2"][ma[2 * C:]]].mean()); r["ch_coarse_chance"] = float(tc[ids["act2"]][pos_in].mean())
+    r["ch_mid_in_box"] = float(tm[ids["act1"][ma[C:2 * C]]].mean()); r["ch_mid_chance"] = float(tm[insm].mean())
+    r["ch_coarse_in_box"] = float(tc[ids["act2"][ma[2 * C:]]].mean()); r["ch_coarse_chance"] = float(tc[insc].mean())
     r["peak_top1pct"] = float(np.sort(a.reshape(-1))[-int(0.01 * a.size):].sum())
     return r, nat
 
