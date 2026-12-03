@@ -1413,6 +1413,7 @@ def fine_count():
 B1_TASK = "s15_b1"
 B1_CLIP = "-1024,3071"                                    # RAVE configs/exporters/video_hevc.yaml hu_min, hu_max
 B1_LISTS = ("test_A", "test_B")
+B1_ACCOUNT = {"test_A": "armanfo", "test_B": "shforghani2002"}   # half B moved off forghanishayan (project room 7.5 < about 8 needed); operational only
 
 
 def _b1_prep_one(rg):
@@ -1702,7 +1703,8 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
     sys.path.insert(0, str(L2_CLOUD)); import launch as LN
     profile = LN.client_profile()
     if list_name not in LISTS: raise SystemExit(f"REFUSED: unknown list {list_name}")
-    if profile != LISTS[list_name][1]: raise SystemExit(f"REFUSED: list {list_name} runs on {LISTS[list_name][1]} only (got {profile})")
+    want_profile = B1_ACCOUNT[list_name] if (step.startswith("b1_") and list_name in B1_ACCOUNT) else LISTS[list_name][1]
+    if profile != want_profile: raise SystemExit(f"REFUSED: list {list_name} (step {step}) runs on {want_profile} only (got {profile})")
     task = LISTS[list_name][2]
     for ln in LISTS: print(f"{ln} list sha256 (LF bytes):", _check_gz(ln))
     def need_rev():
