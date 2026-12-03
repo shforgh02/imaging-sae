@@ -6,7 +6,7 @@ bootstrap of s15_test_analysis.py (10,000 participant draws, seed 0).
     E1-E3 against the form.
 (3) S2 duplicate slice positions: E1-E3 without exams with n_zero_steps > 0 (exams_test.csv) or dicom_spacing_min == 0 (B1 preparation).
 usage (venv python -I, from D:\\Shayan):
-  python -I imgsae/exploratory/lung_s15/s15_b1_compare.py <B1 copy dir (hooked/, flip/)> <L2 test dir>
+  python -I imgsae/exploratory/lung_s15/s15_b1_compare.py <B1 copy dir (hooked/, flip/)>
 reads results/s15/test/test_scores.csv (step 2) and results/s15/test_b1/test_scores.csv (B1, written by the frozen analysis);
 writes results/s15/test_b1/b1_compare.json
 """
@@ -31,7 +31,7 @@ def contrasts(D, rng, s_l1="s15_l1", s_l6="s15_l6"):
 
 
 def main():
-    cdir, tdir = Path(sys.argv[1]), Path(sys.argv[2]); rng = np.random.default_rng(A.SEED)
+    cdir = Path(sys.argv[1]); rng = np.random.default_rng(A.SEED)
     s2 = pd.read_csv(RES / "test" / "test_scores.csv", dtype={"pid": str}, low_memory=False)
     b1 = pd.read_csv(RES / "test_b1" / "test_scores.csv", dtype={"pid": str}, low_memory=False)
     keep = ["series_uid", "pid", "study_yr", "thickness", "y1", "y6", "F1", "F6", "n_zero_steps"]
@@ -51,16 +51,18 @@ def main():
         for f in sorted((cdir / "flip").glob(f"*/{s}/test.csv")):
             for k, v in A.survival(f).items(): flip.setdefault(k, {})[s] = v
     fl = {k.rsplit("__", 1)[0]: np.mean([v[s] for s in A.SEEDS], axis=0) for k, v in flip.items() if len(v) == 3}
-    flagged = set(prep.loc[prep.z_rule_flip.astype(bool), "series_uid"])
+    flagged = set(prep.loc[prep.z_rule_flip.fillna(False).astype(bool), "series_uid"])          # review: NaN must not count as flagged
     S1 = D[D.s15_l1.notna()].copy(); S1["f_l1"] = [fl[u][0] if u in fl else l for u, l in zip(S1.series_uid, S1.s15_l1)]
     S1["f_l6"] = [fl[u][5] if u in fl else l for u, l in zip(S1.series_uid, S1.s15_l6)]
-    out["S1_orientation"] = dict(n_flagged=len(flagged), n_flagged_scored=int(S1.series_uid.isin(flagged).sum()), n_rescored=int(S1.series_uid.isin(set(fl)).sum()),
-                                 rescored_equals_flagged=bool(set(fl) == (flagged & set(S1.series_uid))), contrasts=contrasts(S1, rng, "f_l1", "f_l6"))
+    prim = set(S1.series_uid)                                 # review: b1_flip rescored all flagged series, also those > 2.5 mm
+    out["S1_orientation"] = dict(n_flagged_all_thickness=len(flagged), n_flagged_primary_scored=len(flagged & prim), n_rescored_all=len(fl),
+                                 rescored_equals_flagged_all=bool(set(fl) == flagged), rescored_equals_flagged_primary=bool((set(fl) & prim) == (flagged & prim)),
+                                 contrasts=contrasts(S1, rng, "f_l1", "f_l6"))
     # S2 duplicate positions
     dup_prep = set(prep.loc[prep.dicom_spacing_min.fillna(1) == 0, "series_uid"])
     S2 = D[D.s15_l1.notna()].copy(); dup = (S2.n_zero_steps.fillna(0) > 0) | S2.series_uid.isin(dup_prep)
     out["S2_without_duplicate_positions"] = dict(n_excluded=int(dup.sum()), y1_cancers_excluded=int(S2[dup].y1.sum()), contrasts=contrasts(S2[~dup], rng))
-    (RES / "test_b1").mkdir(parents=True, exist_ok=True); (RES / "test_b1" / "b1_compare.json").write_text(json.dumps(out, indent=1, default=float)); print("done")
+    (RES / "test_b1").mkdir(parents=True, exist_ok=True); (RES / "test_b1" / "b1_compare.json").write_text(json.dumps(out, indent=1, default=str)); print("done")
 
 
 if __name__ == "__main__":
