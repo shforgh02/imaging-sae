@@ -1,0 +1,87 @@
+{
+ "calls": [
+  {
+   "shard": 0,
+   "list": "test_A",
+   "n_uids": 416,
+   "n_not_started": 200,
+   "n_done": 215,
+   "n_skipped": 1,
+   "errors": {},
+   "container_min": 35.3646
+  },
+  {
+   "shard": 1,
+   "list": "test_A",
+   "n_uids": 416,
+   "n_not_started": 205,
+   "n_done": 210,
+   "n_skipped": 1,
+   "errors": {},
+   "container_min": 35.288
+  },
+  {
+   "shard": 2,
+   "list": "test_A",
+   "n_uids": 416,
+   "n_not_started": 209,
+   "n_done": 207,
+   "n_skipped": 0,
+   "errors": {},
+   "container_min": 35.2716
+  },
+  {
+   "shard": 3,
+   "list": "test_A",
+   "n_uids": 416,
+   "n_not_started": 53,
+   "n_done": 193,
+   "n_skipped": 170,
+   "errors": {},
+   "container_min": 35.2242
+  },
+  {
+   "shard": 4,
+   "list": "test_A",
+   "n_uids": 416,
+   "n_not_started": 207,
+   "n_done": 209,
+   "n_skipped": 0,
+   "errors": {},
+   "container_min": 35.2654
+  },
+  {
+   "shard": 5,
+   "list": "test_A",
+   "n_uids": 415,
+   "n_not_started": 212,
+   "n_done": 202,
+   "n_skipped": 0,
+   "errors": {
+    "1.2.840.113654.2.55.236868298284949493016919719895900784590__full": "ing series:   0%|          | 0/1 [00:00<?, ?it/s]WARNING: In /tmp/SimpleITK-build/ITK-prefix/include/ITK-5.3/itkImageSeriesReader.hxx, line 477\\nImageSeriesReader (0x2b92940042b0): Non uniform sampling or missing slices detected,  maximum nonuniformity:343.128\\n\\n\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.47s/it]\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.47s/it]\\n')"
+   },
+   "container_min": 35.3279
+  },
+  {
+   "shard": 6,
+   "list": "test_A",
+   "n_uids": 415,
+   "n_not_started": 63,
+   "n_done": 185,
+   "n_skipped": 167,
+   "errors": {},
+   "container_min": 35.6747
+  },
+  {
+   "shard": 7,
+   "list": "test_A",
+   "n_uids": 415,
+   "n_not_started": 203,
+   "n_done": 212,
+   "n_skipped": 0,
+   "errors": {},
+   "container_min": 35.2765
+  }
+ ],
+ "container_min": 282.6929
+}

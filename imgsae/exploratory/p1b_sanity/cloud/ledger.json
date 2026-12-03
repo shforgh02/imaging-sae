@@ -2049,6 +2049,114 @@
    "closed": "2026-12-03T15:37:25",
    "measured_usd": 0.237,
    "note": "collected; 1 call(s), container 2.7 min"
+  },
+  {
+   "id": "s15_b1-087",
+   "task": "s15_b1",
+   "profile": "armanfo",
+   "opened": "2026-12-03T15:38:03",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_prep_test_A(0, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(1, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(2, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(3, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(4, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(5, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(6, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(7, 8, 35.0, 'test_A', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T16:43:31",
+   "measured_usd": 1.7214,
+   "note": "collected; 8 call(s), container 282.7 min"
+  },
+  {
+   "id": "s15_b1-088",
+   "task": "s15_b1",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T15:38:27",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_prep_test_B(0, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(1, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(2, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(3, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(4, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(5, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(6, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(7, 8, 35.0, 'test_B', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T16:49:57",
+   "measured_usd": 1.7237,
+   "note": "collected; 8 call(s), container 283.1 min"
+  },
+  {
+   "id": "s15_b1-089",
+   "task": "s15_b1",
+   "profile": "armanfo",
+   "opened": "2026-12-03T16:43:55",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_prep_test_A(0, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(1, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(2, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(3, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(4, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(5, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(6, 8, 35.0, 'test_A', 3)",
+     "s15_b1_prep_test_A(7, 8, 35.0, 'test_A', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": null
+  },
+  {
+   "id": "s15_b1-090",
+   "task": "s15_b1",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T16:50:20",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_prep_test_B(0, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(1, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(2, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(3, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(4, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(5, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(6, 8, 35.0, 'test_B', 3)",
+     "s15_b1_prep_test_B(7, 8, 35.0, 'test_B', 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": null
   }
  ],
  "checks": [
@@ -2891,6 +2999,38 @@
    "open_worst_usd": 0,
    "lag_usd": 0.2985,
    "project_committed_usd": 91.7134
+  },
+  {
+   "time": "2026-12-03T15:38:03",
+   "profile": "armanfo",
+   "month_used_usd": 11.6895,
+   "open_worst_usd": 0,
+   "lag_usd": 0.4715,
+   "project_committed_usd": 90.9192
+  },
+  {
+   "time": "2026-12-03T15:38:26",
+   "profile": "shforghani2002",
+   "month_used_usd": 2.5891,
+   "open_worst_usd": 0,
+   "lag_usd": 0.5355,
+   "project_committed_usd": 93.0493
+  },
+  {
+   "time": "2026-12-03T16:43:55",
+   "profile": "armanfo",
+   "month_used_usd": 16.4786,
+   "open_worst_usd": 0,
+   "lag_usd": 2.1929,
+   "project_committed_usd": 94.7707
+  },
+  {
+   "time": "2026-12-03T16:50:20",
+   "profile": "shforghani2002",
+   "month_used_usd": 7.0554,
+   "open_worst_usd": 0,
+   "lag_usd": 2.2592,
+   "project_committed_usd": 96.4944
   }
  ]
 }
