@@ -1,0 +1,23 @@
+{
+ "note": "POST HOC, descriptive, not in the plan; medians per group; shares of attention-1 weight; *_frac_tokens = share of kept tokens in that region (uniform attention would give these)",
+ "medians": {
+  "box": {
+   "air": 0.062,
+   "lung": 0.658,
+   "body_other": 0.218,
+   "padding": 0.001,
+   "air_frac_tokens": 0.165,
+   "lung_frac_tokens": 0.475,
+   "body_frac_tokens": 0.271
+  },
+  "ctrl": {
+   "air": 0.055,
+   "lung": 0.695,
+   "body_other": 0.216,
+   "padding": 0.002,
+   "air_frac_tokens": 0.135,
+   "lung_frac_tokens": 0.495,
+   "body_frac_tokens": 0.283
+  }
+ }
+}

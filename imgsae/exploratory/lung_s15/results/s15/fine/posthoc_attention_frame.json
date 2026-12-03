@@ -1,0 +1,21 @@
+{
+ "n": 80,
+ "true": {
+  "share_median": 0.004143278762967384,
+  "chance_median": 0.0011555989583333333,
+  "enrichment_median": 3.0056200143493093,
+  "top1_hit": 0.0125,
+  "top512pos_capture": 0.325,
+  "top512pos_chance_mean": 0.49487326708290735
+ },
+ "naive": {
+  "share_median": 0.010707534443127997,
+  "chance_median": 0.0012288411458333333,
+  "enrichment_median": 8.483056342125767,
+  "top1_hit": 0.1125,
+  "top512pos_capture": 0.6625,
+  "top512pos_chance_mean": 0.5155421856061441
+ },
+ "naive_share_gt_true_share_scans": 59,
+ "note": "POST HOC; activ positions (65,536) = 32,768 kept tokens x 2 duplicates; top-512 activ positions = top-256 tokens"
+}
