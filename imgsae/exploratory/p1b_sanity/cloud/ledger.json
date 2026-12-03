@@ -2281,7 +2281,9 @@
     "mem_gib": 32,
     "launch": "spawn"
    },
-   "closed": null
+   "closed": "2026-12-03T18:24:21",
+   "measured_usd": 0.6468,
+   "note": "collected; 1 call(s), container 19.9 min"
   },
   {
    "id": "s15_b1-096",
@@ -2294,6 +2296,46 @@
     "jobs": [
      "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 2, 6)",
      "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 3, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T18:21:38",
+   "measured_usd": 1.0053,
+   "note": "collected; 2 call(s), container 31.9 min"
+  },
+  {
+   "id": "s15_b1-097",
+   "task": "s15_b1",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T18:22:57",
+   "worst_usd": 1.2475,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 4, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": null
+  },
+  {
+   "id": "s15_b1-098",
+   "task": "s15_b1",
+   "profile": "armanfo",
+   "opened": "2026-12-03T18:25:28",
+   "worst_usd": 1.2475,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 5, 6)"
     ],
     "timeout_min": 45,
     "gpu": "L4",
@@ -3264,6 +3306,22 @@
    "open_worst_usd": 0,
    "lag_usd": 4.8391,
    "project_committed_usd": 102.5632
+  },
+  {
+   "time": "2026-12-03T18:22:57",
+   "profile": "shforghani2002",
+   "month_used_usd": 13.0375,
+   "open_worst_usd": 0,
+   "lag_usd": 4.1207,
+   "project_committed_usd": 103.5685
+  },
+  {
+   "time": "2026-12-03T18:25:28",
+   "profile": "armanfo",
+   "month_used_usd": 22.3611,
+   "open_worst_usd": 0,
+   "lag_usd": 4.4828,
+   "project_committed_usd": 104.2153
   }
  ]
 }

@@ -1507,7 +1507,7 @@ def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, t
     def set_opt(c, key, val):                            # replace an existing --opts value or append it (never a duplicate key)
         if key in c: i = c.index(key); c[i + 1] = str(val)
         else: c += [key, str(val)]
-    nw = 0 if (workers0 or flip_json) else (int(cmd[cmd.index("dataloader.num_workers") + 1]) if "dataloader.num_workers" in cmd else 4)   # 4 = config default
+    nw = 0 if workers0 else (int(cmd[cmd.index("dataloader.num_workers") + 1]) if "dataloader.num_workers" in cmd else 4)   # 4 = config default (flips too: the patch reaches forked workers)
     tok_env = ([f"HOOK_B1={tok_dir}"] + ([f"HOOK_B1POS={pos_dir}"] if pos_dir else ["HOOK_FINDER=/root/s15/finder_v1.npz"])) if tok_dir else []
     extra = [f"HOOK_CLIP={B1_CLIP}", f"HOOK_WORKERS={nw}"] + tok_env + ([f"HOOK_FLIP={flip_json}"] if flip_json else [])
     cmd = cmd[:1] + extra + cmd[1:]
@@ -1647,11 +1647,14 @@ def b1_score(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     return out
 
 
-@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=TEST_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=B1_SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def b1_flip(backbone_rev: str, list_name: str):
     """sensitivity S1: the prepared series of this list flagged by the z rule, depth reversed at load (HOOK_FLIP) + clipping, 3 seeds,
-    workers 0 (the flip counter must see every load); outputs /vol/b1/flip/<list>/<seed>/test.csv."""
+    configured loader workers (the patch reaches forked workers, as the clip check showed); the flip is verified per scan by its logit
+    differing from the scan's unflipped B1 logit (A2: flipped scans changed by >= 0.30); outputs /vol/b1/flip/<list>/<seed>/test.csv."""
+    import glob
     import os
+    import numpy as np
     t0 = time.time(); vol.reload()
     with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
     P = {}
@@ -1663,12 +1666,16 @@ def b1_flip(backbone_rev: str, list_name: str):
     if not keys: return out
     csv = f"/tmp/b1flip_{list_name}.csv"; _b1_csv(keys, P, csv); fj = f"/tmp/b1flip_{list_name}.json"; _wjson([P[k]["lz4_path"] for k in keys], fj)
     for i_s, s in enumerate(SEEDS):
-        left = TEST_TIMEOUT_MIN * 60 - (time.time() - t0) - 240
+        left = B1_SCORE_TIMEOUT_MIN * 60 - (time.time() - t0) - 180
         if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
         dst = f"/vol/b1/flip/{list_name}/{s}"
         if os.path.exists(f"{dst}/done.json") and json.load(open(f"{dst}/done.json")).get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
         rec = _b1_seed(s, keys, csv, dst, f"/tmp/b1flip_{s}", backbone_rev, 29800 + i_s, "/tmp/hf_modules_b1f", min(25 * 60, left), flip_json=fj)
-        rec["flip_ok"] = bool((rec.get("flip_seen") or {}).get("n_flip_seen") == len(keys)); rec["ok"] = bool(rec["ok"] and rec["flip_ok"])
+        base = {}
+        for f in sorted(glob.glob(f"/vol/b1/hooked/{list_name}/{s}/c*/test.csv")): base.update(_read_survival(f))
+        lg = rec.get("logits") or {}; d = [abs(lg[k][0] - base[k][0]) for k in keys if k in lg and k in base]
+        rec.update(n_compared=len(d), flip_min_abs_diff=min(d) if d else None, flip_median_abs_diff=float(np.median(d)) if d else None)
+        rec["flip_ok"] = bool(len(d) == len(keys) and min(d) > 1e-6); rec["ok"] = bool(rec["ok"] and rec["flip_ok"])
         if rec["ok"]: _wjson(dict(n=len(keys), keys=keys), f"{dst}/done.json")
         rec.pop("logits", None); _commit_retry(); out["seeds"][s] = rec
         if not rec["ok"]: break
@@ -1785,7 +1792,7 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
             LN.launch_many(b1_score, [(backbone_rev, list_name, c, nchunk) for c in ids], B1_TASK, APP, f"s15_b1_score_{list_name}", B1_SCORE_TIMEOUT_MIN, "L4", 8, 32,
                            result_name=f"s15_b1_score_{list_name}", profile=profile)
         elif step == "b1_flip":
-            need_rev(); LN.launch(b1_flip, B1_TASK, APP, f"s15_b1_flip_{list_name}", TEST_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev, list_name), result_name=f"s15_b1_flip_{list_name}", profile=profile)
+            need_rev(); LN.launch(b1_flip, B1_TASK, APP, f"s15_b1_flip_{list_name}", B1_SCORE_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev, list_name), result_name=f"s15_b1_flip_{list_name}", profile=profile)
         else:
             LN.launch(b1_count, B1_TASK, APP, f"s15_b1_count_{list_name}", 10, None, 1, 2, args=(list_name,), result_name=f"s15_b1_count_{list_name}", profile=profile)
     else:
