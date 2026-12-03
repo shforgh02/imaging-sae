@@ -1716,7 +1716,7 @@ def _check_gz(list_name):
 
 @app.local_entrypoint()
 def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone_rev: str = "", list_name: str = "pilot",
-         threads: int = 1, nchunk: int = 4):
+         threads: int = 1, nchunk: int = 4, chunk_ids: str = ""):
     """pilot steps (smoke, prep, score, hooked, diag, count) as before; test lists (TEST_PLAN.md): --list-name test_A on armanfo,
     test_B on forghanishayan, booked to task sybil15_test: smoke, prep (--nshard <= 8 --threads 3), score_test (--nchunk <= 4)."""
     sys.path.insert(0, str(L2_CLOUD)); import launch as LN
@@ -1780,7 +1780,9 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
                            result_name=f"s15_b1_prep_{list_name}", profile=profile)
         elif step == "b1_score":
             need_rev(); assert 1 <= nchunk <= 8
-            LN.launch_many(b1_score, [(backbone_rev, list_name, c, nchunk) for c in range(nchunk)], B1_TASK, APP, f"s15_b1_score_{list_name}", B1_SCORE_TIMEOUT_MIN, "L4", 8, 32,
+            ids = [int(x) for x in chunk_ids.split(",")] if chunk_ids else list(range(nchunk))   # same chunks (fixed by nchunk); launched in groups
+            assert ids and all(0 <= c < nchunk for c in ids) and len(set(ids)) == len(ids)
+            LN.launch_many(b1_score, [(backbone_rev, list_name, c, nchunk) for c in ids], B1_TASK, APP, f"s15_b1_score_{list_name}", B1_SCORE_TIMEOUT_MIN, "L4", 8, 32,
                            result_name=f"s15_b1_score_{list_name}", profile=profile)
         elif step == "b1_flip":
             need_rev(); LN.launch(b1_flip, B1_TASK, APP, f"s15_b1_flip_{list_name}", TEST_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev, list_name), result_name=f"s15_b1_flip_{list_name}", profile=profile)

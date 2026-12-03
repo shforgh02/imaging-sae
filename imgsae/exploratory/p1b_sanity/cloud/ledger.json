@@ -3107,6 +3107,14 @@
    "open_worst_usd": 0,
    "lag_usd": 3.2477,
    "project_committed_usd": 99.5116
+  },
+  {
+   "time": "2026-12-03T17:40:26",
+   "profile": "armanfo",
+   "month_used_usd": 20.3922,
+   "open_worst_usd": 0,
+   "lag_usd": 3.6498,
+   "project_committed_usd": 98.2709
   }
  ]
 }
