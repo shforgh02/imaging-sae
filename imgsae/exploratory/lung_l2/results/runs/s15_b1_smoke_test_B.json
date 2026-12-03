@@ -13,46 +13,598 @@
  "prep": [
   {
    "key": "1.2.840.113654.2.55.100144660730616782186218284915321277868__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
+   "shape": [
+    256,
+    256,
+    256
+   ],
+   "below": 0.1437322497367859
   },
   {
    "key": "1.2.840.113654.2.55.10024314891196335008946088950756359679__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.100278791441683378766543361742428351749__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.100336322204584948547060948670492348869__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.100747794284619117114301353478552809077__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.100861687963305669261596931863662203171__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.100912297637224349543421877525592484681__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.101048866352630052345233245167428895198__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.101492932704130752499715141108584378241__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
-  },
-  {
-   "key": "1.2.840.113654.2.55.101532270095883265506967020456516389072__full",
-   "error": "NotADirectoryError(20, 'Not a directory')"
+   "shape": [
+    245,
+    256,
+    256
+   ],
+   "below": 0.0
   }
  ],
  "finder_sha256": "10b1870ffb91b4f65bdfd39c4d87b71f46fbb4305be4fff6530a1a72c39f9b50",
- "smoke_keys_out_of_clip_range": false,
- "container_min": 5.3021
+ "smoke_keys_out_of_clip_range": true,
+ "seed1_tokens": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": {
+   "same_pos": true,
+   "features_differ": true,
+   "shapes_ok": true,
+   "finite": true
+  },
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": {
+   "same_pos": true,
+   "features_differ": true,
+   "shapes_ok": true,
+   "finite": true
+  }
+ },
+ "run_seed1": {
+  "rc": 0,
+  "sec": 20.34,
+  "err_tail": "h.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1203 15:37:05.162343473 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/2 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:02<00:02,  2.41s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.23s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.43s/it]\n",
+  "num_workers": 4,
+  "n_rows": 2,
+  "all_keys": true,
+  "finite": true,
+  "shape_ok": true,
+  "hidden_rows": 2,
+  "acc_match": true,
+  "hidden_finite": true,
+  "clip_check": {
+   "clip": [
+    -1024,
+    3071
+   ],
+   "n": 2,
+   "min_input": -1024.0,
+   "max_input": 3060.0,
+   "num_workers": "4"
+  },
+  "clip_ok": true,
+  "tokens_present": true,
+  "n_records": 2,
+  "c1_max": 0.0,
+  "blocks_complete": true,
+  "n_top_min": 1024,
+  "n_rand_min": 512,
+  "n_not_contiguous": 0,
+  "n_scores_not_finite": 2,
+  "ok": true
+ },
+ "run_workers": {
+  "rc": 0,
+  "sec": 29.78,
+  "err_tail": "h.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1203 15:36:24.902183608 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/2 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:02<00:02,  2.80s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:03<00:00,  1.41s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:03<00:00,  1.64s/it]\n",
+  "num_workers": 4,
+  "logits": {
+   "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": [
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375
+   ],
+   "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": [
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125
+   ]
+  },
+  "n_rows": 2,
+  "all_keys": true,
+  "finite": true,
+  "shape_ok": true,
+  "hidden_rows": 2,
+  "acc_match": true,
+  "hidden_finite": true,
+  "clip_check": {
+   "clip": [
+    -1024,
+    3071
+   ],
+   "n": 2,
+   "min_input": -1024.0,
+   "max_input": 3060.0,
+   "num_workers": "4"
+  },
+  "clip_ok": true,
+  "tokens_present": true,
+  "n_records": 2,
+  "c1_max": 0.0,
+  "blocks_complete": true,
+  "n_top_min": 1024,
+  "n_rand_min": 512,
+  "n_not_contiguous": 0,
+  "n_scores_not_finite": 0,
+  "ok": true
+ },
+ "run_workers0": {
+  "rc": 0,
+  "sec": 18.16,
+  "err_tail": "h.float32)\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1203 15:36:47.871610686 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/2 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:00<00:00,  1.13it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:01<00:00,  1.64it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:01<00:00,  1.54it/s]\n",
+  "num_workers": 0,
+  "logits": {
+   "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": [
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375,
+    -4.4375
+   ],
+   "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": [
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125,
+    -2.8125
+   ]
+  },
+  "n_rows": 2,
+  "all_keys": true,
+  "finite": true,
+  "shape_ok": true,
+  "hidden_rows": 2,
+  "acc_match": true,
+  "hidden_finite": true,
+  "clip_check": {
+   "clip": [
+    -1024,
+    3071
+   ],
+   "n": 2,
+   "min_input": -1024.0,
+   "max_input": 3060.0,
+   "num_workers": "0"
+  },
+  "clip_ok": true,
+  "ok": true
+ },
+ "same_logits_workers_vs_0": true,
+ "workers_test_real": true,
+ "depth_check": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": {
+   "depth_real": 256,
+   "lz4_depth": 256
+  },
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": {
+   "depth_real": 245,
+   "lz4_depth": 245
+  }
+ },
+ "depth_ok": true,
+ "meta": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": {
+   "source": "rave_metadata",
+   "rave_original_spacing": [
+    0.664062,
+    0.664062,
+    2.5000000697674416
+   ],
+   "sitk": [
+    0.664062,
+    0.664062,
+    2.5000000697674416
+   ]
+  },
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": {
+   "source": "rave_metadata",
+   "rave_original_spacing": [
+    0.558594,
+    0.558594,
+    2.0
+   ],
+   "sitk": [
+    0.558594,
+    0.558594,
+    2.0
+   ]
+  }
+ },
+ "meta_ok": true,
+ "token_shapes": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": {
+   "fine_top": [
+    1024,
+    384
+   ],
+   "early_top": [
+    1024,
+    384
+   ],
+   "pos_top": [
+    1024,
+    3
+   ],
+   "fine_rand": [
+    512,
+    384
+   ],
+   "early_rand": [
+    512,
+    384
+   ],
+   "pos_rand": [
+    512,
+    3
+   ],
+   "mid": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "mid_stage0": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse_stage0": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "coarse_stage1": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "mid_input": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse_input": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "fine_norm": [
+    32,
+    32,
+    64
+   ],
+   "early_norm": [
+    32,
+    32,
+    64
+   ],
+   "fine_body_mean": [
+    384
+   ],
+   "att_img1": [
+    32,
+    32,
+    64
+   ],
+   "att_vol1": [
+    32
+   ],
+   "att_vol2": [
+    32
+   ],
+   "max_arg": [
+    1152
+   ],
+   "depth_real": [],
+   "d0": [],
+   "kernel": [
+    3
+   ],
+   "score_top": [
+    1024
+   ],
+   "score_map": [
+    32,
+    32,
+    64
+   ],
+   "hu_mean": [
+    32,
+    32,
+    64
+   ],
+   "hu_sd": [
+    32,
+    32,
+    64
+   ],
+   "hu_max": [
+    32,
+    32,
+    64
+   ],
+   "frac_lung": [
+    32,
+    32,
+    64
+   ],
+   "frac_soft": [
+    32,
+    32,
+    64
+   ],
+   "frac_ggo": [
+    32,
+    32,
+    64
+   ],
+   "frac_calc": [
+    32,
+    32,
+    64
+   ],
+   "real_slices": [
+    256
+   ],
+   "slab_real": [
+    32
+   ],
+   "xin_shape": [
+    3
+   ]
+  },
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": {
+   "fine_top": [
+    1024,
+    384
+   ],
+   "early_top": [
+    1024,
+    384
+   ],
+   "pos_top": [
+    1024,
+    3
+   ],
+   "fine_rand": [
+    512,
+    384
+   ],
+   "early_rand": [
+    512,
+    384
+   ],
+   "pos_rand": [
+    512,
+    3
+   ],
+   "mid": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "mid_stage0": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse_stage0": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "coarse_stage1": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "mid_input": [
+    384,
+    8,
+    8,
+    16
+   ],
+   "coarse_input": [
+    384,
+    2,
+    2,
+    4
+   ],
+   "fine_norm": [
+    32,
+    32,
+    64
+   ],
+   "early_norm": [
+    32,
+    32,
+    64
+   ],
+   "fine_body_mean": [
+    384
+   ],
+   "att_img1": [
+    32,
+    32,
+    64
+   ],
+   "att_vol1": [
+    32
+   ],
+   "att_vol2": [
+    32
+   ],
+   "max_arg": [
+    1152
+   ],
+   "depth_real": [],
+   "d0": [],
+   "kernel": [
+    3
+   ],
+   "score_top": [
+    1024
+   ],
+   "score_map": [
+    32,
+    32,
+    64
+   ],
+   "hu_mean": [
+    32,
+    32,
+    64
+   ],
+   "hu_sd": [
+    32,
+    32,
+    64
+   ],
+   "hu_max": [
+    32,
+    32,
+    64
+   ],
+   "frac_lung": [
+    32,
+    32,
+    64
+   ],
+   "frac_soft": [
+    32,
+    32,
+    64
+   ],
+   "frac_ggo": [
+    32,
+    32,
+    64
+   ],
+   "frac_calc": [
+    32,
+    32,
+    64
+   ],
+   "real_slices": [
+    256
+   ],
+   "slab_real": [
+    32
+   ],
+   "xin_shape": [
+    3
+   ]
+  }
+ },
+ "token_values": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": {
+   "finite": true,
+   "differ": {
+    "mid_vs_mid_stage0": true,
+    "mid_input_vs_stage0": true,
+    "early_vs_fine": true,
+    "coarse_stage0_vs_1": true
+   },
+   "alignment": {
+    "input_vs_stage0": [
+     -0.5857630372047424,
+     -0.6319602727890015
+    ],
+    "stage0_vs_final": [
+     0.8930724263191223,
+     0.8123190999031067
+    ]
+   },
+   "ranges": true,
+   "ok": true
+  },
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": {
+   "finite": true,
+   "differ": {
+    "mid_vs_mid_stage0": true,
+    "mid_input_vs_stage0": true,
+    "early_vs_fine": true,
+    "coarse_stage0_vs_1": true
+   },
+   "alignment": {
+    "input_vs_stage0": [
+     -0.6215989589691162,
+     -0.6669903993606567
+    ],
+    "stage0_vs_final": [
+     0.9123555421829224,
+     0.8422048091888428
+    ]
+   },
+   "ranges": true,
+   "ok": true
+  }
+ },
+ "full_rec": [
+  {
+   "key": "1.2.840.113654.2.55.100144660730616782186218284915321277868__full",
+   "c1_maxdiff_s0": 0.0,
+   "blocks_complete_s0": true,
+   "c1_maxdiff_s1": 0.0,
+   "blocks_complete_s1": true,
+   "c1_maxdiff_s2": 0.0,
+   "blocks_complete_s2": true,
+   "real_contiguous": true,
+   "scores_finite": true,
+   "depth_real": 256,
+   "d0": 0,
+   "n_top": 1024,
+   "n_rand": 512,
+   "n_body": 52087,
+   "top_score": 2.3677242373448957
+  },
+  {
+   "key": "1.2.840.113654.2.55.10024314891196335008946088950756359679__full",
+   "c1_maxdiff_s0": 0.0,
+   "blocks_complete_s0": true,
+   "c1_maxdiff_s1": 0.0,
+   "blocks_complete_s1": true,
+   "c1_maxdiff_s2": 0.0,
+   "blocks_complete_s2": true,
+   "real_contiguous": true,
+   "scores_finite": true,
+   "depth_real": 245,
+   "d0": 5,
+   "n_top": 1024,
+   "n_rand": 512,
+   "n_body": 42255,
+   "top_score": 3.014617588557236
+  }
+ ],
+ "ok": true,
+ "bytes_per_scan": {
+  "1.2.840.113654.2.55.100144660730616782186218284915321277868__full": 6369374,
+  "1.2.840.113654.2.55.10024314891196335008946088950756359679__full": 6369374
+ },
+ "container_min": 2.7312
 }
