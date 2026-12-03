@@ -1,0 +1,56 @@
+{
+ "n": 80,
+ "paired_top256": {
+  "naive": {
+   "capture": 0.6625,
+   "chance_mean": 0.36195771774034646
+  },
+  "true": {
+   "capture": 0.325,
+   "chance_mean": 0.32187762262650843
+  }
+ },
+ "depth": {
+  "naive": {
+   "share_median": 0.2682309038937092,
+   "chance_median": 0.09375
+  },
+  "true": {
+   "share_median": 0.15552364848554134,
+   "chance_median": 0.03708791208791209
+  }
+ },
+ "inplane": {
+  "naive": {
+   "share_median": 0.047449148752741324,
+   "chance_median": 0.015625
+  },
+  "true": {
+   "share_median": 0.02596342770266347,
+   "chance_median": 0.02734375
+  }
+ },
+ "laterality_match": {
+  "naive": 0.9375,
+  "true": 0.4375
+ },
+ "channel_max_fine": {
+  "naive": {
+   "in_box_median": 0.0,
+   "chance_median": 0.0012288411458333333
+  },
+  "true": {
+   "in_box_median": 0.11979166666666666,
+   "chance_median": 0.0011555989583333333
+  }
+ },
+ "cross_patient": {
+  "naive_own_over_other_median": 2.3869566731760345,
+  "true_own_over_other_median": 1.2858274020916518,
+  "naive_own_gt_other_mean": 0.725,
+  "true_own_gt_other_mean": 0.575,
+  "naive_own_rank_median": 10.5,
+  "true_own_rank_median": 15.5
+ },
+ "note": "POST HOC, requested by the referee; descriptive; seed 0; 80 dev box scans"
+}
