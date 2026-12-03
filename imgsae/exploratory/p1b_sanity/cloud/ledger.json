@@ -2217,6 +2217,91 @@
    "closed": "2026-12-03T17:39:06",
    "measured_usd": 0.4542,
    "note": "collected; 8 call(s), container 43.0 min"
+  },
+  {
+   "id": "s15_b1-093",
+   "task": "s15_b1",
+   "profile": "armanfo",
+   "opened": "2026-12-03T17:41:21",
+   "worst_usd": 4.6901,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 0, 6)",
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 1, 6)",
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 2, 6)",
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 3, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T18:00:39",
+   "measured_usd": 1.9076,
+   "note": "collected; 4 call(s), container 63.6 min"
+  },
+  {
+   "id": "s15_b1-094",
+   "task": "s15_b1",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T17:41:50",
+   "worst_usd": 2.395,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 0, 6)",
+     "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 1, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T18:03:05",
+   "measured_usd": 1.1372,
+   "note": "collected; 2 call(s), container 37.4 min"
+  },
+  {
+   "id": "s15_b1-095",
+   "task": "s15_b1",
+   "profile": "armanfo",
+   "opened": "2026-12-03T18:04:20",
+   "worst_usd": 1.2475,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_A('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_A', 4, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": null
+  },
+  {
+   "id": "s15_b1-096",
+   "task": "s15_b1",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T18:04:40",
+   "worst_usd": 2.395,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 2, 6)",
+     "s15_b1_score_test_B('b9dfd833a947744382d4f1bd73b5dd72fcb58b34', 'test_B', 3, 6)"
+    ],
+    "timeout_min": 45,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": null
   }
  ],
  "checks": [
@@ -3115,6 +3200,70 @@
    "open_worst_usd": 0,
    "lag_usd": 3.6498,
    "project_committed_usd": 98.2709
+  },
+  {
+   "time": "2026-12-03T17:41:00",
+   "profile": "armanfo",
+   "month_used_usd": 20.3922,
+   "open_worst_usd": 0,
+   "lag_usd": 3.6498,
+   "project_committed_usd": 98.2709
+  },
+  {
+   "time": "2026-12-03T17:41:21",
+   "profile": "armanfo",
+   "month_used_usd": 20.3922,
+   "open_worst_usd": 0,
+   "lag_usd": 3.6498,
+   "project_committed_usd": 98.2709
+  },
+  {
+   "time": "2026-12-03T17:41:50",
+   "profile": "shforghani2002",
+   "month_used_usd": 11.0783,
+   "open_worst_usd": 0,
+   "lag_usd": 3.7019,
+   "project_committed_usd": 102.961
+  },
+  {
+   "time": "2026-12-03T18:01:19",
+   "profile": "armanfo",
+   "month_used_usd": 22.1511,
+   "open_worst_usd": 0,
+   "lag_usd": 5.5574,
+   "project_committed_usd": 102.5735
+  },
+  {
+   "time": "2026-12-03T18:03:30",
+   "profile": "armanfo",
+   "month_used_usd": 22.0211,
+   "open_worst_usd": 0,
+   "lag_usd": 5.5574,
+   "project_committed_usd": 101.3157
+  },
+  {
+   "time": "2026-12-03T18:03:54",
+   "profile": "armanfo",
+   "month_used_usd": 22.0211,
+   "open_worst_usd": 0,
+   "lag_usd": 5.5574,
+   "project_committed_usd": 101.3157
+  },
+  {
+   "time": "2026-12-03T18:04:20",
+   "profile": "armanfo",
+   "month_used_usd": 22.0211,
+   "open_worst_usd": 0,
+   "lag_usd": 5.5574,
+   "project_committed_usd": 101.3157
+  },
+  {
+   "time": "2026-12-03T18:04:40",
+   "profile": "shforghani2002",
+   "month_used_usd": 12.0875,
+   "open_worst_usd": 0,
+   "lag_usd": 4.8391,
+   "project_committed_usd": 102.5632
   }
  ]
 }
