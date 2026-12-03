@@ -561,11 +561,15 @@ if os.environ.get("HOOK_FLIP"):
 if FLIP:
     import rve as _rve
     _ls = _rve.load_sample
+    FLIP_SEEN = set()
     def _load_flip(path, *a, **kw):
         v = _ls(path, *a, **kw)
-        if os.path.normpath(str(path)) in FLIP: v = torch.flip(v, dims=[0]) if torch.is_tensor(v) else np.ascontiguousarray(np.asarray(v)[::-1])
+        if os.path.normpath(str(path)) in FLIP:
+            v = torch.flip(v, dims=[0]) if torch.is_tensor(v) else np.ascontiguousarray(np.asarray(v)[::-1]); FLIP_SEEN.add(os.path.normpath(str(path)))
         return v
     _rve.load_sample = _load_flip
+    import atexit
+    atexit.register(lambda: json.dump(dict(n_flip_listed=len(FLIP), n_flip_seen=len(FLIP_SEEN)), open(os.path.join(OUT, "flip_seen.json"), "w")))
 import hashlib
 _CHECKED = []
 # layout MEASURED on both saved pilot maps (1 Dec, exact equality): channels 0-383 = finest scale on a 32x32x32 grid stored twice along
@@ -785,7 +789,7 @@ def count(list_name: str = "pilot"):
 
 # ----------------------------------------------------------------------------------------------------------------- A2 fidelity test
 FID_TASK = "s15_fidelity"
-FID_VARIANTS = ("V0_hevc", "V1_hevc_orient", "V2_lz4", "V3_lz4_orient")
+FID_VARIANTS = ("V0_hevc", "V1_hevc_orient", "V2_lz4", "V3_lz4_orient", "V4_hevc_flip_all")
 
 
 def _orient(files):
@@ -875,10 +879,19 @@ def fid_score(backbone_rev: str):
     keys = sorted(k[:-5] for k in os.listdir("/vol/fid/orient") if k.endswith(".json") and os.path.exists(f"/vol/rve/{k[:-5]}/prep.json"))
     O = {k: json.load(open(f"/vol/fid/orient/{k}.json")) for k in keys}
     hevc = {k: f"/vol/rve/{k}/out" for k in keys}; lz4 = {k: O[k]["lz4_path"] for k in keys}
-    flipk = [k for k in keys if O[k]["flip"]]
-    V = {"V0_hevc": (hevc, []), "V1_hevc_orient": (hevc, [hevc[k] for k in flipk]), "V2_lz4": (lz4, []), "V3_lz4_orient": (lz4, [lz4[k] for k in flipk])}
+    # orientation rule = the z check (z rises with InstanceNumber = inferior -> superior). The SimpleITK direction[2,2] rule flagged all
+    # 100 pilot scans (ITK takes the slice normal, not the file order, after RAVE's InstanceNumber sort), while the smoke rebuilds showed
+    # RAVE volumes are superior -> inferior for most scans; V4 flips every scan as a sensitivity check.
+    flipk = [k for k in keys if O[k]["z_rule_flip"]]
+    V = {"V0_hevc": (hevc, []), "V1_hevc_orient": (hevc, [hevc[k] for k in flipk]), "V2_lz4": (lz4, []), "V3_lz4_orient": (lz4, [lz4[k] for k in flipk]),
+         "V4_hevc_flip_all": (hevc, [hevc[k] for k in keys])}
     out = dict(n_keys=len(keys), n_flip=len(flipk), n_flip_z_rule=sum(O[k]["z_rule_flip"] for k in keys),
                flip_rules_agree=sum(O[k]["flip"] == O[k]["z_rule_flip"] for k in keys), variants={})
+    import rve
+    t = rve.load_sample(lz4[keys[0]], use_hardware_acceleration=False); t = t.numpy() if hasattr(t, "numpy") else np.asarray(t)
+    out["lz4_load_check"] = dict(shape=list(t.shape), finite=bool(np.isfinite(t).all()), min=float(t.min()), p1=float(np.percentile(t, 1)), max=float(t.max()))
+    t = rve.load_sample(hevc[keys[0]], use_hardware_acceleration=False); t = t.numpy() if hasattr(t, "numpy") else np.asarray(t)
+    out["hevc_load_check"] = dict(shape=list(t.shape), min=float(t.min()), p1=float(np.percentile(t, 1)), max=float(t.max()))
     y = [i % 2 for i in range(len(keys))]
     for i_v, (v, (paths, flips)) in enumerate(V.items()):
         csv = f"/tmp/fid_{v}.csv"
@@ -891,6 +904,7 @@ def fid_score(backbone_rev: str):
             shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); rr = f"/tmp/frun_{v}"; shutil.rmtree(f"{rr}/{s}", ignore_errors=True)
             cmd = _test_cmd(s, dst, csv, rr, backbone_rev, 29700 + 10 * i_v + i_s, "", "/tmp/hf_modules_fid")
             cmd = cmd[:1] + ([f"HOOK_FLIP={fj}"] if flips else []) + cmd[1:]
+            if "dataloader.num_workers" not in cmd: cmd += ["dataloader.num_workers", "0"]   # review: the flip patch must run in this process
             r = _sh(cmd, cwd="/opt/pf", timeout=SEED_TIMEOUT_S); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1200:])
             src = f"{rr}/{s}/checkpoints/3/test.csv"
             if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
@@ -898,7 +912,10 @@ def fid_score(backbone_rev: str):
                 sv = _read_survival(f"{dst}/test.csv"); arr = np.array([sv[k] for k in keys if k in sv], float)
                 rec.update(all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()))
             except Exception as e: rec["parse_error"] = repr(e)[-400:]
-            if rec.get("all_keys") and rec.get("finite"): _wjson(dict(n=len(keys)), f"{dst}/done.json")
+            if os.path.exists(f"{dst}/flip_seen.json"):
+                with open(f"{dst}/flip_seen.json") as fh: rec["flip_seen"] = json.load(fh)
+            if flips and (rec.get("flip_seen") or {}).get("n_flip_seen") != len(flips): rec["flip_error"] = "not every listed scan was flipped"
+            if rec.get("all_keys") and rec.get("finite") and "flip_error" not in rec: _wjson(dict(n=len(keys)), f"{dst}/done.json")
             vol.commit(); out["variants"][v]["seeds"][s] = rec
     out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
