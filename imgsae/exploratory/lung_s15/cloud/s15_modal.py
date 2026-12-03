@@ -1676,7 +1676,8 @@ def b1_flip(backbone_rev: str, list_name: str):
         for f in sorted(glob.glob(f"/vol/b1/hooked/{list_name}/{s}/c*/test.csv")): base.update(_read_survival(f))
         lg = rec.get("logits") or {}; d = [abs(lg[k][0] - base[k][0]) for k in keys if k in lg and k in base]
         rec.update(n_compared=len(d), flip_min_abs_diff=min(d) if d else None, flip_median_abs_diff=float(np.median(d)) if d else None)
-        rec["flip_ok"] = bool(len(d) == len(keys) and min(d) > 1e-6); rec["ok"] = bool(rec["ok"] and rec["flip_ok"])
+        rec["n_unchanged"] = int(sum(x <= 1e-6 for x in d))      # logits are bf16 (step 0.0156 near |logit| 2-4): a real flip can round to the same value
+        rec["flip_ok"] = bool(len(d) == len(keys) and rec["n_unchanged"] <= 0.01 * len(keys)); rec["ok"] = bool(rec["ok"] and rec["flip_ok"])
         if rec["ok"]: _wjson(dict(n=len(keys), keys=keys), f"{dst}/done.json")
         rec.pop("logits", None); _commit_retry(); out["seeds"][s] = rec
         if not rec["ok"]: break
