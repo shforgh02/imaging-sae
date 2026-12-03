@@ -4,84 +4,84 @@
    "shard": 0,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 218,
-   "n_done": 205,
-   "n_skipped": 1,
+   "n_not_started": 0,
+   "n_done": 41,
+   "n_skipped": 383,
    "errors": {},
-   "container_min": 35.5186
+   "container_min": 8.742
   },
   {
    "shard": 1,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 184,
-   "n_done": 239,
-   "n_skipped": 1,
+   "n_not_started": 0,
+   "n_done": 23,
+   "n_skipped": 401,
    "errors": {},
-   "container_min": 35.262
+   "container_min": 5.1685
   },
   {
    "shard": 2,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 195,
-   "n_done": 228,
-   "n_skipped": 0,
+   "n_not_started": 0,
+   "n_done": 20,
+   "n_skipped": 403,
    "errors": {
-    "1.2.840.113654.2.55.313329203478385942725427791629226665115__full": "ing series:   0%|          | 0/1 [00:00<?, ?it/s]WARNING: In /tmp/SimpleITK-build/ITK-prefix/include/ITK-5.3/itkImageSeriesReader.hxx, line 477\\nImageSeriesReader (0x2b90a80042b0): Non uniform sampling or missing slices detected,  maximum nonuniformity:329.139\\n\\n\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.40s/it]\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.40s/it]\\n')"
+    "1.2.840.113654.2.55.313329203478385942725427791629226665115__full": "ing series:   0%|          | 0/1 [00:00<?, ?it/s]WARNING: In /tmp/SimpleITK-build/ITK-prefix/include/ITK-5.3/itkImageSeriesReader.hxx, line 477\\nImageSeriesReader (0x2accc8017320): Non uniform sampling or missing slices detected,  maximum nonuniformity:329.139\\n\\n\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.31s/it]\\nProcessing series: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:01<00:00,  1.31s/it]\\n')"
    },
-   "container_min": 35.3487
+   "container_min": 4.8292
   },
   {
    "shard": 3,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 98,
-   "n_done": 326,
-   "n_skipped": 0,
+   "n_not_started": 0,
+   "n_done": 0,
+   "n_skipped": 424,
    "errors": {},
-   "container_min": 35.2554
+   "container_min": 0.0917
   },
   {
    "shard": 4,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 219,
-   "n_done": 205,
-   "n_skipped": 0,
+   "n_not_started": 0,
+   "n_done": 44,
+   "n_skipped": 380,
    "errors": {},
-   "container_min": 35.693
+   "container_min": 11.843
   },
   {
    "shard": 5,
    "list": "test_B",
    "n_uids": 424,
-   "n_not_started": 204,
-   "n_done": 220,
-   "n_skipped": 0,
+   "n_not_started": 0,
+   "n_done": 31,
+   "n_skipped": 393,
    "errors": {},
-   "container_min": 35.297
+   "container_min": 7.9352
   },
   {
    "shard": 6,
    "list": "test_B",
    "n_uids": 423,
-   "n_not_started": 35,
-   "n_done": 188,
-   "n_skipped": 200,
+   "n_not_started": 0,
+   "n_done": 0,
+   "n_skipped": 423,
    "errors": {},
-   "container_min": 35.5541
+   "container_min": 0.0987
   },
   {
    "shard": 7,
    "list": "test_B",
    "n_uids": 423,
-   "n_not_started": 196,
-   "n_done": 227,
-   "n_skipped": 0,
+   "n_not_started": 0,
+   "n_done": 20,
+   "n_skipped": 403,
    "errors": {},
-   "container_min": 35.1943
+   "container_min": 4.2873
   }
  ],
- "container_min": 283.1231
+ "container_min": 42.9956
 }

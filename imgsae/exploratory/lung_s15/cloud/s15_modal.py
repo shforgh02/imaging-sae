@@ -1423,6 +1423,7 @@ def fine_count():
 B1_TASK = "s15_b1"
 B1_CLIP = "-1024,3071"                                    # RAVE configs/exporters/video_hevc.yaml hu_min, hu_max
 B1_LISTS = ("test_A", "test_B")
+B1_SCORE_TIMEOUT_MIN = 45                              # 3 seeds of about 555 scans: about 25 min (smaller worst case for the money guard)
 B1_ACCOUNT = {"test_A": "armanfo", "test_B": "shforghani2002"}   # half B moved off forghanishayan (project room 7.5 < about 8 needed); operational only
 
 
@@ -1611,7 +1612,7 @@ def b1_smoke(backbone_rev: str, list_name: str):
     return out
 
 
-@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=TEST_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=B1_SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
 def b1_score(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     """B1 scoring of chunk `chunk` (fixed by the list) of `list_name`: 3 seeds with clipping; seed 0 also saves the B1 tokens (written to
     /tmp, copied to /vol/b1/tokens only when the seed's checks pass); outputs in /vol/b1/hooked/<list>/<seed>/c<chunk>/ as in step 2."""
@@ -1627,7 +1628,7 @@ def b1_score(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     P = {k: json.load(open(f"/vol/b1/prep/{k}.json")) for k in keys}; csv = f"/tmp/b1_{list_name}_c{chunk}.csv"; _b1_csv(keys, P, csv)
     os.makedirs(f"/vol/b1/hooked/{list_name}", exist_ok=True); _wjson([P[k] for k in keys], f"/vol/b1/hooked/{list_name}/prep_c{chunk}.json"); _commit_retry()
     for i_s, s in enumerate(SEEDS):
-        left = TEST_TIMEOUT_MIN * 60 - (time.time() - t0) - 240
+        left = B1_SCORE_TIMEOUT_MIN * 60 - (time.time() - t0) - 180
         if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
         dst = f"/vol/b1/hooked/{list_name}/{s}/c{chunk}"
         if os.path.exists(f"{dst}/done.json") and json.load(open(f"{dst}/done.json")).get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
@@ -1779,7 +1780,7 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
                            result_name=f"s15_b1_prep_{list_name}", profile=profile)
         elif step == "b1_score":
             need_rev(); assert 1 <= nchunk <= 8
-            LN.launch_many(b1_score, [(backbone_rev, list_name, c, nchunk) for c in range(nchunk)], B1_TASK, APP, f"s15_b1_score_{list_name}", TEST_TIMEOUT_MIN, "L4", 8, 32,
+            LN.launch_many(b1_score, [(backbone_rev, list_name, c, nchunk) for c in range(nchunk)], B1_TASK, APP, f"s15_b1_score_{list_name}", B1_SCORE_TIMEOUT_MIN, "L4", 8, 32,
                            result_name=f"s15_b1_score_{list_name}", profile=profile)
         elif step == "b1_flip":
             need_rev(); LN.launch(b1_flip, B1_TASK, APP, f"s15_b1_flip_{list_name}", TEST_TIMEOUT_MIN, "L4", 8, 32, args=(backbone_rev, list_name), result_name=f"s15_b1_flip_{list_name}", profile=profile)
