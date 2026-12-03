@@ -21,7 +21,8 @@ TASK, APP, VOL = "sybil15_pilot", "imgsae-s15", "imgsae-s15"
 PROFILE_ONLY = "shforghani2002"
 # lists (TEST_PLAN.md section 5): each list runs on one account and is booked to one task
 LISTS = {"pilot": ("pilot_cloud.csv.gz", "shforghani2002", "sybil15_pilot"), "test_A": ("test_A_cloud.csv.gz", "armanfo", "sybil15_test"),
-         "test_B": ("test_B_cloud.csv.gz", "forghanishayan", "sybil15_test")}
+         "test_B": ("test_B_cloud.csv.gz", "forghanishayan", "sybil15_test"),
+         "fine": ("fine_cloud.csv.gz", "shforghani2002", "s15_fine_pilot")}        # fine-map pilot (FINE_PILOT_PLAN.md, 3 Dec; dev only)
 PROFILE_TASK = {v[1]: v[2] for v in LISTS.values()}
 PF_COMMIT = "47506d5267cb448867fe415d416910ce6aad9422"
 RAVE_COMMIT = "20adeb873021c864e9410fae8898b0c8da309769"
@@ -63,7 +64,8 @@ image = (modal.Image.debian_slim(python_version="3.10")
          .env({"HF_HOME": "/vol/hf/home", "TOKENIZERS_PARALLELISM": "false", "WANDB_MODE": "disabled", "PYTHONPATH": "/opt/pf"})
          .add_local_file(str(LIST_LOCAL), f"/root/s15/{LIST_GZ}")
          .add_local_file(str(LIST_LOCAL.with_name("test_A_cloud.csv.gz")), "/root/s15/test_A_cloud.csv.gz")
-         .add_local_file(str(LIST_LOCAL.with_name("test_B_cloud.csv.gz")), "/root/s15/test_B_cloud.csv.gz"))
+         .add_local_file(str(LIST_LOCAL.with_name("test_B_cloud.csv.gz")), "/root/s15/test_B_cloud.csv.gz")
+         .add_local_file(str(LIST_LOCAL.with_name("fine_cloud.csv.gz")), "/root/s15/fine_cloud.csv.gz"))
 
 app = modal.App(APP, image=image)
 vol = modal.Volume.from_name(VOL, create_if_missing=True)
@@ -570,6 +572,90 @@ if FLIP:
     _rve.load_sample = _load_flip
     import atexit
     atexit.register(lambda: json.dump(dict(n_flip_listed=len(FLIP), n_flip_seen=len(FLIP_SEEN)), open(os.path.join(OUT, "flip_seen.json"), "w")))
+# Fine-map pilot (FINE_PILOT_PLAN.md, 3 Dec; dev only). HOOK_PERTURB = JSON {image path: [d0, d1, h0, h1, w0, w1, delta_hu]} adds delta_hu to
+# that box of the loaded volume (smoke check C2); HOOK_FULL = folder for the full native maps of every test scan (batch size 1, workers 0).
+# Without these variables nothing changes.
+PERT = {}
+if os.environ.get("HOOK_PERTURB"):
+    with open(os.environ["HOOK_PERTURB"]) as _f: PERT = {os.path.normpath(k): v for k, v in json.load(_f).items()}
+FULL = os.environ.get("HOOK_FULL", ""); LAST = {}; MODEL = {}; IDS = {}; FULLREC = []
+if PERT or FULL:
+    import rve as _rve2
+    _ls2 = _rve2.load_sample
+    PERT_SEEN = set()
+    def _load_full(path, *a, **kw):
+        v = _ls2(path, *a, **kw); p = os.path.normpath(str(path)); LAST.update(path=p, depth=int(v.shape[0]))
+        if p in PERT:
+            d0, d1, h0, h1, w0, w1, dv = PERT[p]
+            v = v.clone() if torch.is_tensor(v) else np.array(v, copy=True)
+            v[d0:d1, h0:h1, w0:w1] += dv; PERT_SEEN.add(p)
+        return v
+    _rve2.load_sample = _load_full
+    import atexit
+    atexit.register(lambda: json.dump(dict(n_pert_listed=len(PERT), n_pert_seen=len(PERT_SEEN)), open(os.path.join(OUT, "pert_seen.json"), "w")))
+def _h16(x):
+    x = x.detach().float().cpu(); assert torch.isfinite(x).all(), "non-finite values"; y = x.to(torch.float16)
+    return (y if torch.isfinite(y).all() else x).numpy()
+def _id_maps(vis, modality, native):
+    """traces every token and every activ position to its true (native) position with the authors' own functions: an ID volume (native
+    linear index) goes through visual._build_multiscale_tokens (window order; coarser scales are max-pooled, so a block's ID = its last
+    voxel), then through the final steps of MultimodalAtlas.forward in pillar/models/backbones/mmatlas.py (commit 47506d5, copied below:
+    feats_for_head, the layout rearrange and the nearest resize). Check C1 compares the result with the real activ of every scan."""
+    import math
+    import torch.nn.functional as F
+    from einops import rearrange
+    mc = vis.model_config["modalities"][modality]
+    ids = torch.arange(native[0] * native[1] * native[2], dtype=torch.float64).reshape(1, 1, *native)
+    stages, _ = vis._build_multiscale_tokens(ids, merge_ratio=mc["merge_ratio"], local2global=mc["local2global"])
+    layout = vis.prepare_multiscale_layout(img_size=mc["image_size"], merge_ratio=mc["merge_ratio"], local2global=mc["local2global"], patch_size=mc["patch_size"])
+    res = [mc["image_size"][i] // mc["patch_size"][i] for i in range(3)]
+    tok, act, blk, k = [], [], [], [1, 1, 1]
+    for i, st in enumerate(stages):
+        tok.append(st[..., 0].reshape(-1).round().long())
+        gs = layout[i]["grid_size"]
+        if math.prod(gs) > 1 and len(st.shape) == 3: sc = rearrange(st, "(b nw) k c -> b (nw k) c", b=1)
+        elif len(st.shape) == 3 and st.shape[0] == 1: sc = st
+        else: raise RuntimeError(f"scale {i}: unexpected token shape {tuple(st.shape)}")
+        m0, m1, m2 = layout[i]["window_dims"]; g0, g1, g2 = gs
+        sc = rearrange(sc, "b (g2 g0 g1 m2 m0 m1) c -> b c (g2 m2) (g0 m0) (g1 m1)", g2=g2, g1=g1, g0=g0, m2=m2, m1=m1, m0=m0)
+        sc = F.interpolate(sc, size=res, mode="nearest")
+        act.append(sc[0, 0].round().long()); blk.append(list(k)); k = [a * b for a, b in zip(k, mc["local2global"])]
+    return dict(tok=tok, act=act, blk=blk, native=list(native), res=res, layout=layout, n_scales=len(stages))
+def _full(bb, pool, xin, i, key):
+    """per scan: the three scales in their true positions (from the backbone's stage outputs), check C1, the pool's attention, the
+    position of every channel's global maximum, the hidden vector and per-token input statistics; one .npz per scan in HOOK_FULL."""
+    import torch.nn.functional as F
+    assert bb["activ"].shape[0] == 1, "HOOK_FULL needs batch size 1"
+    if not IDS: IDS.update(_id_maps(MODEL["visual"], "chest_ct", CUR["pe_shape"]))
+    activ = bb["activ"][i].detach(); n = IDS["native"]; rec = dict(key=key, path=LAST.get("path"), depth_rve=LAST.get("depth")); arrs = {}
+    C = activ.shape[0] // IDS["n_scales"]
+    for s in range(IDS["n_scales"]):
+        t = CUR[f"atlas{s}"]; x = t.reshape(-1, t.shape[-1])                    # tokens in window order
+        tid = IDS["tok"][s].to(x.device)
+        assert x.shape[0] == tid.numel() and x.shape[1] == C, f"scale {s}: tokens {tuple(x.shape)} vs {tid.numel()} ids"
+        order = torch.argsort(tid); sid = tid[order]; aid = IDS["act"][s].to(x.device).reshape(-1)
+        pos = torch.searchsorted(sid, aid).clamp(max=sid.numel() - 1)
+        assert bool((sid[pos] == aid).all()), f"scale {s}: an activ position is not traced to a token"
+        g = x[order[pos]].T.reshape(C, *activ.shape[1:]).float()
+        rec[f"c1_maxdiff_s{s}"] = float((activ[s * C:(s + 1) * C].float() - g).abs().max())
+        f = IDS["blk"][s]; sh = [n[0] // f[0], n[1] // f[1], n[2] // f[2]]
+        b0 = (tid // (n[1] * n[2])) // f[0]; b1 = ((tid // n[2]) % n[1]) // f[1]; b2 = (tid % n[2]) // f[2]
+        lin = (b0 * sh[1] + b1) * sh[2] + b2
+        rec[f"blocks_complete_s{s}"] = bool(torch.unique(lin).numel() == lin.numel() == sh[0] * sh[1] * sh[2])
+        nat = torch.zeros(C, sh[0] * sh[1] * sh[2], dtype=torch.float32, device=x.device); nat[:, lin] = x.T.float()
+        arrs[("fine", "mid", "coarse")[s]] = _h16(nat.reshape(C, *sh))
+    v = xin.float().reshape(1, 1, *xin.shape[-3:]); k = tuple(v.shape[2 + j] // n[j] for j in range(3))
+    assert all(v.shape[2 + j] == k[j] * n[j] for j in range(3)), "input is not a multiple of the native grid"
+    mu = F.avg_pool3d(v, k); sd = (F.avg_pool3d(v * v, k) - mu * mu).clamp(min=0).sqrt()
+    arrs.update(hu_mean=_h16(mu[0, 0]), hu_sd=_h16(sd[0, 0]), frac_lung=_h16(F.avg_pool3d(((v > -950) & (v < -500)).float(), k)[0, 0]),
+                frac_soft=_h16(F.avg_pool3d((v > -300).float(), k)[0, 0]))
+    arrs["att_img1"] = pool["image_attention_softmax_1"][i].detach().float().reshape(activ.shape[1:]).cpu().numpy()
+    arrs["att_vol1"] = pool["volume_attention_softmax_1"][i].detach().float().reshape(-1).cpu().numpy()
+    arrs["att_vol2"] = pool["volume_attention_softmax_2"][i].detach().float().reshape(-1).cpu().numpy()
+    arrs["max_arg"] = activ.reshape(activ.shape[0], -1).float().argmax(1).int().cpu().numpy()
+    arrs["hidden"] = pool["hidden"][i].detach().float().cpu().numpy()
+    arrs["depth_rve"] = np.array(LAST.get("depth", -1), np.int32); arrs["kernel"] = np.array(k, np.int32)
+    np.savez(f"{FULL}/{key}.tmp.npz", **arrs); os.replace(f"{FULL}/{key}.tmp.npz", f"{FULL}/{key}.npz"); FULLREC.append(rec)
 import hashlib
 _CHECKED = []
 # layout MEASURED on both saved pilot maps (1 Dec, exact equality): channels 0-383 = finest scale on a 32x32x32 grid stored twice along
@@ -621,6 +707,14 @@ def build_model(args):
         def st_hk(mod, inp, out, i=i):
             if f"atlas{i}" not in SHAPES: SHAPES[f"atlas{i}"] = _desc(out)   # shapes only, once; no tensor kept
         a.register_forward_hook(st_hk)
+    if FULL:                                            # fine-map pilot: keep each scale's finished tokens and the patch grid shape
+        vis = m.backbone_model.visual; MODEL["visual"] = vis
+        for pe in vis.patch_embeds.values():
+            def pe_hk(mod, inp, out): CUR["pe_shape"] = tuple(out.shape[2:])
+            pe.register_forward_hook(pe_hk)
+        for i, a in enumerate(vis.atlas_models):
+            def cap_hk(mod, inp, out, i=i): CUR[f"atlas{i}"] = out[0].detach()
+            a.register_forward_hook(cap_hk)
     return m
 T.build_model = build_model
 
@@ -634,6 +728,7 @@ T.build_engine = build_engine
 _step = Classifier.step
 def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"):
     CUR.clear()
+    xin = batch["x"].clone() if FULL else None          # the dataset's HU volume (after its depth padding), before the engine's windowing
     try:
         r = _step(self, model, batch, batch_idx, epoch=epoch, split=split, device=device)
         if split == "test":
@@ -643,6 +738,7 @@ def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"
                 hid_i = pool["hidden"][i].detach().float().cpu().numpy(); bbp_i = bb["pooled"][i].detach().float().cpu().numpy()
                 REC["acc"].append(acc_i); REC["hidden"].append(hid_i); REC["bb_pooled"].append(bbp_i)
                 if TOK: _tokens(bb["activ"][i].detach(), acc_i)
+                if FULL: _full(bb, pool, xin[i], i, acc_i)
                 if REC["n_maps"] < NMAP:
                     np.save(f"{OUT}/activ_{REC['n_maps']}.npy", bb["activ"][i].detach().cpu().to(torch.float16).numpy()); REC["n_maps"] += 1
             if REC["shapes"] is None: REC["shapes"] = dict(backbone=_desc(bb), pool=_desc(pool))
@@ -656,6 +752,12 @@ def _save():
         np.savez(f"{OUT}/hooked.npz", acc=np.array(REC["acc"]), hidden=np.stack(REC["hidden"]), bb_pooled=np.stack(REC["bb_pooled"]))
     with open(f"{OUT}/shapes.json", "w") as f:
         json.dump(dict(shapes=REC["shapes"], atlas_stages=SHAPES, n=len(REC["acc"]), n_maps=REC["n_maps"]), f)
+    if FULL:
+        with open(f"{OUT}/full_rec.json", "w") as f: json.dump(FULLREC, f)
+        if IDS:
+            np.savez(f"{OUT}/ids.npz", native=np.array(IDS["native"]), res=np.array(IDS["res"]), blk=np.array(IDS["blk"]),
+                     **{f"tok_s{s}": IDS["tok"][s].numpy() for s in range(IDS["n_scales"])}, **{f"act_s{s}": IDS["act"][s].numpy() for s in range(IDS["n_scales"])})
+            with open(f"{OUT}/layout.json", "w") as f: json.dump(IDS["layout"], f)
 
 if __name__ == "__main__":
     args = T.parse_args()
@@ -921,6 +1023,252 @@ def fid_score(backbone_rev: str):
     return out
 
 
+# ----------------------------------------------------------------------------------------------------------------- fine-map pilot
+FINE_TASK = "s15_fine_pilot"
+FINE_PERT_HU = 800
+FINE_PERT = ((16, 12, 40), (17, 20, 10), (10, 16, 33))   # native fine tokens (depth, row, column) perturbed in smoke scan 1; scan 2: the first
+FINE_STRIDE = (8, 8, 4)                                   # ChestCTEmbed3D strides (depth, rows, columns); check C2 tests this
+
+
+def _mask_series(files, dst, boxes):
+    """a copy of the series whose pixels are +1000 HU inside the tumour boxes and -1000 HU elsewhere, every other tag unchanged, so RAVE
+    puts the boxes through exactly the scan's own preprocessing. Box = DICOM SCOORD (x = column, y = row; (0,0) = top-left corner of the
+    top-left pixel): pixels [floor(y0), ceil(y1)) x [floor(x0), ceil(x1))."""
+    import os
+    import numpy as np
+    import pydicom
+    os.makedirs(dst, exist_ok=True); B = {}
+    for sop, x0, y0, x1, y1 in boxes: B.setdefault(sop, []).append((x0, y0, x1, y1))
+    hit, area_mm2 = set(), 0.0
+    for p in files:
+        ds = pydicom.dcmread(p)
+        if ds.file_meta.TransferSyntaxUID.is_compressed: ds.decompress()
+        a = ds.pixel_array; m = np.zeros(a.shape, bool)
+        for (x0, y0, x1, y1) in B.get(ds.SOPInstanceUID, []):
+            m[max(int(np.floor(y0)), 0):min(int(np.ceil(y1)), a.shape[0]), max(int(np.floor(x0)), 0):min(int(np.ceil(x1)), a.shape[1])] = True
+            ps = [float(v) for v in ds.PixelSpacing]; area_mm2 += (x1 - x0) * ps[1] * (y1 - y0) * ps[0]; hit.add(ds.SOPInstanceUID)
+        slope = float(getattr(ds, "RescaleSlope", 1) or 1); icpt = float(getattr(ds, "RescaleIntercept", 0) or 0)
+        hi, lo = round((1000 - icpt) / slope), round((-1000 - icpt) / slope)
+        bits = int(getattr(ds, "BitsStored", a.dtype.itemsize * 8)); signed = int(getattr(ds, "PixelRepresentation", 0)) == 1
+        vmin, vmax = (-(2 ** (bits - 1)), 2 ** (bits - 1) - 1) if signed else (0, 2 ** bits - 1)
+        if not (vmin <= lo <= vmax and vmin <= hi <= vmax): raise RuntimeError(f"mask values {lo}/{hi} do not fit {bits} bits (signed {signed})")
+        ds.PixelData = np.where(m, hi, lo).astype(a.dtype).tobytes()
+        ds.save_as(os.path.join(dst, os.path.basename(p)))
+    missing = sorted(set(B) - hit)
+    if missing: raise RuntimeError(f"{len(missing)} boxed images not found in the series")
+    return dict(n_box_images=len(hit), box_area_mm2_sum=area_mm2)
+
+
+def _rebuild_sitk(series_dir):
+    """the independent rebuild of _independent_check (SimpleITK GDCM order, 1.25 mm linear, middle 256 slices, centre crop/pad 256, HU
+    clip), returned as an array (smoke only: with lossless files it should equal RAVE's volume in one of the two z orders)."""
+    import numpy as np
+    import SimpleITK as sitk
+    r = sitk.ImageSeriesReader(); r.SetFileNames(r.GetGDCMSeriesFileNames(series_dir)); img = r.Execute()
+    sp = img.GetSpacing(); sz = img.GetSize(); t = [1.25, 1.25, 1.25]
+    rs = sitk.ResampleImageFilter(); rs.SetOutputSpacing(t); rs.SetSize([int(round(sz[i] * sp[i] / t[i])) for i in range(3)])
+    rs.SetOutputDirection(img.GetDirection()); rs.SetOutputOrigin(img.GetOrigin()); rs.SetTransform(sitk.Transform()); rs.SetDefaultPixelValue(0)
+    rs.SetInterpolator(sitk.sitkLinear); v = sitk.GetArrayFromImage(rs.Execute(img)).astype(np.float32)
+    if v.shape[0] > 256: s0 = (v.shape[0] - 256) // 2; v = v[s0:s0 + 256]
+    pad = float(v.min()); out = np.full((v.shape[0], 256, 256), pad, np.float32)
+    def win(n):
+        if n >= 256: a = (n - 256) // 2; return slice(a, a + 256), slice(0, 256)
+        a = (256 - n) // 2; return slice(0, n), slice(a, a + n)
+    (sh, dh), (sw, dw) = win(v.shape[1]), win(v.shape[2]); out[:, dh, dw] = v[:, sh, sw]
+    return np.clip(out, -1024, 3071)
+
+
+def _fine_prep_one(r, independent=False):
+    """one box scan: download; RAVE (lossless) of the CT and of the box-mask copy; mask = decoded > 0; checks; QC slices; saved at once."""
+    import os
+    import shutil
+    import numpy as np
+    import rve
+    key = r.key; base = f"/tmp/fine/{r.series_uid}"; shutil.rmtree(base, ignore_errors=True)
+    try:
+        files = _download(r.url, f"{base}/dicom"); geo = _geometry(files); geo.pop("files_by_position"); o = _orient(files)
+        ct = _rave_lz4(f"{base}/dicom", key, f"{base}/lz4")
+        ms = _mask_series(files, f"{base}/mask", json.loads(r.boxes))
+        mk = _rave_lz4(f"{base}/mask", key, f"{base}/lz4m")
+        def ld(p):
+            t = rve.load_sample(p, use_hardware_acceleration=False); return (t.numpy() if hasattr(t, "numpy") else np.asarray(t)).astype(np.float32)
+        v, mv = ld(ct), ld(mk)
+        if v.shape != mv.shape: raise RuntimeError(f"CT {v.shape} and mask {mv.shape} differ")
+        mask = mv > 0
+        if not mask.any(): raise RuntimeError("empty mask after preprocessing")
+        exp = ms["box_area_mm2_sum"] * geo["spacing_pos"] / 1.25 ** 3
+        rec = dict(key=key, series_uid=r.series_uid, pid=int(r.pid), shape=list(v.shape), n_mask_vox=int(mask.sum()), exp_mask_vox=float(exp),
+                   mask_ratio=float(mask.sum() / exp) if exp > 0 else None, ct_hu_in_mask_mean=float(v[mask].mean()),
+                   ct_frac_soft_in_mask=float((v[mask] > -300).mean()), ct_min=float(v.min()), ct_p1=float(np.percentile(v, 1)),
+                   mask_values=dict(min=float(mv.min()), max=float(mv.max())), **ms, **geo, **{f"orient_{k}": vv for k, vv in o.items()})
+        try:
+            from scipy import ndimage
+            rec["n_components"] = int(ndimage.label(mask)[1])
+        except Exception as e: rec["n_components"] = None; rec["components_error"] = repr(e)[-200:]
+        if independent:
+            try:
+                ref = _rebuild_sitk(f"{base}/dicom"); refm = _rebuild_sitk(f"{base}/mask") > 0
+                if ref.shape == v.shape:
+                    d0, d1 = float(np.abs(v - ref).mean()), float(np.abs(v - ref[::-1]).mean()); flip = d1 < d0
+                    rm = refm[::-1] if flip else refm
+                    rec["independent"] = dict(mean_abs_hu=d0, mean_abs_hu_zflipped=d1, mask_dice=float(2 * (rm & mask).sum() / (rm.sum() + mask.sum())))
+                else: rec["independent"] = dict(shape_ref=list(ref.shape))
+            except Exception as e: rec["independent"] = dict(error=repr(e)[-400:])
+        c = [int(round(x)) for x in np.argwhere(mask).mean(0)]
+        with _COMMIT_LOCK:
+            for d in ("/vol/fine/prep", "/vol/fine/mask", "/vol/fine/qc"): os.makedirs(d, exist_ok=True)
+            dst = f"/vol/rve_lz4/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
+            target = os.path.join(dst, os.path.basename(ct.rstrip("/"))); (shutil.copytree if os.path.isdir(ct) else shutil.copy2)(ct, target)
+            np.savez_compressed(f"/vol/fine/mask/{key}.npz", packed=np.packbits(mask.ravel()), shape=np.array(mask.shape))
+            np.savez_compressed(f"/vol/fine/qc/{key}.npz", centroid=np.array(c), ax_ct=v[c[0]].astype(np.int16), ax_m=mask[c[0]], co_ct=v[:, c[1]].astype(np.int16), co_m=mask[:, c[1]])
+            rec["lz4_path"] = target
+            _wjson(rec, f"/vol/fine/prep/{key}.json.tmp"); os.replace(f"/vol/fine/prep/{key}.json.tmp", f"/vol/fine/prep/{key}.json")
+            if os.path.exists(f"/vol/fine/errors/{key}.json"): os.remove(f"/vol/fine/errors/{key}.json")
+            vol.commit()
+        return rec
+    except Exception as e:
+        with _COMMIT_LOCK:
+            os.makedirs("/vol/fine/errors", exist_ok=True); _wjson(dict(key=key, error=repr(e)[-2000:]), f"/vol/fine/errors/{key}.json")
+            try: vol.commit()
+            except Exception: pass
+        return dict(key=key, error=repr(e)[-600:])
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+@app.function(cpu=4, memory=16 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol})
+def fine_prep(shard: int, nshard: int, limit_min: float):
+    import os
+    t0 = time.time(); vol.reload(); R = _rows("fine"); R = R[R.group == "box"].sort_values("key")
+    rows = list(R.itertuples(index=False))[shard::nshard]; out = dict(shard=shard, n=len(rows), done=[], errors={}, skipped=0)
+    for r in rows:
+        if os.path.exists(f"/vol/fine/prep/{r.key}.json"): out["skipped"] += 1; continue
+        if (time.time() - t0) / 60 > limit_min: break
+        rec = _fine_prep_one(r)
+        if "error" in rec: out["errors"][r.key] = rec["error"]
+        else: out["done"].append(dict(key=r.key, mask_ratio=rec["mask_ratio"], n_components=rec.get("n_components")))
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+def _fine_paths(keys):
+    """lossless file per key: box scans from their prep record, controls from A2 (/vol/fid/orient/<key>.json)."""
+    import os
+    P = {}
+    for k in keys:
+        f = f"/vol/fine/prep/{k}.json" if os.path.exists(f"/vol/fine/prep/{k}.json") else f"/vol/fid/orient/{k}.json"
+        with open(f) as h: P[k] = json.load(h)["lz4_path"]
+    return P
+
+
+def _fine_run(rows, dst, run_root, backbone_rev, port, maps_dir, pert=None):
+    """rows = [(accession, image path)]; the hooked wrapper (= the authors' command), seed 0, HOOK_FULL (+ HOOK_PERTURB); workers 0."""
+    import os
+    import shutil
+    import pandas as pd
+    os.makedirs(dst, exist_ok=True); os.makedirs(maps_dir, exist_ok=True); shutil.rmtree(f"{run_root}/seed0", ignore_errors=True)
+    y = [i % 2 for i in range(len(rows))]; csv = f"/tmp/{os.path.basename(dst)}.csv"
+    pd.DataFrame(dict(accession=[a for a, _ in rows], image_paths=[json.dumps([p]) for _, p in rows], split="test", y=y,
+                      time_at_event=[0 if t else 5 for t in y])).to_csv(csv, index=False)
+    cmd = _test_cmd("seed0", dst, csv, run_root, backbone_rev, port, "", "/tmp/hf_modules_fine")
+    extra = [f"HOOK_FULL={maps_dir}"]
+    if pert: pj = f"/tmp/{os.path.basename(dst)}_pert.json"; _wjson(pert, pj); extra.append(f"HOOK_PERTURB={pj}")
+    cmd = cmd[:1] + extra + cmd[1:]
+    if "dataloader.num_workers" not in cmd: cmd += ["dataloader.num_workers", "0"]          # the load patch must run in this process
+    r = _sh(cmd, cwd="/opt/pf", timeout=SEED_TIMEOUT_S); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:])
+    src = f"{run_root}/seed0/checkpoints/3/test.csv"
+    if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
+    for f in ("full_rec.json", "pert_seen.json"):
+        if os.path.exists(f"{dst}/{f}"):
+            with open(f"{dst}/{f}") as h: rec[f[:-5]] = json.load(h)
+    try: rec["logits"] = {k: v[0] for k, v in _read_survival(f"{dst}/test.csv").items()}
+    except Exception as e: rec["logits_error"] = repr(e)[-300:]
+    fr = rec.get("full_rec") or []
+    rec["n_maps"] = sum(os.path.exists(f"{maps_dir}/{a}.npz") for a, _ in rows)
+    rec["c1_max"] = max([max(v for kk, v in x.items() if kk.startswith("c1_maxdiff")) for x in fr], default=None)
+    rec["blocks_complete"] = all(all(v for kk, v in x.items() if kk.startswith("blocks_complete")) for x in fr) if fr else None
+    return rec
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=40 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def fine_smoke(backbone_rev: str):
+    """smoke: prepare the first 2 box scans (with the independent rebuild), then score them, 4 perturbed copies (check C2) and 1 control
+    (check C3: equals A2's V2_lz4 seed-0 logit); check C1 on every row. Maps go to /vol/fine/smoke/maps (not used by the analysis)."""
+    import os
+    import shutil
+    import numpy as np
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    R = _rows("fine"); box = R[R.group == "box"].sort_values("key").iloc[:2]; ctrl = R[R.group == "ctrl"].sort_values("key").iloc[:1]
+    out = dict(versions=_versions(), prep={})
+    for r in box.itertuples(index=False):
+        rec = json.load(open(f"/vol/fine/prep/{r.key}.json")) if os.path.exists(f"/vol/fine/prep/{r.key}.json") else _fine_prep_one(r, independent=True)
+        out["prep"][r.key] = rec
+        if "error" in rec: out["container_min"] = round((time.time() - t0) / 60, 4); return out
+    keys = list(box.key); ck = ctrl.key.iloc[0]; P = _fine_paths(keys + [ck])
+    rows = [(k, P[k]) for k in keys]; pert = {}; expect = {}
+    os.makedirs("/tmp/pert", exist_ok=True)
+    for i_k, k in enumerate(keys):
+        D = out["prep"][k]["shape"][0]; pad = (256 - D) // 2
+        for j, (a0, a1, a2) in enumerate(FINE_PERT if i_k == 0 else FINE_PERT[:1]):
+            d0 = FINE_STRIDE[0] * a0 - pad
+            if not (0 <= d0 and d0 + FINE_STRIDE[0] <= D): continue
+            name = f"{k}__P{j}"; lp = f"/tmp/pert/{name}"
+            if not os.path.lexists(lp): os.symlink(P[k], lp)
+            pert[lp] = [d0, d0 + FINE_STRIDE[0], FINE_STRIDE[1] * a1, FINE_STRIDE[1] * (a1 + 1), FINE_STRIDE[2] * a2, FINE_STRIDE[2] * (a2 + 1), FINE_PERT_HU]
+            rows.append((name, lp)); expect[name] = (k, [a0, a1, a2])
+    rows.append((ck, P[ck]))
+    maps = "/vol/fine/smoke/maps"; shutil.rmtree(maps, ignore_errors=True)
+    rec = _fine_run(rows, "/vol/fine/smoke/run", "/tmp/fsmoke", backbone_rev, 29801, maps, pert=pert)
+    out["run"] = {k: v for k, v in rec.items() if k != "full_rec"}
+    c2 = {}
+    for name, (k, e) in expect.items():
+        try:
+            a = np.load(f"{maps}/{name}.npz")["fine"].astype(np.float32); b = np.load(f"{maps}/{k}.npz")["fine"].astype(np.float32)
+            d = np.sqrt(((a - b) ** 2).sum(0)); top = np.argsort(d.ravel())[::-1][:3]
+            c2[name] = dict(expected=e, argmax=[int(x) for x in np.unravel_index(top[0], d.shape)], top3=[[int(x) for x in np.unravel_index(t, d.shape)] for t in top],
+                            ratio_1st_2nd=float(d.ravel()[top[0]] / max(d.ravel()[top[1]], 1e-12)), ok=bool(list(np.unravel_index(top[0], d.shape)) == e))
+        except Exception as ex: c2[name] = dict(error=repr(ex)[-300:])
+    out["c2"] = c2
+    try:
+        a2 = _read_survival(f"/vol/fid/score/V2_lz4/seed0/test.csv")[ck][0]; out["c3"] = dict(logit=rec["logits"][ck], a2_v2_lz4=a2, diff=abs(rec["logits"][ck] - a2))
+    except Exception as ex: out["c3"] = dict(error=repr(ex)[-300:])
+    out["ok"] = bool(rec.get("c1_max") == 0 and rec.get("blocks_complete") and len(c2) >= 3 and all(x.get("ok") for x in c2.values())
+                     and (rec.get("pert_seen") or {}).get("n_pert_seen") == len(pert) and out["c3"].get("diff", 1) <= 0.02 and rec["n_maps"] == len(rows))
+    vol.commit(); out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=60 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def fine_score(backbone_rev: str, nchunk: int = 4):
+    """all prepared box scans + the 40 controls, seed 0, full native maps to /vol/fine/maps; chunks, each committed at once; maps
+    already present are not redone."""
+    import os
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    R = _rows("fine")
+    box = sorted(k for k in R[R.group == "box"].key if os.path.exists(f"/vol/fine/prep/{k}.json"))
+    ctrl = sorted(k for k in R[R.group == "ctrl"].key if os.path.exists(f"/vol/fid/orient/{k}.json"))
+    keys = box + ctrl; P = _fine_paths(keys); out = dict(n_box=len(box), n_ctrl=len(ctrl), chunks={})
+    for c in range(nchunk):
+        todo = [k for k in keys[c::nchunk] if not os.path.exists(f"/vol/fine/maps/{k}.npz")]
+        if not todo: out["chunks"][c] = "done before"; continue
+        rec = _fine_run([(k, P[k]) for k in todo], f"/vol/fine/score/c{c}_{int(time.time())}", f"/tmp/frun_{c}", backbone_rev, 29810 + c, "/vol/fine/maps")
+        rec.pop("full_rec", None); rec["n_todo"] = len(todo); out["chunks"][c] = rec; vol.commit()
+    out["n_maps_total"] = sum(os.path.exists(f"/vol/fine/maps/{k}.npz") for k in keys)
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+@app.function(cpu=1, memory=2048, timeout=10 * 60, retries=0, volumes={"/vol": vol})
+def fine_count():
+    import os
+    t0 = time.time(); vol.reload(); R = _rows("fine"); box = list(R[R.group == "box"].key)
+    return dict(n_box=len(box), prepared=sum(os.path.exists(f"/vol/fine/prep/{k}.json") for k in box),
+                errors={k: json.load(open(f"/vol/fine/errors/{k}.json"))["error"][-300:] for k in box if os.path.exists(f"/vol/fine/errors/{k}.json")},
+                maps=sum(os.path.exists(f"/vol/fine/maps/{k}.npz") for k in R.key), container_min=round((time.time() - t0) / 60, 4))
+
+
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
 def _check_gz(list_name):
     import gzip
@@ -969,5 +1317,18 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
     elif step == "fid_score":
         need_rev(); assert list_name == "pilot"
         LN.launch(fid_score, FID_TASK, APP, "s15_fid_score", 60, "L4", 8, 32, args=(backbone_rev,), result_name="s15_fid_score", profile=profile)
+    elif step == "fine_smoke":   # fine-map pilot (FINE_PILOT_PLAN.md, 3 Dec): dev only, own task budget
+        need_rev(); assert list_name == "fine" and task == FINE_TASK
+        LN.launch(fine_smoke, FINE_TASK, APP, "s15_fine_smoke", 40, "L4", 8, 32, args=(backbone_rev,), result_name="s15_fine_smoke", profile=profile)
+    elif step == "fine_prep":
+        assert list_name == "fine" and task == FINE_TASK and 1 <= nshard <= 4 and 0 < limit_min <= 35
+        LN.launch_many(fine_prep, [(s, nshard, limit_min) for s in range(nshard)], FINE_TASK, APP, "s15_fine_prep", 45, None, 4, 16,
+                       result_name="s15_fine_prep", profile=profile)
+    elif step == "fine_score":
+        need_rev(); assert list_name == "fine" and task == FINE_TASK and 1 <= nchunk <= 4
+        LN.launch(fine_score, FINE_TASK, APP, "s15_fine_score", 60, "L4", 8, 32, args=(backbone_rev, nchunk), result_name="s15_fine_score", profile=profile)
+    elif step == "fine_count":
+        assert list_name == "fine"
+        LN.launch(fine_count, FINE_TASK, APP, "s15_fine_count", 10, None, 1, 2, result_name="s15_fine_count", profile=profile)
     else:
         raise SystemExit(f"unknown step {step}")
