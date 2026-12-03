@@ -49,6 +49,7 @@ def main():
     out["flip_all_mean_logit_change_V4_minus_V0"] = float((D.V4_hevc_flip_all - D.V0_hevc).mean())
     out["flipped_by_set"] = {s: int(g.flip.sum()) for s, g in D.groupby("set")}
     out["lz4_minus_video_mean_abs"] = float((D.V2_lz4 - D.V0_hevc).abs().mean())
+    if "V5_lz4_clip" in D: out["clip_minus_raw_lz4_max_abs"] = float((D.V5_lz4_clip - D.V2_lz4).abs().max()); out["clip_minus_raw_lz4_mean_abs"] = float((D.V5_lz4_clip - D.V2_lz4).abs().mean())
     AB = D[D.set.isin(["A", "B"])]; y = (AB.set == "A").astype(int)
     out["auroc_A_vs_B"] = {v: float(roc_auc_score(y, AB[v])) for v in VARS}
     out["n_A"], out["n_B"] = int(y.sum()), int((1 - y).sum())

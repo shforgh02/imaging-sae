@@ -583,25 +583,28 @@ FULL = os.environ.get("HOOK_FULL", ""); LAST = {}; MODEL = {}; IDS = {}; FULLREC
 # B1 (TEST_PLAN.md amendment A2): HOOK_CLIP = "lo,hi" clips every loaded volume to [lo, hi] HU (RAVE's video-export range); the patch is
 # made before the data loader starts, so forked loader workers inherit it (checked: clip_check.json, and the smoke compares workers).
 # HOOK_B1 = folder for the seed-0 token selection (finder top 256, 512 random, all middle/coarse); HOOK_FINDER = finder weights (.npz).
-CLIP = tuple(int(x) for x in os.environ["HOOK_CLIP"].split(",")) if os.environ.get("HOOK_CLIP") else None; CLIPMIN = []
+CLIP = tuple(int(x) for x in os.environ["HOOK_CLIP"].split(",")) if os.environ.get("HOOK_CLIP") else None; CLIPMIN, CLIPMAX = [], []
 B1 = os.environ.get("HOOK_B1", ""); FINDER = {}
 if B1:
-    _fz = np.load(os.environ["HOOK_FINDER"]); FINDER.update(w=torch.tensor(_fz["w"], dtype=torch.float64), b=float(_fz["b"]))
+    _fz = np.load(os.environ["HOOK_FINDER"]); FINDER.update(w=torch.tensor(_fz["w"], dtype=torch.float64).reshape(-1), b=float(np.asarray(_fz["b"]).item()))
 if PERT or FULL or CLIP:
     import rve as _rve2
     _ls2 = _rve2.load_sample
     PERT_SEEN = set()
     def _load_full(path, *a, **kw):
         v = _ls2(path, *a, **kw); p = os.path.normpath(str(path)); LAST.update(path=p, depth=int(v.shape[0]))
-        if CLIP: v = v.clamp(CLIP[0], CLIP[1]) if torch.is_tensor(v) else np.clip(np.asarray(v), CLIP[0], CLIP[1])
+        if CLIP:
+            if torch.is_tensor(v): v = v.clamp(CLIP[0], CLIP[1])
+            else: a_ = np.asarray(v); v = np.clip(a_, CLIP[0], CLIP[1]).astype(a_.dtype, copy=False)
         if p in PERT:
             d0, d1, h0, h1, w0, w1, dv = PERT[p]
             v = v.clone() if torch.is_tensor(v) else np.array(v, copy=True)
             v[d0:d1, h0:h1, w0:w1] += dv; PERT_SEEN.add(p)
         return v
     _rve2.load_sample = _load_full
-    import atexit
-    atexit.register(lambda: json.dump(dict(n_pert_listed=len(PERT), n_pert_seen=len(PERT_SEEN)), open(os.path.join(OUT, "pert_seen.json"), "w")))
+    if PERT:                                            # only perturbation runs (workers 0) write the counter; forked workers never race on it
+        import atexit
+        atexit.register(lambda: json.dump(dict(n_pert_listed=len(PERT), n_pert_seen=len(PERT_SEEN)), open(os.path.join(OUT, "pert_seen.json"), "w")))
 def _h16(x):
     x = x.detach().float().cpu(); assert torch.isfinite(x).all(), "non-finite values"; y = x.to(torch.float16)
     return (y if torch.isfinite(y).all() else x).numpy()
@@ -660,16 +663,18 @@ def _b1tok(bb, pool, xin, i, key):
     fraction per fine position. Real slices = depth slices not exactly 0 (the dataset pads with 0 HU; clipped real slices are never all 0)."""
     import torch.nn.functional as F
     rec, nats, activ = _native(bb, i, key); n = IDS["native"]
-    v = xin.float().reshape(1, 1, *xin.shape[-3:]); k = tuple(v.shape[2 + j] // n[j] for j in range(3))
+    v = xin.to(activ.device, dtype=torch.float32).reshape(1, 1, *xin.shape[-3:]); k = tuple(v.shape[2 + j] // n[j] for j in range(3))
     assert all(v.shape[2 + j] == k[j] * n[j] for j in range(3)), "input is not a multiple of the native grid"
     real = (v[0, 0] != 0).flatten(1).any(1).cpu(); depth = int(real.sum()); d0 = int(torch.nonzero(real).flatten()[0]) if depth else 0
-    assert depth > 0 and bool(real[d0:d0 + depth].all()), "real slices missing or not contiguous"
-    mu = F.avg_pool3d(v, k)[0, 0]; lung = F.avg_pool3d(((v > -950) & (v < -500)).float(), k)[0, 0]
+    rec["real_contiguous"] = bool(depth > 0 and real[d0:d0 + depth].all())   # recorded, never fatal; a blank slice only drops its slab below
+    mu = F.avg_pool3d(v, k)[0, 0]; lung = F.avg_pool3d(((v > -950) & (v < -500)).float(), k)[0, 0]; del v
     slab = torch.tensor([bool(real[a * k[0]:(a + 1) * k[0]].all()) for a in range(n[0])])
     body = (slab[:, None, None].expand(*n).reshape(-1) & (mu.reshape(-1).cpu() > -950)).numpy()
     fine = nats["fine"].reshape(nats["fine"].shape[0], -1)
-    sc = ((fine.T.double() @ FINDER["w"].to(fine.device)) + FINDER["b"]).cpu().numpy(); sc[~body] = -np.inf
-    a0, a1, a2 = np.unravel_index(np.arange(sc.size), n); blk = (a0 // 4) * ((n[1] // 4) * (n[2] // 4)) + (a1 // 4) * (n[2] // 4) + a2 // 4
+    sc = ((fine.T.double() @ FINDER["w"].to(fine.device)) + FINDER["b"]).cpu().numpy()
+    rec["scores_finite"] = bool(np.isfinite(sc[body]).all()); sc[~body] = -np.inf; sc[~np.isfinite(sc)] = -np.inf
+    f1 = IDS["blk"][1]; assert all(n[j] % f1[j] == 0 for j in range(3)), "middle block does not tile the fine grid"
+    a0, a1, a2 = np.unravel_index(np.arange(sc.size), n); blk = (a0 // f1[0]) * ((n[1] // f1[1]) * (n[2] // f1[2])) + (a1 // f1[1]) * (n[2] // f1[2]) + a2 // f1[2]
     keep, cnt = [], {}
     for t in np.argsort(-sc, kind="stable"):
         if len(keep) == 256 or not np.isfinite(sc[t]): break
@@ -680,7 +685,7 @@ def _b1tok(bb, pool, xin, i, key):
     def take(ix): return _h16(fine[:, torch.as_tensor(ix, device=fine.device)].T) if len(ix) else np.zeros((0, fine.shape[0]), np.float16)
     arrs = dict(fine_top=take(keep), pos_top=np.stack(np.unravel_index(keep, n), 1).astype(np.int16), score_top=sc[keep].astype(np.float32),
                 fine_rand=take(rnd), pos_rand=np.stack(np.unravel_index(rnd, n), 1).astype(np.int16), mid=_h16(nats["mid"]), coarse=_h16(nats["coarse"]),
-                hu_mean=_h16(mu), frac_lung=_h16(lung), att_img1=_h16(pool["image_attention_softmax_1"][i].reshape(activ.shape[1:])),
+                hu_mean=_h16(mu), frac_lung=_h16(lung), att_img1=pool["image_attention_softmax_1"][i].detach().float().reshape(activ.shape[1:]).cpu().numpy(),
                 att_vol1=pool["volume_attention_softmax_1"][i].detach().float().reshape(-1).cpu().numpy(),
                 att_vol2=pool["volume_attention_softmax_2"][i].detach().float().reshape(-1).cpu().numpy(),
                 max_arg=activ.reshape(activ.shape[0], -1).float().argmax(1).int().cpu().numpy(),
@@ -780,7 +785,7 @@ _step = Classifier.step
 def step(self, model, batch, batch_idx, epoch=None, split="train", device="cuda"):
     CUR.clear()
     xin = batch["x"].clone() if (FULL or B1) else None  # the dataset's HU volume (after its depth padding), before the engine's windowing
-    if CLIP: CLIPMIN.append(float(batch["x"].min()))   # B1 check: clipping reached every scan (also with forked loader workers)
+    if CLIP and split == "test": CLIPMIN.append(float(batch["x"].min())); CLIPMAX.append(float(batch["x"].max()))   # B1: clipping reached every scan
     try:
         r = _step(self, model, batch, batch_idx, epoch=epoch, split=split, device=device)
         if split == "test":
@@ -806,7 +811,9 @@ def _save():
     with open(f"{OUT}/shapes.json", "w") as f:
         json.dump(dict(shapes=REC["shapes"], atlas_stages=SHAPES, n=len(REC["acc"]), n_maps=REC["n_maps"]), f)
     if CLIP:
-        with open(f"{OUT}/clip_check.json", "w") as f: json.dump(dict(clip=list(CLIP), n=len(CLIPMIN), min_input=min(CLIPMIN) if CLIPMIN else None), f)
+        with open(f"{OUT}/clip_check.json", "w") as f:
+            json.dump(dict(clip=list(CLIP), n=len(CLIPMIN), min_input=min(CLIPMIN) if CLIPMIN else None, max_input=max(CLIPMAX) if CLIPMAX else None,
+                           num_workers=os.environ.get("HOOK_WORKERS")), f)
     if FULL or B1:
         with open(f"{OUT}/full_rec.json", "w") as f: json.dump(FULLREC, f)
         if IDS:
@@ -1438,14 +1445,18 @@ def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, t
     shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); shutil.rmtree(f"{run_root}/{s}", ignore_errors=True)
     if tok_dir: shutil.rmtree(tok_dir, ignore_errors=True); os.makedirs(tok_dir)
     cmd = _test_cmd(s, dst, csv, run_root, backbone_rev, port, "", mods)
-    extra = [f"HOOK_CLIP={B1_CLIP}"] + ([f"HOOK_B1={tok_dir}", "HOOK_FINDER=/root/s15/finder_v1.npz"] if tok_dir else []) + ([f"HOOK_FLIP={flip_json}"] if flip_json else [])
-    cmd = cmd[:1] + extra + cmd[1:] + ["dataloader.batch_size", "1", "dataloader.eval_batch_size", "1"]
-    if (workers0 or flip_json) and "dataloader.num_workers" not in cmd: cmd += ["dataloader.num_workers", "0"]   # flip counter lives in this process
-    r = _sh(cmd, cwd="/opt/pf", timeout=int(timeout_s)); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:], workers0=bool("dataloader.num_workers" in cmd))
+    def set_opt(c, key, val):                            # replace an existing --opts value or append it (never a duplicate key)
+        if key in c: i = c.index(key); c[i + 1] = str(val)
+        else: c += [key, str(val)]
+    nw = 0 if (workers0 or flip_json) else (int(cmd[cmd.index("dataloader.num_workers") + 1]) if "dataloader.num_workers" in cmd else 4)   # 4 = config default
+    extra = [f"HOOK_CLIP={B1_CLIP}", f"HOOK_WORKERS={nw}"] + ([f"HOOK_B1={tok_dir}", "HOOK_FINDER=/root/s15/finder_v1.npz"] if tok_dir else []) + ([f"HOOK_FLIP={flip_json}"] if flip_json else [])
+    cmd = cmd[:1] + extra + cmd[1:]
+    for key, val in (("dataloader.batch_size", 1), ("dataloader.eval_batch_size", 1), ("dataloader.num_workers", nw)): set_opt(cmd, key, val)
+    r = _sh(cmd, cwd="/opt/pf", timeout=int(timeout_s)); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:], num_workers=nw)
     src = f"{run_root}/{s}/checkpoints/3/test.csv"
     if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
     try:
-        sv = _read_survival(f"{dst}/test.csv"); arr = np.array([sv[k] for k in keys if k in sv], dtype=float); rec["logits"] = {k: v[0] for k, v in sv.items()}
+        sv = _read_survival(f"{dst}/test.csv"); arr = np.array([sv[k] for k in keys if k in sv], dtype=float); rec["logits"] = {k: list(v) for k, v in sv.items()}
         rec.update(n_rows=len(sv), all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()), shape_ok=bool(arr.shape == (len(keys), 6)))
     except Exception as e: rec["parse_error"] = repr(e)[-500:]
     if os.path.exists(f"{dst}/hooked.npz"):
@@ -1454,15 +1465,19 @@ def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, t
     for f in ("clip_check.json", "full_rec.json", "flip_seen.json"):
         if os.path.exists(f"{dst}/{f}"):
             with open(f"{dst}/{f}") as h: rec[f[:-5]] = json.load(h)
-    cc = rec.get("clip_check") or {}
-    rec["clip_ok"] = bool(cc.get("n") == len(keys) and cc.get("min_input") is not None and cc["min_input"] >= -1024)
+    cc = rec.get("clip_check") or {}; lo, hi = (int(x) for x in B1_CLIP.split(","))
+    rec["clip_ok"] = bool(cc.get("n") == len(keys) and cc.get("min_input") is not None and cc["min_input"] >= lo and cc["max_input"] <= hi
+                          and str(cc.get("num_workers")) == str(nw))
     if tok_dir:
         fr = rec.get("full_rec") or []
-        rec["tokens_present"] = bool(all(os.path.exists(f"{tok_dir}/{k}.npz") for k in keys))
+        rec["tokens_present"] = bool(all(os.path.exists(f"{tok_dir}/{k}.npz") for k in keys)); rec["n_records"] = len(fr)
         rec["c1_max"] = max([max(v for kk, v in x.items() if kk.startswith("c1_maxdiff")) for x in fr], default=None)
+        rec["blocks_complete"] = bool(fr and all(x.get(f"blocks_complete_s{s_}") for x in fr for s_ in range(3)))
         rec["n_top_min"] = min([x["n_top"] for x in fr], default=None); rec["n_rand_min"] = min([x["n_rand"] for x in fr], default=None)
+        rec["n_not_contiguous"] = sum(1 for x in fr if not x.get("real_contiguous")); rec["n_scores_not_finite"] = sum(1 for x in fr if not x.get("scores_finite"))
     rec["ok"] = bool(rec["rc"] == 0 and rec.get("all_keys") and rec.get("finite") and rec.get("shape_ok") and rec.get("hidden_rows") == len(keys) and rec.get("acc_match")
-                     and rec.get("hidden_finite") and rec["clip_ok"] and (not tok_dir or (rec["tokens_present"] and rec["c1_max"] == 0)))
+                     and rec.get("hidden_finite") and rec["clip_ok"]
+                     and (not tok_dir or (rec["tokens_present"] and rec["n_records"] == len(keys) and rec["c1_max"] == 0 and rec["blocks_complete"])))
     return rec
 
 
@@ -1474,23 +1489,36 @@ def b1_smoke(backbone_rev: str, list_name: str):
     import numpy as np
     t0 = time.time(); vol.reload()
     with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
-    R = _rows(list_name); first = R.series_uid.drop_duplicates().iloc[:2].tolist(); out = dict(versions=_versions(), prep=[])
-    for u in first: out["prep"] += _b1_prep_one(R[R.series_uid == u])
-    keys = [f"{u}__full" for u in first if os.path.exists(f"/vol/b1/prep/{u}__full.json")]
+    import hashlib
+    R = _rows(list_name); out = dict(versions=_versions(), prep=[], finder_sha256=hashlib.sha256(open("/root/s15/finder_v1.npz", "rb").read()).hexdigest())
+    keys, out_of_range = [], False                       # the first series of the list, until 2 are prepared and >= 1 has values outside the clip range
+    for u in R.series_uid.drop_duplicates().tolist()[:10]:
+        out["prep"] += _b1_prep_one(R[R.series_uid == u]); k = f"{u}__full"
+        if not os.path.exists(f"/vol/b1/prep/{k}.json"): continue
+        p = json.load(open(f"/vol/b1/prep/{k}.json")); oor = p["lz4_min"] < -1024 or p["lz4_max"] > 3071
+        if len(keys) < 1 or oor or out_of_range: keys.append(k); out_of_range = out_of_range or oor
+        if len(keys) == 2 and out_of_range: break
+        if len(keys) == 2 and not out_of_range: keys = keys[:1]
+    out["smoke_keys_out_of_clip_range"] = out_of_range
     if len(keys) < 2: out["container_min"] = round((time.time() - t0) / 60, 4); return out
     P = {k: json.load(open(f"/vol/b1/prep/{k}.json")) for k in keys}; csv = "/tmp/b1_smoke.csv"; _b1_csv(keys, P, csv)
     a = _b1_seed("seed0", keys, csv, "/vol/b1/smoke/w", "/tmp/b1s_w", backbone_rev, 29901, "/tmp/hf_modules_b1s", 17 * 60, tok_dir="/vol/b1/smoke/tok")
     b = _b1_seed("seed0", keys, csv, "/vol/b1/smoke/w0", "/tmp/b1s_w0", backbone_rev, 29902, "/tmp/hf_modules_b1s", 17 * 60, workers0=True)
     out["run_workers"] = {k: v for k, v in a.items() if k not in ("full_rec",)}; out["run_workers0"] = {k: v for k, v in b.items() if k not in ("full_rec",)}
     la, lb = a.get("logits", {}), b.get("logits", {})
-    out["same_logits_workers_vs_0"] = bool(la and set(la) == set(lb) and all(la[k] == lb[k] for k in la))
+    out["same_logits_workers_vs_0"] = bool(la and set(la) == set(lb) and all(la[k] == lb[k] for k in la))   # all 6 years
+    out["workers_test_real"] = bool(a.get("num_workers", 0) > 0 and b.get("num_workers") == 0)
+    fr = {x["key"]: x for x in (a.get("full_rec") or [])}
+    out["depth_check"] = {k: dict(depth_real=fr.get(k, {}).get("depth_real"), lz4_depth=P[k]["lz4_shape"][0]) for k in keys}
+    out["depth_ok"] = bool(all(v["depth_real"] == min(v["lz4_depth"], 256) for v in out["depth_check"].values()))
     shapes = {}
     for k in keys:
         try:
             with np.load(f"/vol/b1/smoke/tok/{k}.npz") as z: shapes[k] = {n: list(z[n].shape) for n in z.files}
         except Exception as e: shapes[k] = dict(error=repr(e)[-200:])
     out["token_shapes"] = shapes; out["full_rec"] = a.get("full_rec")
-    out["ok"] = bool(a["ok"] and b["ok"] and out["same_logits_workers_vs_0"] and all(s.get("fine_top", [0])[0] == 256 and s.get("fine_rand", [0])[0] == 512 for s in shapes.values()))
+    out["ok"] = bool(a["ok"] and b["ok"] and out["same_logits_workers_vs_0"] and out["workers_test_real"] and out["smoke_keys_out_of_clip_range"] and out["depth_ok"]
+                     and all(s.get("fine_top", [0])[0] == 256 and s.get("fine_rand", [0])[0] == 512 for s in shapes.values()))
     vol.commit(); out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
 
@@ -1506,7 +1534,8 @@ def b1_score(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
     R = _rows(list_name); want = sorted(set(R.series_uid + "__" + R.variant)); chunk_all = want[chunk::nchunk]
     keys = [k for k in chunk_all if os.path.exists(f"/vol/b1/prep/{k}.json")]
     out = dict(list=list_name, chunk=chunk, nchunk=nchunk, n_keys=len(keys), n_missing_prep=len(chunk_all) - len(keys), seeds={})
-    if not keys: out["container_min"] = round((time.time() - t0) / 60, 4); return out
+    if not keys or out["n_missing_prep"] > 0.05 * len(chunk_all):     # review: never score a half-prepared chunk
+        out["refused"] = "no keys or more than 5% of the chunk not prepared"; out["container_min"] = round((time.time() - t0) / 60, 4); return out
     P = {k: json.load(open(f"/vol/b1/prep/{k}.json")) for k in keys}; csv = f"/tmp/b1_{list_name}_c{chunk}.csv"; _b1_csv(keys, P, csv)
     os.makedirs(f"/vol/b1/hooked/{list_name}", exist_ok=True); _wjson([P[k] for k in keys], f"/vol/b1/hooked/{list_name}/prep_c{chunk}.json"); _commit_retry()
     for i_s, s in enumerate(SEEDS):
@@ -1515,7 +1544,8 @@ def b1_score(backbone_rev: str, list_name: str, chunk: int, nchunk: int):
         dst = f"/vol/b1/hooked/{list_name}/{s}/c{chunk}"
         if os.path.exists(f"{dst}/done.json") and json.load(open(f"{dst}/done.json")).get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
         tok = f"/tmp/b1tok_c{chunk}" if s == "seed0" else None
-        rec = _b1_seed(s, keys, csv, dst, f"/tmp/b1run_{chunk}", backbone_rev, 29700 + chunk * 10 + i_s, f"/tmp/hf_modules_b1_{chunk}", min(TEST_SEED_TIMEOUT_S, left), tok_dir=tok)
+        cap = 25 * 60 if s == "seed0" else TEST_SEED_TIMEOUT_S          # seed 0 also selects and saves tokens
+        rec = _b1_seed(s, keys, csv, dst, f"/tmp/b1run_{chunk}", backbone_rev, 29700 + chunk * 10 + i_s, f"/tmp/hf_modules_b1_{chunk}", min(cap, left), tok_dir=tok)
         if tok and rec["ok"]:
             os.makedirs("/vol/b1/tokens", exist_ok=True)
             for fn in os.listdir(tok): shutil.copy2(f"{tok}/{fn}", f"/vol/b1/tokens/{fn}")
@@ -1546,8 +1576,10 @@ def b1_flip(backbone_rev: str, list_name: str):
         left = TEST_TIMEOUT_MIN * 60 - (time.time() - t0) - 240
         if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
         dst = f"/vol/b1/flip/{list_name}/{s}"
-        rec = _b1_seed(s, keys, csv, dst, f"/tmp/b1flip_{s}", backbone_rev, 29800 + i_s, "/tmp/hf_modules_b1f", min(TEST_SEED_TIMEOUT_S, left), flip_json=fj)
+        if os.path.exists(f"{dst}/done.json") and json.load(open(f"{dst}/done.json")).get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
+        rec = _b1_seed(s, keys, csv, dst, f"/tmp/b1flip_{s}", backbone_rev, 29800 + i_s, "/tmp/hf_modules_b1f", min(25 * 60, left), flip_json=fj)
         rec["flip_ok"] = bool((rec.get("flip_seen") or {}).get("n_flip_seen") == len(keys)); rec["ok"] = bool(rec["ok"] and rec["flip_ok"])
+        if rec["ok"]: _wjson(dict(n=len(keys), keys=keys), f"{dst}/done.json")
         rec.pop("logits", None); _commit_retry(); out["seeds"][s] = rec
         if not rec["ok"]: break
     out["container_min"] = round((time.time() - t0) / 60, 4)
