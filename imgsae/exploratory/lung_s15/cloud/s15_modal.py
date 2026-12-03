@@ -553,6 +553,19 @@ sys.path.insert(0, "/opt/pf"); sys.path.insert(0, "/opt/pf/scripts")
 import train as T                                   # the authors' script; importing it does not run main()
 from pillar.engines.classifier import Classifier
 OUT = os.environ["HOOK_OUT"]; NMAP = int(os.environ.get("HOOK_NMAP", "2")); TOK = os.environ.get("HOOK_TOKENS", ""); os.makedirs(OUT, exist_ok=True)
+# A2 fidelity test (3 Dec; dev pilot only): HOOK_FLIP = a JSON list of image paths whose depth axis is reversed when loaded (the authors'
+# orientation rule: the model expects superior -> inferior). Without HOOK_FLIP nothing changes.
+FLIP = set()
+if os.environ.get("HOOK_FLIP"):
+    with open(os.environ["HOOK_FLIP"]) as _f: FLIP = {os.path.normpath(p) for p in json.load(_f)}
+if FLIP:
+    import rve as _rve
+    _ls = _rve.load_sample
+    def _load_flip(path, *a, **kw):
+        v = _ls(path, *a, **kw)
+        if os.path.normpath(str(path)) in FLIP: v = torch.flip(v, dims=[0]) if torch.is_tensor(v) else np.ascontiguousarray(np.asarray(v)[::-1])
+        return v
+    _rve.load_sample = _load_flip
 import hashlib
 _CHECKED = []
 # layout MEASURED on both saved pilot maps (1 Dec, exact equality): channels 0-383 = finest scale on a 32x32x32 grid stored twice along
@@ -770,6 +783,127 @@ def count(list_name: str = "pilot"):
     return dict(list=list_name, n_want=len(want), n_done=len(done), n_errors=len(errs), errors=errs, container_min=round((time.time() - t0) / 60, 4))
 
 
+# ----------------------------------------------------------------------------------------------------------------- A2 fidelity test
+FID_TASK = "s15_fidelity"
+FID_VARIANTS = ("V0_hevc", "V1_hevc_orient", "V2_lz4", "V3_lz4_orient")
+
+
+def _orient(files):
+    """the authors' rule (Hugging Face YalaLab/Pillar0-AbdomenCT discussion 2, 12 Oct 2025; demo README): the model expects slices
+    superior -> inferior; RAVE keeps the InstanceNumber order. Read the series in RAVE's order with SimpleITK: direction[2,2] > 0 means the
+    slices run inferior -> superior, so the volume must be flipped. Also recorded: z of the first and last file in InstanceNumber order."""
+    import numpy as np
+    import pydicom
+    import SimpleITK as sitk
+    hdr = []
+    for p in files:
+        try: h = pydicom.dcmread(p, stop_before_pixels=True)
+        except Exception: continue
+        if hasattr(h, "InstanceNumber") and hasattr(h, "ImagePositionPatient"): hdr.append((int(h.InstanceNumber), float(h.ImagePositionPatient[2]), p))
+    if len(hdr) < 2: raise RuntimeError("fewer than 2 slices with InstanceNumber and position")
+    hdr.sort(key=lambda t: t[0])
+    r = sitk.ImageSeriesReader(); r.SetFileNames([t[2] for t in hdr]); img = r.Execute()
+    d22 = float(np.array(img.GetDirection()).reshape(3, 3)[2, 2])
+    return dict(sitk_dir22=d22, flip=bool(d22 > 0), z_first_by_instance=hdr[0][1], z_last_by_instance=hdr[-1][1],
+                z_rule_flip=bool(hdr[-1][1] > hdr[0][1]), n_slices=len(hdr))
+
+
+def _rave_lz4(series_dir, key, out_root):
+    """the authors' CLI with their ct_chest.yaml, only the exporter changed to lossless LZ4 (their README: 'LZ4 ... for training')."""
+    import csv
+    import os
+    import pandas as pd
+    cfg = "/opt/rave/configs/ct_chest_lz4.yaml"
+    if not os.path.exists(cfg):
+        src = open("/opt/rave/configs/ct_chest.yaml").read()
+        if 'exporter_config: "video_hevc"' not in src: raise RuntimeError("ct_chest.yaml: exporter line not found")
+        open(cfg, "w").write(src.replace('exporter_config: "video_hevc"', 'exporter_config: "lz4_fast"'))
+    if not os.path.exists("/opt/rave/configs/exporters/lz4_fast.yaml"): raise RuntimeError("RAVE has no configs/exporters/lz4_fast.yaml")
+    os.makedirs(out_root, exist_ok=True); lst = os.path.join(out_root, "series.csv")
+    with open(lst, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["series_path", "accession", "series_number"]); w.writerow([series_dir, key, 1])
+    r = _sh(["vision-engine", "process", "--config", cfg, "--input-series-csv", lst, "--output", out_root, "--workers", "1", "--stop-on-error"],
+            cwd="/opt/rave", timeout=900)
+    mp = os.path.join(out_root, "mapping.csv")
+    try: m = pd.read_csv(mp)
+    except Exception: m = pd.DataFrame()
+    if r["rc"] != 0 or len(m) != 1 or "output_path" not in m.columns:
+        raise RuntimeError(f"RAVE lz4 failed rc={r['rc']} rows={len(m)} out: {r['out'][-800:]} err: {r['err'][-800:]}")
+    return str(m.iloc[0]["output_path"])
+
+
+@app.function(cpu=4, memory=16 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol})
+def fid_prep(shard: int, nshard: int, limit_min: float):
+    """dev pilot 'full' series of this shard: orientation flag (authors' rule) and a lossless LZ4 copy made with the authors' CLI."""
+    import os
+    import shutil
+    t0 = time.time(); vol.reload(); R = _rows("pilot"); R = R[R.variant == "full"]
+    uids = sorted(R.series_uid.unique())[shard::nshard]; out = dict(shard=shard, n=len(uids), done=[], errors={}, skipped=0)
+    for d in ("/vol/fid/orient", "/vol/fid/errors", "/vol/rve_lz4"): os.makedirs(d, exist_ok=True)
+    for uid in uids:
+        key = f"{uid}__full"
+        if os.path.exists(f"/vol/fid/orient/{key}.json"): out["skipped"] += 1; continue
+        if (time.time() - t0) / 60 > limit_min: break
+        base = f"/tmp/fid/{uid}"; shutil.rmtree(base, ignore_errors=True)
+        try:
+            files = _download(R[R.series_uid == uid].iloc[0].url, f"{base}/dicom")
+            o = _orient(files); outp = _rave_lz4(f"{base}/dicom", key, f"{base}/lz4")
+            dst = f"/vol/rve_lz4/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
+            target = os.path.join(dst, os.path.basename(outp.rstrip("/")))
+            (shutil.copytree if os.path.isdir(outp) else shutil.copy2)(outp, target)
+            o.update(key=key, lz4_path=target, hevc_path=f"/vol/rve/{key}/out")
+            _wjson(o, f"/vol/fid/orient/{key}.json.tmp"); os.replace(f"/vol/fid/orient/{key}.json.tmp", f"/vol/fid/orient/{key}.json")
+            vol.commit(); out["done"].append(dict(key=key, flip=o["flip"], z_rule_flip=o["z_rule_flip"]))
+        except Exception as e:
+            out["errors"][key] = repr(e)[-600:]; _wjson(dict(key=key, error=repr(e)[-2000:]), f"/vol/fid/errors/{key}.json"); vol.commit()
+        finally:
+            shutil.rmtree(base, ignore_errors=True)
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=60 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def fid_score(backbone_rev: str):
+    """4 variants x 3 seeds on the same dev pilot keys with the hooked wrapper (= the authors' command): V0 video files as in step 2,
+    V1 video + the authors' orientation rule, V2 lossless LZ4, V3 LZ4 + orientation. Outputs /vol/fid/score/<variant>/<seed>/test.csv."""
+    import os
+    import shutil
+    import numpy as np
+    import pandas as pd
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    keys = sorted(k[:-5] for k in os.listdir("/vol/fid/orient") if k.endswith(".json") and os.path.exists(f"/vol/rve/{k[:-5]}/prep.json"))
+    O = {k: json.load(open(f"/vol/fid/orient/{k}.json")) for k in keys}
+    hevc = {k: f"/vol/rve/{k}/out" for k in keys}; lz4 = {k: O[k]["lz4_path"] for k in keys}
+    flipk = [k for k in keys if O[k]["flip"]]
+    V = {"V0_hevc": (hevc, []), "V1_hevc_orient": (hevc, [hevc[k] for k in flipk]), "V2_lz4": (lz4, []), "V3_lz4_orient": (lz4, [lz4[k] for k in flipk])}
+    out = dict(n_keys=len(keys), n_flip=len(flipk), n_flip_z_rule=sum(O[k]["z_rule_flip"] for k in keys),
+               flip_rules_agree=sum(O[k]["flip"] == O[k]["z_rule_flip"] for k in keys), variants={})
+    y = [i % 2 for i in range(len(keys))]
+    for i_v, (v, (paths, flips)) in enumerate(V.items()):
+        csv = f"/tmp/fid_{v}.csv"
+        pd.DataFrame(dict(accession=keys, image_paths=[json.dumps([paths[k]]) for k in keys], split="test", y=y,
+                          time_at_event=[0 if t else 5 for t in y])).to_csv(csv, index=False)
+        fj = f"/tmp/flip_{v}.json"; _wjson(flips, fj); out["variants"][v] = dict(n_flip=len(flips), seeds={})
+        for i_s, s in enumerate(SEEDS):
+            dst = f"/vol/fid/score/{v}/{s}"
+            if os.path.exists(f"{dst}/test.csv") and os.path.exists(f"{dst}/done.json"): out["variants"][v]["seeds"][s] = "done before"; continue
+            shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); rr = f"/tmp/frun_{v}"; shutil.rmtree(f"{rr}/{s}", ignore_errors=True)
+            cmd = _test_cmd(s, dst, csv, rr, backbone_rev, 29700 + 10 * i_v + i_s, "", "/tmp/hf_modules_fid")
+            cmd = cmd[:1] + ([f"HOOK_FLIP={fj}"] if flips else []) + cmd[1:]
+            r = _sh(cmd, cwd="/opt/pf", timeout=SEED_TIMEOUT_S); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1200:])
+            src = f"{rr}/{s}/checkpoints/3/test.csv"
+            if os.path.exists(src): shutil.copy2(src, f"{dst}/test.csv")
+            try:
+                sv = _read_survival(f"{dst}/test.csv"); arr = np.array([sv[k] for k in keys if k in sv], float)
+                rec.update(all_keys=bool(set(sv) == set(keys)), finite=bool(arr.size and np.isfinite(arr).all()))
+            except Exception as e: rec["parse_error"] = repr(e)[-400:]
+            if rec.get("all_keys") and rec.get("finite"): _wjson(dict(n=len(keys)), f"{dst}/done.json")
+            vol.commit(); out["variants"][v]["seeds"][s] = rec
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
 def _check_gz(list_name):
     import gzip
@@ -811,5 +945,12 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
         LN.launch(diag, task, APP, "s15_diag", 15, None, 2, 8, result_name="s15_diag", profile=profile)
     elif step == "count":
         LN.launch(count, task, APP, f"s15_count_{list_name}", 10, None, 1, 2, args=(list_name,), result_name=f"s15_count_{list_name}", profile=profile)
+    elif step == "fid_prep":   # A2 (3 Dec): dev pilot only, own task budget
+        assert list_name == "pilot" and 1 <= nshard <= 4 and 0 < limit_min <= 35
+        LN.launch_many(fid_prep, [(s, nshard, limit_min) for s in range(nshard)], FID_TASK, APP, "s15_fid_prep", 45, None, 4, 16,
+                       result_name="s15_fid_prep", profile=profile)
+    elif step == "fid_score":
+        need_rev(); assert list_name == "pilot"
+        LN.launch(fid_score, FID_TASK, APP, "s15_fid_score", 60, "L4", 8, 32, args=(backbone_rev,), result_name="s15_fid_score", profile=profile)
     else:
         raise SystemExit(f"unknown step {step}")
