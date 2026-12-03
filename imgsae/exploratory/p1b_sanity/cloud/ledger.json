@@ -29,10 +29,11 @@
   "lung_l2_audit": 45.0,
   "o2_unseen": 0.0,
   "sybil15_pilot": 3.0,
-  "sybil15_test": 16.0,
-  "p3_lidc_probes": 10.0,
-  "s15_fidelity": 3.0,
-  "s15_fine_pilot": 3.0
+  "sybil15_test": 13.49,
+  "p3_lidc_probes": 4.86,
+  "s15_fidelity": 1.35,
+  "s15_fine_pilot": 0.83,
+  "s15_b1": 16.0
  },
  "budget_notes": {
   "stageC_encode, stageC_fit, stageD_dinov3": "Phase 1b Stage C/D superseded by plan v2 and Stage 1a (2026-11-09); never used; set to 0",
@@ -50,7 +51,8 @@
   "sybil15_test": "Plan round 2 step 2 (imgsae/exploratory/lung_s15/TEST_PLAN.md): Sybil-1.5 on the NLST test split (6,715 exams; halves A on armanfo, B on forghanishayan), expected $20-25; approved by the lead on 2026-12-01 ('do. approve.'). Plan and code committed before any test score.",
   "2026-12-02": "2026-12-02: step 2 done (sybil15_test measured 13.48) -> its budget 30 -> 16; new task p3_lidc_probes 10 (step 3, lead: go step 3; plan round 2 said 4-6, estimate about 6); sum stays under the project cap 125.",
   "2026-12-03": "A2 (lead: go for a2): Sybil-1.5 fidelity test on the dev pilot (orientation rule, lossless LZ4), task s15_fidelity 3; sum stays under the project cap 125.",
-  "2026-12-03 fine": "Fine-map pilot (lead: go, after 'why not use for example 100 cases instead? to see if those fine positions actually have data'): Sybil-1.5 full native maps on 81 dev box scans + 40 dev controls (imgsae/exploratory/lung_s15/FINE_PILOT_PLAN.md), task s15_fine_pilot 3; sum stays under the project cap 125."
+  "2026-12-03 fine": "Fine-map pilot (lead: go, after 'why not use for example 100 cases instead? to see if those fine positions actually have data'): Sybil-1.5 full native maps on 81 dev box scans + 40 dev controls (imgsae/exploratory/lung_s15/FINE_PILOT_PLAN.md), task s15_fine_pilot 3; sum stays under the project cap 125.",
+  "2026-12-03 b1": "B1 (TEST_PLAN.md section 8; lead: 'Go b1', then 'yes add and run it' after the proposal to close finished tasks at their spend and open B1): closed at spend: sybil15_test 16.0 -> 13.49, p3_lidc_probes 10.0 -> 4.86, s15_fidelity 3.0 -> 1.35 (A2 1.07 + D1 0.27), s15_fine_pilot 3.0 -> 0.83; new task s15_b1 16 (estimate about 15: lossless prep both halves, 3-seed scoring with tokens for all seeds, orientation sensitivity)."
  },
  "runs": [
   {
@@ -1942,6 +1944,27 @@
    "closed": "2026-12-03T11:37:16",
    "measured_usd": 0.2838,
    "note": "collected; 1 call(s), container 4.7 min"
+  },
+  {
+   "id": "s15_fidelity-082",
+   "task": "s15_fidelity",
+   "profile": "shforghani2002",
+   "opened": "2026-12-03T13:03:23",
+   "worst_usd": 1.6061,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_d1_score"
+    ],
+    "timeout_min": 60,
+    "gpu": "L4",
+    "cpu": 8,
+    "mem_gib": 32,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-03T13:07:27",
+   "measured_usd": 0.2659,
+   "note": "collected; 1 call(s), container 3.9 min"
   }
  ],
  "checks": [
@@ -2744,6 +2767,14 @@
    "open_worst_usd": 0,
    "lag_usd": 0.5376,
    "project_committed_usd": 89.3625
+  },
+  {
+   "time": "2026-12-03T13:03:23",
+   "profile": "shforghani2002",
+   "month_used_usd": 2.1988,
+   "open_worst_usd": 0,
+   "lag_usd": 0.2838,
+   "project_committed_usd": 89.6463
   }
  ]
 }
