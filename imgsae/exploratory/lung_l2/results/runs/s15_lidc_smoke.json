@@ -1,0 +1,499 @@
+{
+ "uids": [
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860",
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208",
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405"
+ ],
+ "prep": [
+  {
+   "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full",
+   "n_groups": 2,
+   "n_placed": 2,
+   "sec": 64.9
+  },
+  {
+   "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full",
+   "n_groups": 3,
+   "n_placed": 3,
+   "sec": 63.2
+  },
+  {
+   "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full",
+   "n_groups": 4,
+   "n_placed": 4,
+   "sec": 113.5
+  }
+ ],
+ "groups": {
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full": [
+   {
+    "tracking_id": "Nodule 1",
+    "n_annotations": 4,
+    "cons_vox": 122,
+    "n_vox": 44,
+    "exp_vox": 46.707890625000296,
+    "kept_frac": 0.9420249857408267,
+    "hu_in_mask": -290.25
+   },
+   {
+    "tracking_id": "Nodule 2",
+    "n_annotations": 3,
+    "cons_vox": 60,
+    "n_vox": 22,
+    "exp_vox": 22.971093750000147,
+    "kept_frac": 0.9577254021698405,
+    "hu_in_mask": -589.727294921875
+   }
+  ],
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full": [
+   {
+    "tracking_id": "Nodule 1",
+    "n_annotations": 1,
+    "cons_vox": 29,
+    "n_vox": 12,
+    "exp_vox": 10.439999999999737,
+    "kept_frac": 1.1494252873563509,
+    "hu_in_mask": -302.0
+   },
+   {
+    "tracking_id": "Nodule 2",
+    "n_annotations": 3,
+    "cons_vox": 140,
+    "n_vox": 47,
+    "exp_vox": 50.39999999999873,
+    "kept_frac": 0.9325396825397061,
+    "hu_in_mask": -301.2765808105469
+   },
+   {
+    "tracking_id": "Nodule 3",
+    "n_annotations": 2,
+    "cons_vox": 61,
+    "n_vox": 26,
+    "exp_vox": 21.959999999999447,
+    "kept_frac": 1.1839708561020335,
+    "hu_in_mask": -627.4615478515625
+   }
+  ],
+  "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full": [
+   {
+    "tracking_id": "Nodule 1",
+    "n_annotations": 4,
+    "cons_vox": 7897,
+    "n_vox": 1230,
+    "exp_vox": 1252.800439453125,
+    "kept_frac": 0.981800421890754,
+    "hu_in_mask": -4.527642250061035
+   },
+   {
+    "tracking_id": "Nodule 2",
+    "n_annotations": 4,
+    "cons_vox": 11409,
+    "n_vox": 1817,
+    "exp_vox": 1809.953173828125,
+    "kept_frac": 1.003893374852881,
+    "hu_in_mask": -122.4501953125
+   },
+   {
+    "tracking_id": "Nodule 3",
+    "n_annotations": 4,
+    "cons_vox": 11509,
+    "n_vox": 1818,
+    "exp_vox": 1825.817431640625,
+    "kept_frac": 0.9957183935780477,
+    "hu_in_mask": -51.62486267089844
+   },
+   {
+    "tracking_id": "Nodule 4",
+    "n_annotations": 4,
+    "cons_vox": 1005,
+    "n_vox": 155,
+    "exp_vox": 159.435791015625,
+    "kept_frac": 0.9721781979606431,
+    "hu_in_mask": -190.1483917236328
+   }
+  ]
+ },
+ "seed0": {
+  "rc": 0,
+  "sec": 23.36,
+  "err_tail": "buted/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1204 08:54:04.734458686 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/3 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  33%|\u2588\u2588\u2588\u258e      | 1/3 [00:02<00:05,  2.73s/it]\nEpoch 3 Testing:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 2/3 [00:03<00:01,  1.38s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 3/3 [00:03<00:00,  1.04it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 3/3 [00:03<00:00,  1.23s/it]\n",
+  "num_workers": 4,
+  "n_rows": 3,
+  "all_keys": true,
+  "finite": true,
+  "shape_ok": true,
+  "hidden_rows": 3,
+  "acc_match": true,
+  "hidden_finite": true,
+  "clip_check": {
+   "clip": [
+    -1024,
+    3071
+   ],
+   "n": 3,
+   "min_input": -1024.0,
+   "max_input": 3000.0,
+   "num_workers": "4"
+  },
+  "full_rec": [
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "scores_finite": true,
+    "depth_real": 256,
+    "d0": 0,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 57370,
+    "top_score": 2.7792119399652258,
+    "nod_ok": true,
+    "nod_groups": 2
+   },
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "scores_finite": true,
+    "depth_real": 226,
+    "d0": 15,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 47105,
+    "top_score": 3.6580411328678233,
+    "nod_ok": true,
+    "nod_groups": 3
+   },
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "scores_finite": true,
+    "depth_real": 256,
+    "d0": 0,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 32924,
+    "top_score": 8.189232639851586,
+    "nod_ok": true,
+    "nod_groups": 4
+   }
+  ],
+  "clip_ok": true,
+  "tokens_present": true,
+  "n_records": 3,
+  "c1_max": 0.0,
+  "blocks_complete": true,
+  "n_top_min": 1024,
+  "n_rand_min": 512,
+  "n_not_contiguous": 0,
+  "n_scores_not_finite": 0,
+  "n_nod_ok": 3,
+  "n_nod_files": 3,
+  "n_nod_groups": 9,
+  "nod_ok_all": true,
+  "ok": true,
+  "nod": {
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full": {
+    "n_pos": 54,
+    "n_mid": 8,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      19,
+      13,
+      4
+     ],
+     "Nodule 2": [
+      12,
+      9,
+      51
+     ]
+    },
+    "rank_best": {
+     "Nodule 1": 3,
+     "Nodule 2": 24317
+    },
+    "tok0": [
+     -0.65625,
+     -0.466796875,
+     -0.7734375,
+     -0.138671875
+    ]
+   },
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full": {
+    "n_pos": 81,
+    "n_mid": 8,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      14,
+      22,
+      20
+     ],
+     "Nodule 2": [
+      13,
+      16,
+      48
+     ],
+     "Nodule 3": [
+      7,
+      9,
+      38
+     ]
+    },
+    "rank_best": {
+     "Nodule 1": 5616,
+     "Nodule 2": 76,
+     "Nodule 3": 2103
+    },
+    "tok0": [
+     -0.4375,
+     -0.74609375,
+     0.12890625,
+     -1.15625
+    ]
+   },
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full": {
+    "n_pos": 127,
+    "n_mid": 12,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      17,
+      20,
+      45
+     ],
+     "Nodule 2": [
+      8,
+      15,
+      45
+     ],
+     "Nodule 3": [
+      6,
+      18,
+      27
+     ],
+     "Nodule 4": [
+      5,
+      20,
+      22
+     ]
+    },
+    "rank_best": {
+     "Nodule 1": 5,
+     "Nodule 2": 0,
+     "Nodule 3": 6,
+     "Nodule 4": 49
+    },
+    "tok0": [
+     -0.8203125,
+     -0.81640625,
+     -0.890625,
+     -0.32421875
+    ]
+   }
+  }
+ },
+ "seed1": {
+  "rc": 0,
+  "sec": 20.39,
+  "err_tail": "buted/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n[rank0]:[W1204 08:54:25.500443343 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.\n/usr/local/lib/python3.10/site-packages/timm/utils/cuda.py:50: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  self._scaler = torch.cuda.amp.GradScaler()\n\nEpoch 3 Testing:   0%|          | 0/3 [00:00<?, ?it/s]/opt/pf/pillar/engines/classifier.py:186: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n  with torch.cuda.amp.autocast(enabled=False):\n/usr/local/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. \n  warnings.warn(  # warn only once\n\nEpoch 3 Testing:  33%|\u2588\u2588\u2588\u258e      | 1/3 [00:02<00:04,  2.12s/it]\nEpoch 3 Testing:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 2/3 [00:02<00:01,  1.12s/it]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 3/3 [00:02<00:00,  1.26it/s]\nEpoch 3 Testing: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 3/3 [00:02<00:00,  1.00it/s]\n",
+  "num_workers": 4,
+  "n_rows": 3,
+  "all_keys": true,
+  "finite": true,
+  "shape_ok": true,
+  "hidden_rows": 3,
+  "acc_match": true,
+  "hidden_finite": true,
+  "clip_check": {
+   "clip": [
+    -1024,
+    3071
+   ],
+   "n": 3,
+   "min_input": -1024.0,
+   "max_input": 3000.0,
+   "num_workers": "4"
+  },
+  "full_rec": [
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "positions_from": "/tmp/lidc_smoke_tok_seed0",
+    "depth_real": 256,
+    "d0": 0,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 57370,
+    "top_score": null,
+    "nod_ok": true,
+    "nod_groups": 2
+   },
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "positions_from": "/tmp/lidc_smoke_tok_seed0",
+    "depth_real": 226,
+    "d0": 15,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 47105,
+    "top_score": null,
+    "nod_ok": true,
+    "nod_groups": 3
+   },
+   {
+    "key": "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full",
+    "c1_maxdiff_s0": 0.0,
+    "blocks_complete_s0": true,
+    "c1_maxdiff_s1": 0.0,
+    "blocks_complete_s1": true,
+    "c1_maxdiff_s2": 0.0,
+    "blocks_complete_s2": true,
+    "real_contiguous": true,
+    "positions_from": "/tmp/lidc_smoke_tok_seed0",
+    "depth_real": 256,
+    "d0": 0,
+    "n_top": 1024,
+    "n_rand": 512,
+    "n_body": 32924,
+    "top_score": null,
+    "nod_ok": true,
+    "nod_groups": 4
+   }
+  ],
+  "clip_ok": true,
+  "tokens_present": true,
+  "n_records": 3,
+  "c1_max": 0.0,
+  "blocks_complete": true,
+  "n_top_min": 1024,
+  "n_rand_min": 512,
+  "n_not_contiguous": 0,
+  "n_scores_not_finite": 3,
+  "n_nod_ok": 3,
+  "n_nod_files": 3,
+  "n_nod_groups": 9,
+  "nod_ok_all": true,
+  "ok": true,
+  "nod": {
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860__full": {
+    "n_pos": 54,
+    "n_mid": 8,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      19,
+      13,
+      4
+     ],
+     "Nodule 2": [
+      12,
+      9,
+      51
+     ]
+    },
+    "rank_best": null,
+    "tok0": [
+     -0.5859375,
+     -0.431640625,
+     -0.72265625,
+     -0.177734375
+    ]
+   },
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208__full": {
+    "n_pos": 81,
+    "n_mid": 8,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      14,
+      22,
+      20
+     ],
+     "Nodule 2": [
+      13,
+      16,
+      48
+     ],
+     "Nodule 3": [
+      7,
+      9,
+      38
+     ]
+    },
+    "rank_best": null,
+    "tok0": [
+     -0.4140625,
+     -0.85546875,
+     0.0498046875,
+     -1.171875
+    ]
+   },
+   "1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405__full": {
+    "n_pos": 127,
+    "n_mid": 12,
+    "finite": true,
+    "cen": {
+     "Nodule 1": [
+      17,
+      20,
+      45
+     ],
+     "Nodule 2": [
+      8,
+      15,
+      45
+     ],
+     "Nodule 3": [
+      6,
+      18,
+      27
+     ],
+     "Nodule 4": [
+      5,
+      20,
+      22
+     ]
+    },
+    "rank_best": null,
+    "tok0": [
+     -0.8828125,
+     -0.86328125,
+     -0.9375,
+     -0.328125
+    ]
+   }
+  }
+ },
+ "container_min": 4.7707
+}
