@@ -29,8 +29,8 @@ Step 3's list, byte-identical (`results/s15/lidc_cloud.csv`, sha256 89522a41...)
   - Q2 = H+Tw vs the best of H, H+K, H+L.
   - Per finding and seed, a pass needs a gain >= 0.05 AUROC with the 99% lower bound > 0. The reading is "shown" only if **all 3 seeds** pass (step 3 needed >= 80% of members); otherwise "not shown". Ceiling flag if the best baseline is > 0.90.
 - **Descriptive:**
-  - Tokens alone (Tc, Tw, Ec, Ew, Mc; seed means) vs Sybil v1 tokens alone and K alone on the same nodules (paired 99% interval for Tw vs v1); A alone; H alone.
-  - Size: Spearman of out-of-fold predictions with the readers' log volume (A, Tc, A+Tc).
+  - Tokens alone (Tc, Tw, Ec, Ew, Mc; one probe per seed, AUROCs averaged over seeds; token vectors are never averaged across seeds, review 4 Dec) vs Sybil v1 tokens alone (one probe per member) and K alone on the same nodules (99% interval for each seed's Tw vs the best v1 member); A alone; H alone.
+  - Size: Spearman of out-of-fold predictions with the readers' log volume (A, Tc, A+Tc; per seed, averaged).
   - Full rating scales (Spearman; A vs A+Tc, H vs H+Tw).
   - Finder: per scan, top-1 cell on or next to a nodule; per nodule, best cell rank by size.
   - Sybil-1.5 scan logit vs the most suspicious nodule (step 3: v1 0.785).

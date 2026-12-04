@@ -39,12 +39,12 @@ def nod_blocks(z):
     """one scan's <key>.nod.npz (one seed) -> {tracking_id: blocks, point measures A, finder ranks}."""
     pos = z["pos_nod"]; row = {int(p): i for i, p in enumerate(pos)}; fine = z["fine_nod"].astype(np.float32); early = z["early_nod"].astype(np.float32)
     ml = {int(p): i for i, p in enumerate(z["pos_mid"])} if "pos_mid" in z.files else {}; mid = z["mid_nod"].astype(np.float32) if ml else None
-    shm = tuple(NATIVE[a] // MID_F[a] for a in range(3)); out = {}
+    mf = tuple(int(x) for x in z["mid_f"]) if "mid_f" in z.files else MID_F; shm = tuple(NATIVE[a] // mf[a] for a in range(3)); out = {}
     for j, tid in enumerate(z["groups"]):
         if f"cen_{j}" not in z.files: continue
         cells, w, cen = z[f"cells_{j}"], z[f"w_{j}"].astype(np.float64), z[f"cen_{j}"]
         ci = row[int(np.ravel_multi_index(tuple(cen), NATIVE))]; ri = [row[int(c)] for c in cells]; ni = [row[int(c)] for c in _nb(cen)]
-        mi = ml[int(np.ravel_multi_index(tuple(int(cen[a]) // MID_F[a] for a in range(3)), shm))]
+        mi = ml[int(np.ravel_multi_index(tuple(int(cen[a]) // mf[a] for a in range(3)), shm))]
         r = dict(Tc=fine[ci], Tw=(w[:, None] * fine[ri]).sum(0), Ec=early[ci], Ew=(w[:, None] * early[ri]).sum(0), Mc=mid[mi], n_cells=int(len(cells)), max_w=float(w.max()))
         for m in MAPS:
             v = z[f"{m}_nod"].astype(np.float64); r[f"c_{m}"] = float(v[ci]); r[f"n_{m}"] = float(v[ni].mean())
@@ -73,9 +73,7 @@ def s15_features(sdir):
         pk = prep.get(f"{uid}__full", {}); pr = next((g for g in pk.get("groups", []) if g["tracking_id"] == tid), {})
         rec = dict(ct_series_uid=uid, tracking_id=tid, n_seeds=len(d), kept_frac15=pr.get("kept_frac"), n_vox=pr.get("n_vox"), hu_in_mask=pr.get("hu_in_mask"), z_rule_flip=pk.get("z_rule_flip"))
         if "seed0" in d: rec.update({k: v for k, v in d["seed0"].items() if k not in BLOCKS})
-        rows.append(rec); T15[(uid, tid)] = {f"{b}_{s}": d[s][b] for s in d for b in BLOCKS}
-        if len(d) == 3:
-            for b in BLOCKS: T15[(uid, tid)][f"{b}_mean"] = np.mean([d[s][b] for s in SEEDS], axis=0)
+        rows.append(rec); T15[(uid, tid)] = {f"{b}_{s}": d[s][b] for s in d for b in BLOCKS}   # review: never average token vectors across seeds
     return pd.DataFrame(rows), T15, pd.DataFrame(scan), prep
 
 
@@ -119,29 +117,33 @@ def analyse(P, T, T15, rng, n_rep=P3.N_REP, n_sec=P3.N_REP_SEC, secondary=True):
         if T is not None: base2.update({"H+K": (Hm, [P3._blk(T, K, "k_l4")]), "H+L": (Hm, [M[[f"L{i}" for i in range(6)]].to_numpy(float)])})
         q2, R2 = rule(base2, {f"H+Tw_{s}": (Hm, [blk("Tw", s, K)]) for s in SEEDS}, y, g, rng, n_rep)
         r = dict(Q1_automatic_form=q1, Q2_step3_repeat=q2)
-        if secondary:
-            arms = {f"{b}_alone": (None, [blk(b, "mean", K)]) for b in BLOCKS}
-            arms.update({"A+Tc_mean": (Am, [blk("Tc", "mean", K)]), "H+Tw_mean": (Hm, [blk("Tw", "mean", K)])})
-            if T is not None: arms.update({"v1_alone": (None, [P3._blk(T, K, "s_l4", "mean")]), "K_alone": (None, [P3._blk(T, K, "k_l4")])})
-            RS = {a: P3.run_arm(h, b, y, g, n_sec) for a, (h, b) in arms.items()}; r["descriptive_auroc"] = {a: P3._mean_metric(v) for a, v in RS.items()}
+        if secondary:                                    # review: one probe per seed (and per Sybil v1 member); AUROCs averaged, vectors never
+            arms = {f"{b}_alone_{s}": (None, [blk(b, s, K)]) for b in BLOCKS for s in SEEDS}
             if T is not None:
-                ci, _ = P3.boot_rule(y, g, RS, ["Tw_alone", "Tc_alone"], ["v1_alone"], rng)
-                r["sybil15_minus_v1_tokens_alone"] = {a: dict(diff=r["descriptive_auroc"][a] - r["descriptive_auroc"]["v1_alone"], ci99=ci[a]) for a in ("Tw_alone", "Tc_alone")}
+                arms.update({f"v1_alone_m{m}": (None, [P3._blk(T, K, "s_l4", m)]) for m in range(5)}); arms["K_alone"] = (None, [P3._blk(T, K, "k_l4")])
+            RS = {a: P3.run_arm(h, b, y, g, n_sec) for a, (h, b) in arms.items()}; au = {a: P3._mean_metric(v) for a, v in RS.items()}
+            r["descriptive_auroc_per_arm"] = au
+            r["descriptive_auroc_mean_over_seeds"] = {f"{b}_alone": float(np.mean([au[f"{b}_alone_{s}"] for s in SEEDS])) for b in BLOCKS}
+            if T is not None:
+                r["descriptive_auroc_mean_over_seeds"]["v1_alone_mean_over_members"] = float(np.mean([au[f"v1_alone_m{m}"] for m in range(5)]))
+                ci, _ = P3.boot_rule(y, g, RS, [f"Tw_alone_{s}" for s in SEEDS], [f"v1_alone_m{m}" for m in range(5)], rng)
+                r["sybil15_Tw_alone_vs_best_v1_member"] = {s: dict(diff=au[f"Tw_alone_{s}"] - max(au[f"v1_alone_m{m}"] for m in range(5)), ci99=ci[f"Tw_alone_{s}"]) for s in SEEDS}
             nz = (M.z_rule_flip != True).to_numpy()                                                    # noqa: E712
             if nz.sum() < len(M) and len(set(y[nz])) == 2:
-                r["sensitivity_without_z_flagged"] = dict(n=int(nz.sum()), **{a: P3._mean_metric(P3.run_arm(h[nz] if h is not None else None, [b_[nz] for b_ in bl], y[nz], g[nz], n_sec))
-                                                                         for a, (h, bl) in (("A", (Am, [])), ("A+Tc_mean", (Am, [blk("Tc", "mean", K)])), ("H", (Hm, [])), ("H+Tw_mean", (Hm, [blk("Tw", "mean", K)])))})
+                sv = {"A": (Am, []), "H": (Hm, []), **{f"A+Tc_{s}": (Am, [blk("Tc", s, K)]) for s in SEEDS}, **{f"H+Tw_{s}": (Hm, [blk("Tw", s, K)]) for s in SEEDS}}
+                r["sensitivity_without_z_flagged"] = dict(n=int(nz.sum()), **{a: P3._mean_metric(P3.run_arm(h[nz], [b_[nz] for b_ in bl], y[nz], g[nz], n_sec)) for a, (h, bl) in sv.items()})
         res[name] = r; outs.append(M.assign(target=name, y=y, **_oof({**R1, **R2}, len(y)))); print(name, q1["n_members_pass"], q2["n_members_pass"], flush=True)
     return res, outs
 
 
 def ordinal(P, T15, cols, n_sec):
     keys = list(zip(P.ct_series_uid, P.tracking_id)); g = P.patient_id.to_numpy(); Am = P[A_COLS].to_numpy(float); Hm = P[P3.H_COLS].to_numpy(float)
-    Tc = np.stack([T15[q]["Tc_mean"] for q in keys]); Tw = np.stack([T15[q]["Tw_mean"] for q in keys]); out = {}
-    for c in cols:
-        y = P[c].to_numpy(float); arms = {"A": (Am, []), "Tc_alone": (None, [Tc]), "A+Tc": (Am, [Tc])}
-        if c != "log_vol": arms.update({"H": (Hm, []), "H+Tw": (Hm, [Tw])})                          # H holds the volume itself
-        out[c] = {a: P3._mean_metric(P3.run_arm(h, b, y, g, n_sec, ordinal=True)) for a, (h, b) in arms.items()}; print("ordinal", c, flush=True)
+    Tc = {s: np.stack([T15[q][f"Tc_{s}"] for q in keys]) for s in SEEDS}; Tw = {s: np.stack([T15[q][f"Tw_{s}"] for q in keys]) for s in SEEDS}; out = {}
+    for c in cols:                                       # per seed, Spearman averaged over seeds (review: no vector averaging)
+        y = P[c].to_numpy(float); arms = {"A": (Am, []), **{f"Tc_alone_{s}": (None, [Tc[s]]) for s in SEEDS}, **{f"A+Tc_{s}": (Am, [Tc[s]]) for s in SEEDS}}
+        if c != "log_vol": arms.update({"H": (Hm, []), **{f"H+Tw_{s}": (Hm, [Tw[s]]) for s in SEEDS}})          # H holds the volume itself
+        m = {a: P3._mean_metric(P3.run_arm(h, b, y, g, n_sec, ordinal=True)) for a, (h, b) in arms.items()}
+        out[c] = dict(per_arm=m, **{k: float(np.mean([m[f"{k}_{s}"] for s in SEEDS])) for k in ("Tc_alone", "A+Tc", "H+Tw") if f"{k}_seed0" in m}); print("ordinal", c, flush=True)
     return out
 
 
@@ -149,6 +151,7 @@ def ordinal(P, T15, cols, n_sec):
 def main():
     p3dir, ann, sdir, out = (Path(a) for a in sys.argv[1:5]); out.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(P3.SEED)
     L = P3.labels(ann); F, T = P3.features(p3dir); S, T15, SC, prep = s15_features(sdir)
+    clash = ((set(S.columns) & set(F.columns)) | (set(S.columns) & set(L.columns))) - {"ct_series_uid", "tracking_id"}; assert not clash, f"column clash {clash}"
     D = L.merge(F, on=["ct_series_uid", "tracking_id"], how="left", validate="one_to_one").merge(S, on=["ct_series_uid", "tracking_id"], how="left", validate="one_to_one")
     step3 = (D.n_ann >= 3) & (D.n_ann <= 4) & (D.has_tokens == True) & np.isfinite(D[P3.H_COLS].to_numpy(float)).all(1)   # noqa: E712
     has15 = D.n_seeds == 3; kept = D.kept_frac15 >= KEPT_MIN; finA = np.isfinite(D[A_COLS].to_numpy(float)).all(1)

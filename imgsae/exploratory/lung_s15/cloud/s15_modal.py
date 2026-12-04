@@ -685,7 +685,8 @@ def _nodtok(key, fine, pe, nats, n, k, d0, depth, xin, sc, body, maps, rec):
     out.update(pos_nod=pos, fine_nod=_h16(fine[:, t].T), early_nod=_h16(pe[:, t].T), **{f"{m}_nod": _h16(v.reshape(-1)[t.to(v.device)]) for m, v in maps.items()})
     if len(pos):
         a0, a1, a2 = np.unravel_index(pos, n); ml = np.unique(np.ravel_multi_index((a0 // f1[0], a1 // f1[1], a2 // f1[2]), sh1)); md = nats["mid"]
-        out.update(pos_mid=ml, mid_nod=_h16(md.reshape(md.shape[0], -1)[:, torch.as_tensor(ml, device=md.device)].T))
+        assert tuple(md.shape[1:]) == tuple(sh1), f"middle grid {tuple(md.shape[1:])} vs {sh1}"
+        out.update(pos_mid=ml, mid_f=np.array(f1), mid_nod=_h16(md.reshape(md.shape[0], -1)[:, torch.as_tensor(ml, device=md.device)].T))
     if sc is not None:                                   # seed 0: rank = number of body cells with a higher finder score
         sb = np.sort(sc[body])[::-1]; s_ = sc[pos]
         out.update(score_nod=s_.astype(np.float32), rank_nod=np.searchsorted(-sb, -s_, side="left").astype(np.int64), n_body=np.array(int(body.sum())),
@@ -1927,7 +1928,7 @@ def lidc_smoke(backbone_rev: str):
                     nods[k] = dict(n_pos=int(len(z["pos_nod"])), n_mid=int(len(z["pos_mid"])) if "pos_mid" in z.files else 0, finite=bool(np.isfinite(z["fine_nod"].astype(np.float32)).all()),
                                    cen={str(g): z[f"cen_{j}"].tolist() for j, g in enumerate(z["groups"]) if f"cen_{j}" in z.files},
                                    rank_best={str(g): int(z["rank_nod"][np.isin(z["pos_nod"], z[f"cells_{j}"])].min()) for j, g in enumerate(z["groups"]) if f"cells_{j}" in z.files} if "rank_nod" in z.files else None,
-                                   tok0=z["fine_nod"][0, :4].astype(float).tolist())
+                                   tok0=z["fine_nod"][0, :4].astype(float).tolist() if len(z["pos_nod"]) else None)
         rec["nod"] = nods; rec.pop("logits", None); out[s] = rec
     out["container_min"] = round((time.time() - t0) / 60, 4)
     return out
