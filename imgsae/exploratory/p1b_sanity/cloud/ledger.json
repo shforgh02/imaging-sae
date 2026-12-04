@@ -2477,6 +2477,47 @@
    "closed": "2026-12-04T08:54:36",
    "measured_usd": 0.2858,
    "note": "collected; 1 call(s), container 4.8 min"
+  },
+  {
+   "id": "s15_lidc-105",
+   "task": "s15_lidc",
+   "profile": "forghanishayan",
+   "opened": "2026-12-04T08:55:44",
+   "worst_usd": 2.1301,
+   "info": {
+    "app": "imgsae-s15",
+    "jobs": [
+     "s15_lidc_prep(0, 8, 35.0, 3)",
+     "s15_lidc_prep(1, 8, 35.0, 3)",
+     "s15_lidc_prep(2, 8, 35.0, 3)",
+     "s15_lidc_prep(3, 8, 35.0, 3)",
+     "s15_lidc_prep(4, 8, 35.0, 3)",
+     "s15_lidc_prep(5, 8, 35.0, 3)",
+     "s15_lidc_prep(6, 8, 35.0, 3)",
+     "s15_lidc_prep(7, 8, 35.0, 3)"
+    ],
+    "timeout_min": 45,
+    "gpu": null,
+    "cpu": 4,
+    "mem_gib": 16,
+    "launch": "spawn"
+   },
+   "closed": "2026-12-04T09:34:38",
+   "measured_usd": 1.6082,
+   "note": "collected; 8 call(s), container 261.3 min"
+  },
+  {
+   "id": "s15_lidc-105-preempted",
+   "task": "s15_lidc",
+   "profile": "forghanishayan",
+   "opened": "2026-12-04T09:36:33",
+   "worst_usd": 0.3,
+   "info": {
+    "note": "manual"
+   },
+   "closed": "2026-12-04T09:36:33",
+   "measured_usd": 0.3,
+   "note": "manual: s15_lidc-105 shard 7 was restarted by the cloud after ~25 min (75 series done, then skipped by the new container); the first container's time is billed but not in the measured run; conservative estimate"
   }
  ],
  "checks": [
@@ -3511,6 +3552,14 @@
    "open_worst_usd": 0,
    "lag_usd": 0,
    "project_committed_usd": 106.62
+  },
+  {
+   "time": "2026-12-04T08:55:44",
+   "profile": "forghanishayan",
+   "month_used_usd": 14.9167,
+   "open_worst_usd": 0,
+   "lag_usd": 0.2858,
+   "project_committed_usd": 106.9058
   }
  ]
 }
