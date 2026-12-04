@@ -668,10 +668,14 @@ def _nodtok(key, fine, pe, nats, n, k, d0, depth, xin, sc, body, maps, rec):
     finder score and rank among body cells; the middle tokens of those cells; per group the touched cells, coverage weights and centroid
     cell. Fingerprint: per-slice, per-row and per-column sums of the clipped CT (from preparation) must equal the model input."""
     with np.load(f"{NOD}/{key}.npz", allow_pickle=False) as z: Z = {f: z[f] for f in z.files}
-    x = xin.reshape(xin.shape[-3:])[d0:d0 + depth].double().cpu(); shp = tuple(int(a) for a in Z["shape"])
-    fp = shp == tuple(x.shape) and all(np.allclose(x.sum(dim=dims).numpy(), Z[f], rtol=1e-6, atol=1.0) for dims, f in (((1, 2), "fp_d"), ((0, 2), "fp_h"), ((0, 1), "fp_w")))
+    # the depth offset is found by matching the per-slice sums (all-zero RAVE edge slices make the non-zero-slice offset d0 wrong; chunk 0, 4 Dec)
+    X = xin.reshape(xin.shape[-3:]).double().cpu(); shp = tuple(int(a) for a in Z["shape"]); D = shp[0]; sd = X.sum(dim=(1, 2)).numpy()
+    offs = [o for o in range(0, X.shape[0] - D + 1) if np.allclose(sd[o:o + D], Z["fp_d"], rtol=1e-6, atol=1.0)]
+    rec.update(nod_d0_nonzero=int(d0), nod_offsets=offs[:4], nod_depth_nonzero=int(depth))
+    fp = len(offs) == 1 and shp[1:] == tuple(X.shape[1:]) and all(np.allclose(X[offs[0]:offs[0] + D].sum(dim=dims).numpy(), Z[f], rtol=1e-6, atol=1.0) for dims, f in (((0, 2), "fp_h"), ((0, 1), "fp_w")))
     rec["nod_ok"] = bool(fp); rec["nod_groups"] = 0
     if not fp: return
+    d0 = offs[0]; rec["nod_d0"] = int(d0)
     f1 = IDS["blk"][1]; sh1 = [n[a] // f1[a] for a in range(3)]; out = dict(groups=Z["groups"]); allc = set()
     for j in range(int(Z["n_groups"])):
         if f"vox_{j}" not in Z: continue
@@ -1757,7 +1761,7 @@ def d1_score(backbone_rev: str):
 # ------------------------------------------------------------------ LIDC test (LIDC_PLAN.md, 4 Dec 2026): Sybil-1.5 tokens at LIDC-IDRI nodules
 LIDC_TASK, LIDC_ACCOUNT, LIDC_GZ = "s15_lidc", "forghanishayan", "lidc_cloud.csv.gz"
 LIDC_CONS_FRAC = 0.5                                     # step 3: consensus = pixels marked by >= half of the group's readers
-LIDC_SCORE_TIMEOUT_MIN = 45
+LIDC_SCORE_TIMEOUT_MIN = 30                             # chunk 0 seed 0: 5.6 min for 442 scans -> 3 seeds about 19 min
 
 
 def _lidc_rows():
