@@ -26,14 +26,15 @@
   "mri_prep": 0.8,
   "mri_m1_encode": 5.0,
   "lung_l1_sybil": 15.0,
-  "lung_l2_audit": 45.0,
+  "lung_l2_audit": 42.6,
   "o2_unseen": 0.0,
   "sybil15_pilot": 3.0,
   "sybil15_test": 13.49,
   "p3_lidc_probes": 4.86,
   "s15_fidelity": 1.35,
   "s15_fine_pilot": 0.83,
-  "s15_b1": 17.5
+  "s15_b1": 16.75,
+  "s15_lidc": 4.5
  },
  "budget_notes": {
   "stageC_encode, stageC_fit, stageD_dinov3": "Phase 1b Stage C/D superseded by plan v2 and Stage 1a (2026-11-09); never used; set to 0",
@@ -53,7 +54,8 @@
   "2026-12-03": "A2 (lead: go for a2): Sybil-1.5 fidelity test on the dev pilot (orientation rule, lossless LZ4), task s15_fidelity 3; sum stays under the project cap 125.",
   "2026-12-03 fine": "Fine-map pilot (lead: go, after 'why not use for example 100 cases instead? to see if those fine positions actually have data'): Sybil-1.5 full native maps on 81 dev box scans + 40 dev controls (imgsae/exploratory/lung_s15/FINE_PILOT_PLAN.md), task s15_fine_pilot 3; sum stays under the project cap 125.",
   "2026-12-03 b1": "B1 (TEST_PLAN.md section 8; lead: 'Go b1', then 'yes add and run it' after the proposal to close finished tasks at their spend and open B1): closed at spend: sybil15_test 16.0 -> 13.49, p3_lidc_probes 10.0 -> 4.86, s15_fidelity 3.0 -> 1.35 (A2 1.07 + D1 0.27), s15_fine_pilot 3.0 -> 0.83; new task s15_b1 16 (estimate about 15: lossless prep both halves, 3-seed scoring with tokens for all seeds, orientation sensitivity).",
-  "2026-12-03 b1 raise": "s15_b1 16 -> 17.5 (lead: 'proceed') to finish S1 orientation flips (about $1)."
+  "2026-12-03 b1 raise": "s15_b1 16 -> 17.5 (lead: 'proceed') to finish S1 orientation flips (about $1).",
+  "2026-12-04 lidc": "s15_lidc 4.5 (lead: 'do LIDC test', estimate $3-5); funded by lowering finished tasks to about their spend: s15_b1 17.5 -> 16.75, lung_l2_audit 45 -> 42.6; reserve untouched."
  },
  "runs": [
   {

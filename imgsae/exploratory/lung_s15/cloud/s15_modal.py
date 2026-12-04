@@ -66,7 +66,8 @@ image = (modal.Image.debian_slim(python_version="3.10")
          .add_local_file(str(LIST_LOCAL.with_name("test_A_cloud.csv.gz")), "/root/s15/test_A_cloud.csv.gz")
          .add_local_file(str(LIST_LOCAL.with_name("test_B_cloud.csv.gz")), "/root/s15/test_B_cloud.csv.gz")
          .add_local_file(str(LIST_LOCAL.with_name("fine_cloud.csv.gz")), "/root/s15/fine_cloud.csv.gz")
-         .add_local_file(str(LIST_LOCAL.parent / "fine" / "finder_v1.npz"), "/root/s15/finder_v1.npz"))   # B1: dev-trained finder
+         .add_local_file(str(LIST_LOCAL.parent / "fine" / "finder_v1.npz"), "/root/s15/finder_v1.npz")   # B1: dev-trained finder
+         .add_local_file(str(LIST_LOCAL.with_name("lidc_cloud.csv.gz")), "/root/s15/lidc_cloud.csv.gz"))   # LIDC test (LIDC_PLAN.md): step 3's list
 
 app = modal.App(APP, image=image)
 vol = modal.Volume.from_name(VOL, create_if_missing=True)
@@ -586,6 +587,7 @@ FULL = os.environ.get("HOOK_FULL", ""); LAST = {}; MODEL = {}; IDS = {}; FULLREC
 CLIP = tuple(int(x) for x in os.environ["HOOK_CLIP"].split(",")) if os.environ.get("HOOK_CLIP") else None; CLIPMIN, CLIPMAX = [], []
 B1 = os.environ.get("HOOK_B1", ""); FINDER = {}
 B1POS = os.environ.get("HOOK_B1POS", "")              # B1 addendum 3: seeds 1-2 take seed 0's positions from this folder (no finder)
+NOD = os.environ.get("HOOK_NOD", "")                  # LIDC test (LIDC_PLAN.md): folder of RAVE-frame nodule voxels per scan
 if B1 and not B1POS:
     _fz = np.load(os.environ["HOOK_FINDER"]); FINDER.update(w=torch.tensor(_fz["w"], dtype=torch.float64).reshape(-1), b=float(np.asarray(_fz["b"]).item()))
 if PERT or FULL or CLIP:
@@ -659,6 +661,36 @@ def _native(bb, i, key):
         nats[("fine", "mid", "coarse")[s]] = nat.reshape(C, *sh)
     return rec, nats, activ
 B1_TOP, B1_RAND, B1_CAP = 1024, 512, 16
+def _nodtok(key, fine, pe, nats, n, k, d0, depth, xin, sc, body, maps, rec):
+    """LIDC (LIDC_PLAN.md): the nodule voxels (RAVE frame, from the mask copy of the series; HOOK_NOD/<key>.npz) are shifted by the input's
+    own depth offset d0 and pooled with the patch kernel k. Saved per scan (<key>.nod.npz next to the B1 file): every fine cell a nodule
+    group touches plus the 3 x 3 x 3 block around each group's centroid cell, with final and early tokens, input maps and (seed 0) the
+    finder score and rank among body cells; the middle tokens of those cells; per group the touched cells, coverage weights and centroid
+    cell. Fingerprint: per-slice, per-row and per-column sums of the clipped CT (from preparation) must equal the model input."""
+    with np.load(f"{NOD}/{key}.npz", allow_pickle=False) as z: Z = {f: z[f] for f in z.files}
+    x = xin.reshape(xin.shape[-3:])[d0:d0 + depth].double().cpu(); shp = tuple(int(a) for a in Z["shape"])
+    fp = shp == tuple(x.shape) and all(np.allclose(x.sum(dim=dims).numpy(), Z[f], rtol=1e-6, atol=1.0) for dims, f in (((1, 2), "fp_d"), ((0, 2), "fp_h"), ((0, 1), "fp_w")))
+    rec["nod_ok"] = bool(fp); rec["nod_groups"] = 0
+    if not fp: return
+    f1 = IDS["blk"][1]; sh1 = [n[a] // f1[a] for a in range(3)]; out = dict(groups=Z["groups"]); allc = set()
+    for j in range(int(Z["n_groups"])):
+        if f"vox_{j}" not in Z: continue
+        vx = Z[f"vox_{j}"].astype(np.int64); cell = np.stack([(vx[:, 0] + d0) // k[0], vx[:, 1] // k[1], vx[:, 2] // k[2]])
+        u, c = np.unique(np.ravel_multi_index(cell, n), return_counts=True); cv = vx.mean(0)
+        cc = np.array([int((cv[0] + d0) // k[0]), int(cv[1] // k[1]), int(cv[2] // k[2])], np.int64)
+        nb = np.stack(np.meshgrid(*[np.clip(np.arange(cc[a] - 1, cc[a] + 2), 0, n[a] - 1) for a in range(3)], indexing="ij")).reshape(3, -1)
+        out[f"cells_{j}"] = u; out[f"w_{j}"] = (c / c.sum()).astype(np.float32); out[f"cen_{j}"] = cc
+        allc |= set(u.tolist()) | set(np.ravel_multi_index(nb, n).tolist()); rec["nod_groups"] += 1
+    pos = np.array(sorted(allc), np.int64); t = torch.as_tensor(pos, device=fine.device)
+    out.update(pos_nod=pos, fine_nod=_h16(fine[:, t].T), early_nod=_h16(pe[:, t].T), **{f"{m}_nod": _h16(v.reshape(-1)[t.to(v.device)]) for m, v in maps.items()})
+    if len(pos):
+        a0, a1, a2 = np.unravel_index(pos, n); ml = np.unique(np.ravel_multi_index((a0 // f1[0], a1 // f1[1], a2 // f1[2]), sh1)); md = nats["mid"]
+        out.update(pos_mid=ml, mid_nod=_h16(md.reshape(md.shape[0], -1)[:, torch.as_tensor(ml, device=md.device)].T))
+    if sc is not None:                                   # seed 0: rank = number of body cells with a higher finder score
+        sb = np.sort(sc[body])[::-1]; s_ = sc[pos]
+        out.update(score_nod=s_.astype(np.float32), rank_nod=np.searchsorted(-sb, -s_, side="left").astype(np.int64), n_body=np.array(int(body.sum())),
+                   top20=np.argsort(-sc, kind="stable")[:20].astype(np.int64))
+    np.savez(f"{B1}/{key}.nod.tmp.npz", **out); os.replace(f"{B1}/{key}.nod.tmp.npz", f"{B1}/{key}.nod.npz")
 def _place(t, s, i=0, B=1):
     """tokens of scale s in window order ((b nw) or b leading, last dim C) -> native grid (C, *grid) float32 for batch item i
     (same tracing as _native)."""
@@ -727,6 +759,7 @@ def _b1tok(bb, pool, xin, i, key):
                     real_slices=real.numpy(), slab_real=slab.numpy(), xin_shape=np.array(xin.shape[-3:], np.int16))
     rec.update(depth_real=depth, d0=d0, n_top=int(len(keep)), n_rand=int(len(rnd)), n_body=int(body.sum()),
                top_score=float(sc[keep[0]]) if (sc is not None and len(keep)) else None)
+    if NOD: _nodtok(key, fine, pe, nats, n, k, d0, depth, xin, sc, body, dict(hu_mean=mu, hu_sd=sd, hu_max=hmax, frac_lung=lung, frac_soft=soft, frac_ggo=ggo, frac_calc=calc), rec)
     np.savez(f"{B1}/{key}.tmp.npz", **arrs); os.replace(f"{B1}/{key}.tmp.npz", f"{B1}/{key}.npz"); FULLREC.append(rec)
     for k_ in ("pe_out", "atlas0_all", "atlas1_all"): CUR.pop(k_, None)      # free the copies after each scan
 def _full(bb, pool, xin, i, key):
@@ -1497,7 +1530,7 @@ def _b1_csv(keys, P, path, flip_paths=None):
                       time_at_event=[0 if v else 5 for v in y])).to_csv(path, index=False)
 
 
-def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, tok_dir=None, flip_json=None, workers0=False, pos_dir=None):
+def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, tok_dir=None, flip_json=None, workers0=False, pos_dir=None, nod_dir=None):
     """one seed of the authors' command through the hooked wrapper with clipping (+ seed-0 tokens, + flips); returns the check record."""
     import os
     import shutil
@@ -1510,7 +1543,7 @@ def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, t
         else: c += [key, str(val)]
     nw = 0 if workers0 else (int(cmd[cmd.index("dataloader.num_workers") + 1]) if "dataloader.num_workers" in cmd else 4)   # 4 = config default (flips too: the patch reaches forked workers)
     tok_env = ([f"HOOK_B1={tok_dir}"] + ([f"HOOK_B1POS={pos_dir}"] if pos_dir else ["HOOK_FINDER=/root/s15/finder_v1.npz"])) if tok_dir else []
-    extra = [f"HOOK_CLIP={B1_CLIP}", f"HOOK_WORKERS={nw}"] + tok_env + ([f"HOOK_FLIP={flip_json}"] if flip_json else [])
+    extra = [f"HOOK_CLIP={B1_CLIP}", f"HOOK_WORKERS={nw}"] + tok_env + ([f"HOOK_FLIP={flip_json}"] if flip_json else []) + ([f"HOOK_NOD={nod_dir}"] if (nod_dir and tok_dir) else [])
     cmd = cmd[:1] + extra + cmd[1:]
     for key, val in (("dataloader.batch_size", 1), ("dataloader.eval_batch_size", 1), ("dataloader.num_workers", nw)): set_opt(cmd, key, val)
     r = _sh(cmd, cwd="/opt/pf", timeout=int(timeout_s)); rec = dict(rc=r["rc"], sec=r["sec"], err_tail=r["err"][-1500:], num_workers=nw)
@@ -1536,9 +1569,14 @@ def _b1_seed(s, keys, csv, dst, run_root, backbone_rev, port, mods, timeout_s, t
         rec["blocks_complete"] = bool(fr and all(x.get(f"blocks_complete_s{s_}") for x in fr for s_ in range(3)))
         rec["n_top_min"] = min([x["n_top"] for x in fr], default=None); rec["n_rand_min"] = min([x["n_rand"] for x in fr], default=None)
         rec["n_not_contiguous"] = sum(1 for x in fr if not x.get("real_contiguous")); rec["n_scores_not_finite"] = sum(1 for x in fr if not x.get("scores_finite"))
+        if nod_dir:                                       # LIDC: fingerprint passed and nodule file written for >= 98% of the scans
+            rec["n_nod_ok"] = sum(1 for x in fr if x.get("nod_ok")); rec["n_nod_files"] = sum(1 for k in keys if os.path.exists(f"{tok_dir}/{k}.nod.npz"))
+            rec["n_nod_groups"] = sum(x.get("nod_groups", 0) for x in fr)
+            rec["nod_ok_all"] = bool(rec["n_nod_ok"] == rec["n_nod_files"] and rec["n_nod_ok"] >= 0.98 * len(keys))
     rec["ok"] = bool(rec["rc"] == 0 and rec.get("all_keys") and rec.get("finite") and rec.get("shape_ok") and rec.get("hidden_rows") == len(keys) and rec.get("acc_match")
                      and rec.get("hidden_finite") and rec["clip_ok"]
-                     and (not tok_dir or (rec["tokens_present"] and rec["n_records"] == len(keys) and rec["c1_max"] == 0 and rec["blocks_complete"])))
+                     and (not tok_dir or (rec["tokens_present"] and rec["n_records"] == len(keys) and rec["c1_max"] == 0 and rec["blocks_complete"]))
+                     and (not (nod_dir and tok_dir) or rec["nod_ok_all"]))
     return rec
 
 
@@ -1715,10 +1753,235 @@ def d1_score(backbone_rev: str):
 
 
 # ----------------------------------------------------------------------------------------------------------------- local entrypoint
-def _check_gz(list_name):
+# ------------------------------------------------------------------ LIDC test (LIDC_PLAN.md, 4 Dec 2026): Sybil-1.5 tokens at LIDC-IDRI nodules
+LIDC_TASK, LIDC_ACCOUNT, LIDC_GZ = "s15_lidc", "forghanishayan", "lidc_cloud.csv.gz"
+LIDC_CONS_FRAC = 0.5                                     # step 3: consensus = pixels marked by >= half of the group's readers
+LIDC_SCORE_TIMEOUT_MIN = 45
+
+
+def _lidc_rows():
+    import pandas as pd
+    return pd.read_csv(f"/root/s15/{LIDC_GZ}")
+
+
+def _lidc_seg(path, want_sop, ct_uid, sop, ipp, RC):
+    """step 3's reader (lung_p3/cloud/p3_lidc_modal.py _seg, unchanged): one reader outline {slice index: (R, C) bool}; SOP UID,
+    referenced series and frame positions are checked."""
+    import numpy as np
+    import pydicom
+    d = pydicom.dcmread(path)
+    if d.SOPInstanceUID != want_sop: raise RuntimeError(f"SEG SOP {d.SOPInstanceUID} != SR reference {want_sop}")
+    if d.ReferencedSeriesSequence[0].SeriesInstanceUID != ct_uid: raise RuntimeError("SEG references another CT series")
+    if len(d.SegmentSequence) != 1: raise RuntimeError(f"SEG has {len(d.SegmentSequence)} segments")
+    arr = d.pixel_array; arr = arr[None] if arr.ndim == 2 else arr
+    if tuple(arr.shape[1:]) != tuple(RC): raise RuntimeError(f"SEG frame size {arr.shape[1:]} != CT {RC}")
+    if len(d.PerFrameFunctionalGroupsSequence) != arr.shape[0]: raise RuntimeError("SEG frame count mismatch")
+    out = {}
+    for f, fg in enumerate(d.PerFrameFunctionalGroupsSequence):
+        pos = np.array([float(v) for v in fg.PlanePositionSequence[0].ImagePositionPatient])
+        if "DerivationImageSequence" in fg and len(fg.DerivationImageSequence) and len(getattr(fg.DerivationImageSequence[0], "SourceImageSequence", [])):
+            ref = fg.DerivationImageSequence[0].SourceImageSequence[0].ReferencedSOPInstanceUID
+            if ref not in sop: raise RuntimeError("SEG frame references a slice not in the series")
+            k = sop[ref]
+        else:
+            hit = np.where(np.abs(ipp - pos).max(1) <= 0.01)[0]
+            if len(hit) != 1: raise RuntimeError(f"SEG frame without reference matches {len(hit)} slices")
+            k = int(hit[0])
+        if np.abs(pos - ipp[k]).max() > 0.01: raise RuntimeError(f"SEG frame position {pos} != CT slice position {ipp[k]}")
+        out[k] = out.get(k, np.zeros(arr.shape[1:], bool)) | (arr[f] > 0)
+    return out
+
+
+def _mask_series_px(files, dst, masks):
+    """as _mask_series (fine pilot), with per-pixel masks {SOPInstanceUID: bool (rows, columns)} instead of boxes."""
+    import os
+    import numpy as np
+    import pydicom
+    os.makedirs(dst, exist_ok=True); hit = set()
+    for p in files:
+        ds = pydicom.dcmread(p)
+        if ds.file_meta.TransferSyntaxUID.is_compressed: ds.decompress()
+        if not ds.file_meta.TransferSyntaxUID.is_little_endian: raise RuntimeError("big-endian pixel data is not handled")
+        for tag in ((0x0028, 0x0120), (0x0028, 0x0121)):
+            if tag in ds: del ds[tag]
+        a = ds.pixel_array; m = masks.get(ds.SOPInstanceUID)
+        if m is None: m = np.zeros(a.shape, bool)
+        elif m.shape != a.shape: raise RuntimeError(f"mask {m.shape} and image {a.shape} differ")
+        else: hit.add(ds.SOPInstanceUID)
+        slope = float(getattr(ds, "RescaleSlope", 1) or 1); icpt = float(getattr(ds, "RescaleIntercept", 0) or 0)
+        hi, lo = round((1000 - icpt) / slope), round((-1000 - icpt) / slope)
+        bits = int(getattr(ds, "BitsStored", a.dtype.itemsize * 8)); signed = int(getattr(ds, "PixelRepresentation", 0)) == 1
+        vmin, vmax = (-(2 ** (bits - 1)), 2 ** (bits - 1) - 1) if signed else (0, 2 ** bits - 1)
+        if not (vmin <= lo <= vmax and vmin <= hi <= vmax): raise RuntimeError(f"mask values {lo}/{hi} do not fit {bits} bits (signed {signed})")
+        ds.PixelData = np.where(m, hi, lo).astype(a.dtype).tobytes()
+        if a.dtype.itemsize == 2: ds["PixelData"].VR = "OW"
+        ds.save_as(os.path.join(dst, os.path.basename(p)))
+    if set(masks) - hit: raise RuntimeError(f"{len(set(masks) - hit)} masked images not found in the series")
+
+
+def _lidc_prep_one(uid, rows):
+    """one LIDC series: download; RAVE (lossless) of the CT; per nodule group the consensus outline -> mask copy -> the same RAVE ->
+    voxels in the model's frame; fingerprint of the clipped CT; record written last = done."""
+    import os
+    import shutil
+    import numpy as np
+    import pydicom
+    import rve
+    key = f"{uid}__full"; base = f"/tmp/lidc/{uid}"
+    if os.path.exists(f"/vol/lidc/prep/{key}.json"): return dict(key=key, skipped=True)
+    shutil.rmtree(base, ignore_errors=True)
+    def ld(p):
+        t = rve.load_sample(p, use_hardware_acceleration=False); return (t.numpy() if hasattr(t, "numpy") else np.asarray(t)).astype(np.float32)
+    try:
+        files = _download(rows.iloc[0].ct_url, f"{base}/dicom"); geo = _geometry(files); geo.pop("files_by_position"); o = _orient(files)
+        ct = _rave_lz4(f"{base}/dicom", key, f"{base}/lz4"); v = ld(ct)
+        if not (v.ndim == 3 and v.shape[0] <= 256 and v.shape[1:] == (256, 256)): raise RuntimeError(f"unexpected RAVE shape {v.shape}")
+        H = [pydicom.dcmread(p, stop_before_pixels=True) for p in files]; sop = {}
+        for i, h in enumerate(H):
+            if h.SOPInstanceUID in sop: raise RuntimeError("duplicate SOP UID in the CT series")
+            sop[h.SOPInstanceUID] = i
+        ipp = np.array([[float(x) for x in h.ImagePositionPatient] for h in H]); RC = (int(H[0].Rows), int(H[0].Columns)); ps = [float(x) for x in H[0].PixelSpacing]
+        groups, vox = [], {}
+        for j, (tid, g) in enumerate(rows.groupby("tracking_id", sort=True)):
+            n_ann = int(g.n_annotations.iloc[0]); masks = []
+            for r in g.itertuples(index=False):
+                fs = _download(r.seg_url, f"{base}/seg/{r.seg_series_uid}")
+                if len(fs) != 1: raise RuntimeError(f"SEG series {r.seg_series_uid}: {len(fs)} files")
+                masks.append(_lidc_seg(fs[0], r.seg_sop_uid, uid, sop, ipp, RC))
+            if len(masks) != n_ann: raise RuntimeError(f"{tid}: {len(masks)} outlines, list says {n_ann}")
+            cons = {}
+            for kk in sorted(set().union(*[m.keys() for m in masks])):
+                c = sum(m.get(kk, np.zeros(RC, bool)).astype(np.int16) for m in masks) >= LIDC_CONS_FRAC * n_ann
+                if c.any(): cons[kk] = c
+            gr = dict(tracking_id=str(tid), n_annotations=n_ann, cons_vox=int(sum(int(c.sum()) for c in cons.values())))
+            if cons:
+                _mask_series_px(files, f"{base}/m{j}", {H[kk].SOPInstanceUID: c for kk, c in cons.items()})
+                mv = ld(_rave_lz4(f"{base}/m{j}", f"{key}_m{j}", f"{base}/lz4m{j}"))
+                if mv.shape != v.shape: raise RuntimeError(f"CT {v.shape} and mask {mv.shape} differ")
+                m = mv > 0; idx = np.argwhere(m).astype(np.int16); exp = gr["cons_vox"] * ps[0] * ps[1] * geo["spacing_pos"] / 1.25 ** 3
+                gr.update(n_vox=int(len(idx)), exp_vox=float(exp), kept_frac=float(len(idx) / exp) if exp > 0 else None,
+                          hu_in_mask=float(np.clip(v[m], -1024, 3071).mean()) if len(idx) else None)
+                if len(idx): vox[f"vox_{j}"] = idx
+                shutil.rmtree(f"{base}/m{j}", ignore_errors=True); shutil.rmtree(f"{base}/lz4m{j}", ignore_errors=True)
+            groups.append(gr)
+        vc = np.clip(v, -1024, 3071).astype(np.float64)
+        rec = dict(key=key, series_uid=uid, patient_id=str(rows.iloc[0].patient_id), lz4_shape=list(v.shape), n_groups=len(groups), groups=groups, pixel_spacing=ps,
+                   n_files_series=geo["n_files"], dicom_spacing_pos=geo["spacing_pos"], dicom_spacing_min=geo["spacing_min"], dicom_thickness=geo["thickness"],
+                   z_rule_flip=o["z_rule_flip"], lz4_min=float(v.min()), lz4_max=float(v.max()))
+        with _COMMIT_LOCK:
+            for d in ("/vol/lidc/prep", "/vol/lidc/nod"): os.makedirs(d, exist_ok=True)
+            dst = f"/vol/lidc/rve/{key}"; shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
+            target = os.path.join(dst, os.path.basename(ct.rstrip("/"))); (shutil.copytree if os.path.isdir(ct) else shutil.copy2)(ct, target)
+            np.savez(f"/vol/lidc/nod/{key}.tmp.npz", shape=np.array(v.shape), n_groups=np.array(len(groups)), groups=np.array([gr["tracking_id"] for gr in groups]),
+                     fp_d=vc.sum((1, 2)), fp_h=vc.sum((0, 2)), fp_w=vc.sum((0, 1)), **vox)
+            os.replace(f"/vol/lidc/nod/{key}.tmp.npz", f"/vol/lidc/nod/{key}.npz"); rec["lz4_path"] = target
+            _wjson(rec, f"/vol/lidc/prep/{key}.json.tmp"); os.replace(f"/vol/lidc/prep/{key}.json.tmp", f"/vol/lidc/prep/{key}.json")
+            if os.path.exists(f"/vol/lidc/errors/{key}.json"): os.remove(f"/vol/lidc/errors/{key}.json")
+            _commit_retry()
+        return dict(key=key, n_groups=len(groups), n_placed=len(vox))
+    except Exception as e:
+        with _COMMIT_LOCK:
+            os.makedirs("/vol/lidc/errors", exist_ok=True); _wjson(dict(key=key, error=repr(e)[-2000:]), f"/vol/lidc/errors/{key}.json")
+            try: vol.commit()
+            except Exception: pass
+        return dict(key=key, error=repr(e)[-600:])
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+@app.function(cpu=4, memory=16 * 1024, timeout=45 * 60, retries=0, volumes={"/vol": vol})
+def lidc_prep(shard: int, nshard: int, limit_min: float, threads: int = 3):
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time(); vol.reload(); R = _lidc_rows(); uids = sorted(R.ct_series_uid.unique()); mine = uids[shard::nshard]; stopped = []
+    def one(u):
+        if (time.time() - t0) / 60 > limit_min: stopped.append(u); return dict(key=u, not_started=True)
+        return _lidc_prep_one(u, R[R.ct_series_uid == u])
+    with ThreadPoolExecutor(threads) as ex: res = list(ex.map(one, mine))
+    return dict(shard=shard, n_uids=len(mine), n_not_started=len(stopped), n_done=sum(1 for r in res if "n_groups" in r), n_skipped=sum(1 for r in res if r.get("skipped")),
+                errors={r["key"]: r["error"] for r in res if "error" in r}, container_min=round((time.time() - t0) / 60, 4))
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=40 * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def lidc_smoke(backbone_rev: str):
+    """3 series (the first 3 by series UID with >= 2 nodule groups): preparation (kept on the volume: the same code as the full run), then
+    seed 0 (finder) and seed 1 (seed 0's positions) with the nodule hook into /tmp; returns the checks, timing and per-group mask HU."""
+    import os
+    import numpy as np
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    R = _lidc_rows(); ng = R.groupby("ct_series_uid").tracking_id.nunique(); uids = sorted(ng[ng >= 2].index)[:3]; out = dict(uids=uids, prep=[])
+    for u in uids:
+        t1 = time.time(); r = _lidc_prep_one(u, R[R.ct_series_uid == u]); r["sec"] = round(time.time() - t1, 1); out["prep"].append(r)
+    keys = [f"{u}__full" for u in uids if os.path.exists(f"/vol/lidc/prep/{u}__full.json")]
+    P = {k: json.load(open(f"/vol/lidc/prep/{k}.json")) for k in keys}; out["groups"] = {k: P[k]["groups"] for k in keys}
+    if not keys: return out
+    csv = "/tmp/lidc_smoke.csv"; _b1_csv(keys, P, csv)
+    for i_s, s in enumerate(("seed0", "seed1")):
+        tok = f"/tmp/lidc_smoke_tok_{s}"
+        rec = _b1_seed(s, keys, csv, f"/tmp/lidc_smoke_{s}", "/tmp/lidc_smoke_run", backbone_rev, 29900 + i_s, "/tmp/hf_modules_lidc_smoke", 12 * 60,
+                       tok_dir=tok, pos_dir=None if s == "seed0" else "/tmp/lidc_smoke_tok_seed0", nod_dir="/vol/lidc/nod")
+        nods = {}
+        for k in keys:
+            if os.path.exists(f"{tok}/{k}.nod.npz"):
+                with np.load(f"{tok}/{k}.nod.npz") as z:
+                    nods[k] = dict(n_pos=int(len(z["pos_nod"])), n_mid=int(len(z["pos_mid"])) if "pos_mid" in z.files else 0, finite=bool(np.isfinite(z["fine_nod"].astype(np.float32)).all()),
+                                   cen={str(g): z[f"cen_{j}"].tolist() for j, g in enumerate(z["groups"]) if f"cen_{j}" in z.files},
+                                   rank_best={str(g): int(z["rank_nod"][np.isin(z["pos_nod"], z[f"cells_{j}"])].min()) for j, g in enumerate(z["groups"]) if f"cells_{j}" in z.files} if "rank_nod" in z.files else None,
+                                   tok0=z["fine_nod"][0, :4].astype(float).tolist())
+        rec["nod"] = nods; rec.pop("logits", None); out[s] = rec
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+@app.function(gpu="L4", cpu=8, memory=32 * 1024, timeout=LIDC_SCORE_TIMEOUT_MIN * 60, retries=0, volumes={"/vol": vol}, secrets=[hf_secret])
+def lidc_score(backbone_rev: str, chunk: int, nchunk: int):
+    """chunk `chunk` of the prepared LIDC series: 3 seeds as B1 (seed 0 finder, seeds 1-2 at seed 0's positions) with the nodule hook;
+    logits in /vol/lidc/hooked/<seed>/c<chunk>/; B1 token files in /vol/lidc/tokens[_seed1|2]; nodule files in /vol/lidc/nodtok/<seed>/."""
+    import os
+    import shutil
+    t0 = time.time(); vol.reload()
+    with open("/root/s15_hooked_eval.py", "w") as f: f.write(HOOK_WRAPPER)
+    R = _lidc_rows(); want = sorted(f"{u}__full" for u in R.ct_series_uid.unique()); chunk_all = want[chunk::nchunk]
+    keys = [k for k in chunk_all if os.path.exists(f"/vol/lidc/prep/{k}.json")]
+    out = dict(chunk=chunk, nchunk=nchunk, n_keys=len(keys), n_missing_prep=len(chunk_all) - len(keys), seeds={})
+    if not keys or out["n_missing_prep"] > 0.05 * len(chunk_all):
+        out["refused"] = "no keys or more than 5% of the chunk not prepared"; out["container_min"] = round((time.time() - t0) / 60, 4); return out
+    P = {k: json.load(open(f"/vol/lidc/prep/{k}.json")) for k in keys}; csv = f"/tmp/lidc_c{chunk}.csv"; _b1_csv(keys, P, csv)
+    os.makedirs("/vol/lidc/hooked", exist_ok=True); _wjson([P[k] for k in keys], f"/vol/lidc/hooked/prep_c{chunk}.json"); _commit_retry()
+    for i_s, s in enumerate(SEEDS):
+        left = LIDC_SCORE_TIMEOUT_MIN * 60 - (time.time() - t0) - 180
+        if left < 300: out["seeds"][s] = dict(skipped="not enough time left"); break
+        dst = f"/vol/lidc/hooked/{s}/c{chunk}"
+        if os.path.exists(f"{dst}/done.json") and json.load(open(f"{dst}/done.json")).get("keys") == keys: out["seeds"][s] = dict(skipped="done for exactly these keys"); continue
+        tok = f"/tmp/lidctok_{s}_c{chunk}"
+        rec = _b1_seed(s, keys, csv, dst, f"/tmp/lidcrun_{chunk}", backbone_rev, 29600 + chunk * 10 + i_s, f"/tmp/hf_modules_lidc_{chunk}", min(25 * 60, left),
+                       tok_dir=tok, pos_dir=None if s == "seed0" else "/vol/lidc/tokens", nod_dir="/vol/lidc/nod")
+        if rec["ok"]:
+            tv = "/vol/lidc/tokens" if s == "seed0" else f"/vol/lidc/tokens_{s}"; nv = f"/vol/lidc/nodtok/{s}"
+            os.makedirs(tv, exist_ok=True); os.makedirs(nv, exist_ok=True)
+            for fn in os.listdir(tok): shutil.copy2(f"{tok}/{fn}", f"{nv if fn.endswith('.nod.npz') else tv}/{fn}")
+            rec["files_copied"] = len(os.listdir(tok)); shutil.rmtree(tok, ignore_errors=True)
+            _wjson(dict(n=len(keys), sec=rec["sec"], keys=keys), f"{dst}/done.json")
+        rec.pop("full_rec", None); rec.pop("logits", None); _commit_retry(); out["seeds"][s] = rec
+        if not rec["ok"]: break
+    out["container_min"] = round((time.time() - t0) / 60, 4)
+    return out
+
+
+@app.function(cpu=1, memory=2048, timeout=10 * 60, retries=0, volumes={"/vol": vol})
+def lidc_count():
+    import os
+    vol.reload(); ds = ("prep", "errors", "nod", "tokens", "tokens_seed1", "tokens_seed2", "nodtok/seed0", "nodtok/seed1", "nodtok/seed2")
+    c = {d: len(os.listdir(f"/vol/lidc/{d}")) if os.path.isdir(f"/vol/lidc/{d}") else 0 for d in ds}; errs = {}
+    if os.path.isdir("/vol/lidc/errors"):
+        for fn in sorted(os.listdir("/vol/lidc/errors"))[:30]: errs[fn] = json.load(open(f"/vol/lidc/errors/{fn}")).get("error", "")[-300:]
+    return dict(counts=c, errors=errs)
+
+
+def _check_gz(list_name, gz=None):
     import gzip
     import hashlib
-    gz = LISTS[list_name][0]; csv = (HERE.parent / "results" / "s15" / gz[:-3]).read_bytes().replace(b"\r\n", b"\n")
+    gz = gz or LISTS[list_name][0]; csv = (HERE.parent / "results" / "s15" / gz[:-3]).read_bytes().replace(b"\r\n", b"\n")
     if gzip.decompress((HERE.parent / "results" / "s15" / gz).read_bytes()) != csv: raise SystemExit(f"REFUSED: {gz} does not hold the bytes of {gz[:-3]}")
     return hashlib.sha256(csv).hexdigest()
 
@@ -1730,6 +1993,27 @@ def main(step: str = "smoke", nshard: int = 4, limit_min: float = 35.0, backbone
     test_B on forghanishayan, booked to task sybil15_test: smoke, prep (--nshard <= 8 --threads 3), score_test (--nchunk <= 4)."""
     sys.path.insert(0, str(L2_CLOUD)); import launch as LN
     profile = LN.client_profile()
+    if step.startswith("lidc_"):   # LIDC test (LIDC_PLAN.md, 4 Dec): own account, list and task
+        if profile != LIDC_ACCOUNT: raise SystemExit(f"REFUSED: LIDC steps run on {LIDC_ACCOUNT} only (got {profile})")
+        print("lidc list sha256 (LF bytes):", _check_gz("lidc", LIDC_GZ))
+        if step in ("lidc_smoke", "lidc_score") and backbone_rev != HF_PINNED[HF_BACKBONE]: raise SystemExit(f"REFUSED: --backbone-rev must be the pinned {HF_PINNED[HF_BACKBONE]}")
+        if step == "lidc_smoke":
+            LN.launch(lidc_smoke, LIDC_TASK, APP, "s15_lidc_smoke", 40, "L4", 8, 32, args=(backbone_rev,), result_name="s15_lidc_smoke", profile=profile)
+        elif step == "lidc_prep":
+            assert 1 <= nshard <= 8 and 0 < limit_min <= 35 and 1 <= threads <= 3
+            LN.launch_many(lidc_prep, [(s, nshard, limit_min, threads) for s in range(nshard)], LIDC_TASK, APP, "s15_lidc_prep", 45, None, 4, 16,
+                           result_name="s15_lidc_prep", profile=profile)
+        elif step == "lidc_score":
+            assert 1 <= nchunk <= 4
+            ids = [int(x) for x in chunk_ids.split(",")] if chunk_ids else list(range(nchunk))
+            assert ids and all(0 <= c < nchunk for c in ids) and len(set(ids)) == len(ids)
+            LN.launch_many(lidc_score, [(backbone_rev, c, nchunk) for c in ids], LIDC_TASK, APP, "s15_lidc_score", LIDC_SCORE_TIMEOUT_MIN, "L4", 8, 32,
+                           result_name="s15_lidc_score", profile=profile)
+        elif step == "lidc_count":
+            LN.launch(lidc_count, LIDC_TASK, APP, "s15_lidc_count", 10, None, 1, 2, result_name="s15_lidc_count", profile=profile)
+        else:
+            raise SystemExit(f"unknown step {step}")
+        return
     if list_name not in LISTS: raise SystemExit(f"REFUSED: unknown list {list_name}")
     want_profile = B1_ACCOUNT[list_name] if (step.startswith("b1_") and list_name in B1_ACCOUNT) else LISTS[list_name][1]
     if profile != want_profile: raise SystemExit(f"REFUSED: list {list_name} (step {step}) runs on {want_profile} only (got {profile})")
